@@ -1,4 +1,3 @@
-import io
 import os
 import sys
 import unittest
@@ -6,6 +5,7 @@ from unittest.mock import patch
 import numpy as np
 import cv2
 import torch
+from PIL import Image
 from fastapi.testclient import TestClient
 
 # Ensure backend root is importable
@@ -17,8 +17,8 @@ from app.main import app
 from app.core.advisory import advisory_service
 from app.core.config import settings
 from app.ml.labels import normalize_class_label, parse_class_name
+from app.ml.model import TRASH_CLASS_NAME, plant_disease_model
 from app.ml.validator import validate_leaf_image
-from app.services.mandi import MandiService
 from app.services.weather import WeatherService
 
 
@@ -34,35 +34,46 @@ class CropDocBackendTests(unittest.TestCase):
         cls.client = TestClient(app)
 
     def test_checkpoint_classes_normalize_and_match_remedies(self) -> None:
-        ckpt_path = os.path.join(BACKEND_DIR, "models", "cropdoc_mobilenetv2.pth")
-        self.assertTrue(os.path.exists(ckpt_path), "Expected trained checkpoint to exist")
+        ckpt_path = os.path.join(BACKEND_DIR, "models", "cropdoc_efficientnet_b0.pth")
+        self.assertTrue(os.path.exists(ckpt_path), "Expected EfficientNet-B0 checkpoint to exist")
         ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+        self.assertEqual(ckpt.get("arch"), "efficientnet_b0")
         classes = ckpt.get("classes", [])
-        self.assertEqual(len(classes), 15)
+        self.assertEqual(len(classes), 55)
+        self.assertIn(TRASH_CLASS_NAME, classes)
 
         for raw_label in classes:
+            if raw_label == TRASH_CLASS_NAME:
+                continue
             normalized = normalize_class_label(raw_label)
             parsed = parse_class_name(raw_label)
             self.assertNotEqual(parsed["crop"], "Unknown", f"Failed parsing {raw_label}")
             remedy = advisory_service.get_remedy(raw_label)
             self.assertIsNotNone(remedy, f"Missing remedy for {raw_label} (normalized={normalized})")
 
-    def test_stage1_validator_rejects_non_leaf_and_accepts_textured_leaf(self) -> None:
-        # 1. Non-leaf image (textured blue frame with high Laplacian variance, zero foliage)
+    def test_stage1_and_stage2_reject_trash_and_night_frames(self) -> None:
+        # 1. Night scene with bright bokeh dots + warm skin patch -> Stage 1 rejects AND Stage 2 Trash rejects
         rng = np.random.default_rng(42)
-        blue_noise = rng.integers(0, 60, size=(200, 200, 3), dtype=np.uint8)
-        blue_noise[:, :, 0] = 200  # High blue channel
-        res_non_leaf = validate_leaf_image(_encode_png(blue_noise))
-        self.assertFalse(res_non_leaf["is_valid"])
-        self.assertEqual(res_non_leaf["issue_type"], "non_leaf")
+        night_frame = rng.integers(5, 28, size=(240, 240, 3), dtype=np.uint8)
+        cv2.rectangle(night_frame, (70, 50), (160, 150), (95, 130, 185), -1)  # BGR skin-tone face region
+        for cx, cy in [(30, 40), (200, 60), (210, 190), (40, 200)]:
+            cv2.circle(night_frame, (cx, cy), 8, (180, 230, 255), -1)
 
-        # 2. Blurry green image (uniform green, zero edges -> blur_score ~ 0)
+        res_night = validate_leaf_image(_encode_png(night_frame))
+        self.assertFalse(res_night["is_valid"])
+        self.assertEqual(res_night["issue_type"], "non_leaf")
+
+        night_pil = Image.fromarray(cv2.cvtColor(night_frame, cv2.COLOR_BGR2RGB))
+        _, is_non_leaf, trash_prob = plant_disease_model._predict_stage2(night_pil)
+        self.assertTrue(is_non_leaf, f"Expected Stage 2 to flag night selfie as trash (trash_prob={trash_prob:.3f})")
+
+        # 2. Blurry green image -> Stage 1 rejects as blurry
         flat_green = np.full((200, 200, 3), (30, 160, 30), dtype=np.uint8)
         res_blurry = validate_leaf_image(_encode_png(flat_green))
         self.assertFalse(res_blurry["is_valid"])
         self.assertEqual(res_blurry["issue_type"], "blurry")
 
-        # 3. Sharp leaf-like green texture -> accepted
+        # 3. Sharp leaf-like green texture -> Stage 1 accepts
         leaf_img = np.full((240, 240, 3), (35, 150, 35), dtype=np.uint8)
         for y in range(10, 230, 12):
             cv2.line(leaf_img, (15, y), (225, y + 6), (20, 95, 20), 2)
@@ -89,11 +100,13 @@ class CropDocBackendTests(unittest.TestCase):
         for rec in body["prices"]:
             self.assertNotIn("Live", rec["last_updated"])
 
-    def test_health_and_diagnose_validation_endpoints(self) -> None:
+    def test_health_and_diagnose_rejection_gates(self) -> None:
         health = self.client.get("/api/health")
         self.assertEqual(health.status_code, 200)
-        self.assertEqual(health.json()["status"], "healthy")
-        self.assertIn("mandi_live_configured", health.json())
+        health_json = health.json()
+        self.assertEqual(health_json["status"], "healthy")
+        self.assertEqual(health_json["model_arch"], "efficientnet_b0")
+        self.assertEqual(health_json["model_classes_count"], 55)
 
         # Unsupported file type -> 400
         bad_mime = self.client.post(
@@ -111,8 +124,45 @@ class CropDocBackendTests(unittest.TestCase):
             files={"image": ("shoe.png", _encode_png(blue_noise), "image/png")},
         )
         self.assertEqual(rejected.status_code, 200)
-        self.assertEqual(rejected.json()["stage_applied"], "stage1_rejected")
         self.assertEqual(rejected.json()["status"], "rejected")
+        self.assertEqual(rejected.json()["stage_applied"], "stage1_rejected")
+
+        # Low-certainty (<30%) Stage 2 fallback when Gemini unavailable -> rejected instead of pesticide advice
+        leaf_img = np.full((240, 240, 3), (35, 150, 35), dtype=np.uint8)
+        for y in range(10, 230, 12):
+            cv2.line(leaf_img, (15, y), (225, y + 6), (20, 95, 20), 2)
+        low_conf_mock = {
+            "stage_applied": "stage2_cv",
+            "validation": {
+                "is_valid": True,
+                "is_blurry": False,
+                "has_foliage": True,
+                "blur_score": 80.0,
+                "foliage_ratio": 90.0,
+                "issue_type": None,
+                "message": "ok",
+                "message_hi": "ok",
+            },
+            "diagnosis": {
+                "raw_label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+                "crop": "Corn",
+                "condition": "Gray leaf spot",
+                "is_healthy": False,
+                "display_name": "Corn - Gray leaf spot",
+                "confidence_score": 13.04,
+            },
+            "top_candidates": [],
+            "is_confident": False,
+        }
+        with patch.object(plant_disease_model, "predict", return_value=low_conf_mock), \
+             patch.object(settings, "GEMINI_API_KEY", ""):
+            low_res = self.client.post(
+                "/api/diagnose",
+                files={"image": ("unclear.png", _encode_png(leaf_img), "image/png")},
+            )
+        self.assertEqual(low_res.status_code, 200)
+        self.assertEqual(low_res.json()["status"], "rejected")
+        self.assertEqual(low_res.json()["stage_applied"], "stage2_low_confidence_rejected")
 
 
 if __name__ == "__main__":
