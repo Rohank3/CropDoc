@@ -103,10 +103,30 @@ CREATE POLICY "Public leaf scan image read access"
     ON storage.objects FOR SELECT
     USING (bucket_id = 'scans');
 
--- Storage RLS: Authenticated users can upload to scans bucket
+-- Storage RLS: Authenticated users can only upload/modify/delete inside their own <userId>/ folder
+DROP POLICY IF EXISTS "Authenticated user leaf scan upload" ON storage.objects;
 CREATE POLICY "Authenticated user leaf scan upload"
     ON storage.objects FOR INSERT
     WITH CHECK (
         bucket_id = 'scans' AND
-        auth.role() = 'authenticated'
+        auth.role() = 'authenticated' AND
+        (storage.foldername(name))[1] = auth.uid()::text
+    );
+
+DROP POLICY IF EXISTS "Authenticated user leaf scan update" ON storage.objects;
+CREATE POLICY "Authenticated user leaf scan update"
+    ON storage.objects FOR UPDATE
+    USING (
+        bucket_id = 'scans' AND
+        auth.role() = 'authenticated' AND
+        (storage.foldername(name))[1] = auth.uid()::text
+    );
+
+DROP POLICY IF EXISTS "Authenticated user leaf scan delete" ON storage.objects;
+CREATE POLICY "Authenticated user leaf scan delete"
+    ON storage.objects FOR DELETE
+    USING (
+        bucket_id = 'scans' AND
+        auth.role() = 'authenticated' AND
+        (storage.foldername(name))[1] = auth.uid()::text
     );
