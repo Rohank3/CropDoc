@@ -18,9 +18,9 @@
   * **Benchmark Horticultural Classes**: Apple, Tomato, Potato, Bell Pepper, Corn, Grape, Peach, Orange, Strawberry, Squash.
 
 * **Hierarchical 3-Stage Field Diagnostic Pipeline**:
-  1. *Stage 1 (Fast CV Pre-filter, <50ms)*: Checks foliar green/chlorophyll chroma and Laplacian variance (blur detection) to reject non-plant objects (shoes, walls, hands, soil) and blurry shots with clear pictorial alerts and audio prompts.
-  2. *Stage 2 (Deep Pathology Classifier)*: Local PyTorch MobileNetV2 fine-tuned checkpoint (currently trained on a 15-class PlantVillage subset at 96.67% validation accuracy, extensible via `train.py` to all 62 classes in `labels.py`) with calibrated confidence scoring.
-  3. *Stage 3 (Multimodal Gemini 2.5 Flash Vision Fallback)*: Activates when local confidence drops below threshold (`0.55` default) for Indian staple crops (Rice, Wheat, Cotton, Chilli, etc.) and complex field photos (farmer hands holding leaf, dual symptoms).
+  1. *Stage 1 (Fast CV Pre-filter, <50ms)*: Checks chlorophyll green/yellow chroma (`>= 3%`), foliar coverage (`>= 10%`), lighting exposure, and Laplacian variance (blur detection) to reject dark/night photos, non-plant objects, and blurry shots with clear pictorial alerts and audio prompts.
+  2. *Stage 2 (Deep Pathology & Trash Classifier)*: Local PyTorch **EfficientNet-B0** checkpoint (`cropdoc_efficientnet_b0.pth`) fine-tuned across **55 classes** (**38 PlantVillage classes + 16 Indian staple/cash crop classes** across Rice, Cotton, Sugarcane, Chilli, Onion + explicit **`Non_Leaf___Trash`** OOD rejection class) at **97.94% validation accuracy** and **100% trash recall**.
+  3. *Stage 3 (Multimodal Gemini 2.5 Flash Vision Fallback)*: Activates when local confidence drops below threshold (`0.55` default) for remaining classes (e.g. Wheat, Mustard) and complex field photos—with an `is_plant_leaf` verification guard and `< 30%` low-certainty rejection fallback.
 
 * **In-App Touch-Friendly Leaf Cropper**:
   * Native `<dialog:modal>` canvas cropper with 1:1 lesion framing, smooth pinch/slider zoom, and pan controls so farmers can isolate infected leaf areas from noisy field backgrounds.
