@@ -11,6 +11,7 @@ import { DiagnosisResponse, Language } from "@/types";
 import { translations } from "@/lib/i18n";
 import { saveScanAsync } from "@/lib/storage";
 import { syncScansWithCloud } from "@/lib/syncService";
+import { speakTextWithFallback, stopSpeaking } from "@/lib/tts";
 
 interface DiagnosisCardProps {
   data: DiagnosisResponse;
@@ -47,12 +48,10 @@ export function DiagnosisCard({
     }
   }, [isHealthy]);
 
-  // Cancel any active TTS utterance when leaving the diagnosis card
+  // Cancel any active TTS audio when leaving the diagnosis card
   useEffect(() => {
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopSpeaking();
     };
   }, []);
 
@@ -61,13 +60,8 @@ export function DiagnosisCard({
   const severityGauge = advisory.severity_gauge || (isHealthy ? "green" : advisory.severity.toLowerCase().includes("high") || advisory.severity.toLowerCase().includes("critical") ? "red" : "yellow");
 
   const toggleSpeech = () => {
-    if (!("speechSynthesis" in window)) {
-      alert("Text-to-speech is not supported on this browser.");
-      return;
-    }
-
     if (isSpeaking) {
-      window.speechSynthesis.cancel();
+      stopSpeaking();
       setIsSpeaking(false);
       return;
     }
@@ -106,15 +100,12 @@ export function DiagnosisCard({
       }
     }
 
-    const utterance = new SpeechSynthesisUtterance(speechText);
-    utterance.lang = lang === "hi" ? "hi-IN" : "en-US";
-    utterance.rate = 0.95;
-
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-
-    window.speechSynthesis.speak(utterance);
     setIsSpeaking(true);
+    void speakTextWithFallback(speechText, lang, {
+      onStart: () => setIsSpeaking(true),
+      onEnd: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    });
   };
 
   const handleSaveToDevice = async () => {

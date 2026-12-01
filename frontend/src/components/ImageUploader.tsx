@@ -5,6 +5,7 @@ import { Camera, Upload, MapPin, Loader2, ArrowRight, Crop, AlertTriangle, Volum
 import { Language, LeafValidationResult } from "@/types";
 import { translations } from "@/lib/i18n";
 import { compressImage } from "@/lib/api";
+import { speakTextWithFallback } from "@/lib/tts";
 import { ImageCropperModal } from "@/components/ImageCropperModal";
 
 interface ImageUploaderProps {
@@ -114,15 +115,11 @@ export function ImageUploader({
     if (onClearValidation) onClearValidation();
   };
 
-  // Play audio readout for validation errors
+  // Play audio readout for validation errors (hybrid browser + backend MP3 fallback)
   const playValidationAudio = () => {
-    if (!validationError || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
+    if (!validationError) return;
     const text = lang === "hi" ? validationError.message_hi : validationError.message;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang === "hi" ? "hi-IN" : "en-US";
-    utterance.rate = 0.95;
-    window.speechSynthesis.speak(utterance);
+    void speakTextWithFallback(text, lang);
   };
 
   return (

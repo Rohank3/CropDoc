@@ -1,4 +1,4 @@
-import { DiagnosisResponse, WeatherData, MandiMetaResponse, MandiPricesResponse } from "@/types";
+import { DiagnosisResponse, WeatherData, MandiMetaResponse, MandiPricesResponse, Language } from "@/types";
 
 // Resolves API Base URL:
 // 1. Server-side: uses Vercel's injected BACKEND_SERVICE_URL binding if present
@@ -177,6 +177,39 @@ export async function fetchMandiPrices(filters?: {
     throw new Error("Unable to retrieve APMC Mandi prices");
   }
   return response.json();
+}
+
+/**
+ * Resolves GPS coordinates to the nearest tracked APMC state and district.
+ */
+export async function fetchNearestMandiRegion(
+  lat: number,
+  lon: number
+): Promise<{ status: string; state: string; district: string; distance_km: number }> {
+  const params = new URLSearchParams({
+    lat: lat.toString(),
+    lon: lon.toString(),
+  });
+  const response = await fetch(`${API_BASE_URL}/api/mandi/nearest?${params.toString()}`);
+  if (!response.ok) {
+    throw new Error("Unable to detect nearest Mandi region");
+  }
+  return response.json();
+}
+
+/**
+ * Requests server-side MP3 speech synthesis when browser SpeechSynthesis lacks Hindi/regional voices.
+ */
+export async function fetchTtsAudio(text: string, lang: Language): Promise<Blob> {
+  const response = await fetch(`${API_BASE_URL}/api/tts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: text.slice(0, 1200), lang }),
+  });
+  if (!response.ok) {
+    throw new Error("Audio synthesis service unavailable");
+  }
+  return response.blob();
 }
 
 /**
