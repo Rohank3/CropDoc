@@ -6,10 +6,14 @@ import torch
 import torch.nn as nn
 from torchvision import models, transforms
 from PIL import Image
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 from app.ml.labels import ALL_CROP_CLASSES, PLANT_VILLAGE_CLASSES, normalize_class_label, parse_class_name
 from app.ml.validator import validate_leaf_image
 from app.core.config import settings
+
+TRASH_CLASS_NAME = "Non_Leaf___Trash"
+TRASH_PROB_THRESHOLD = 0.35
+
 
 class PlantDiseaseModel:
     def __init__(self):
@@ -21,8 +25,10 @@ class PlantDiseaseModel:
         self.hf_model = None
         self.hf_processor = None
         self.custom_classes = None
+        self.arch = "mobilenet_v2"
         self.transform = transforms.Compose([
-            transforms.Resize((224, 224)),
+            transforms.Resize(256),
+            transforms.CenterCrop(224),
             transforms.ToTensor(),
             transforms.Normalize(
                 mean=[0.485, 0.456, 0.406],
@@ -49,10 +55,15 @@ class PlantDiseaseModel:
 
     def _load_model(self):
         """Initializes model with priority: 1) Local fine-tuned weights, 2) Pre-trained HF model, 3) Torchvision MobileNetV2."""
-        custom_weights = settings.MODEL_WEIGHTS_PATH or os.path.join(
-            os.path.dirname(__file__), "..", "..", "models", "cropdoc_mobilenetv2.pth"
-        )
-        if custom_weights and os.path.exists(custom_weights):
+        models_dir = os.path.join(os.path.dirname(__file__), "..", "..", "models")
+        candidate_paths = [
+            settings.MODEL_WEIGHTS_PATH,
+            os.path.join(models_dir, "cropdoc_efficientnet_b0.pth"),
+            os.path.join(models_dir, "cropdoc_mobilenetv2.pth"),
+        ]
+        custom_weights = next((p for p in candidate_paths if p and os.path.exists(p)), None)
+
+        if custom_weights:
             try:
                 print(f"Loading custom fine-tuned weights from {custom_weights} onto {self.device}...")
                 try:
@@ -61,15 +72,18 @@ class PlantDiseaseModel:
                     checkpoint = torch.load(custom_weights, map_location=self.device)
                 state_dict = checkpoint["model_state_dict"] if "model_state_dict" in checkpoint else checkpoint
                 classes_in_ckpt = checkpoint.get("classes", None)
+                arch = checkpoint.get("arch")
+                if not arch:
+                    arch = "efficientnet_b0" if "efficientnet" in os.path.basename(custom_weights).lower() else "mobilenet_v2"
 
-                net = models.mobilenet_v2(weights=None)
+                net = models.efficientnet_b0(weights=None) if arch == "efficientnet_b0" else models.mobilenet_v2(weights=None)
                 in_feat = net.classifier[1].in_features
 
                 # Check if trained with Sequential head
                 if any(k.startswith("classifier.1.1.") for k in state_dict.keys()):
                     num_ckpt_classes = state_dict["classifier.1.1.weight"].shape[0]
                     net.classifier[1] = nn.Sequential(
-                        nn.Dropout(p=0.2),
+                        nn.Dropout(p=0.25 if arch == "efficientnet_b0" else 0.2),
                         nn.Linear(in_feat, num_ckpt_classes)
                     )
                 else:
@@ -81,7 +95,8 @@ class PlantDiseaseModel:
                 net.eval()
                 self.model = net
                 self.custom_classes = classes_in_ckpt
-                print(f"Successfully loaded custom fine-tuned model ({num_ckpt_classes} classes) onto {self.device}.")
+                self.arch = arch
+                print(f"Successfully loaded custom {arch} model ({num_ckpt_classes} classes) onto {self.device}.")
                 return
             except Exception as e:
                 print(f"Failed loading custom weights ({e}), falling back to HF/backbone...")
@@ -108,8 +123,8 @@ class PlantDiseaseModel:
         self.model = net
         print(f"Torchvision MobileNetV2 initialized on {self.device}.")
 
-    def _predict_stage2(self, image: Image.Image) -> List[Dict[str, Any]]:
-        """Executes Stage 2 deep computer vision classification."""
+    def _predict_stage2(self, image: Image.Image) -> Tuple[List[Dict[str, Any]], bool, float]:
+        """Executes Stage 2 deep CV classification and checks Non_Leaf___Trash probability."""
         # 1. Custom fine-tuned checkpoint path
         if self.model is not None and self.custom_classes is not None:
             tensor = self.transform(image).unsqueeze(0).to(self.device)
@@ -117,11 +132,23 @@ class PlantDiseaseModel:
                 outputs = self.model(tensor)
                 probs = torch.softmax(outputs, dim=1)[0]
 
-            top_k = min(3, len(self.custom_classes))
+            trash_prob = 0.0
+            is_non_leaf = False
+            if TRASH_CLASS_NAME in self.custom_classes:
+                trash_idx = self.custom_classes.index(TRASH_CLASS_NAME)
+                trash_prob = float(probs[trash_idx].item())
+                top_overall_idx = int(torch.argmax(probs).item())
+                if top_overall_idx == trash_idx or trash_prob >= TRASH_PROB_THRESHOLD:
+                    is_non_leaf = True
+
+            top_k = min(5, len(self.custom_classes))
             top_probs, top_indices = torch.topk(probs, top_k)
             top_candidates = []
             for p, idx in zip(top_probs, top_indices):
-                raw_label = normalize_class_label(self.custom_classes[idx.item()])
+                raw_cls = self.custom_classes[idx.item()]
+                if raw_cls == TRASH_CLASS_NAME:
+                    continue
+                raw_label = normalize_class_label(raw_cls)
                 parsed = parse_class_name(raw_label)
                 top_candidates.append({
                     "raw_label": raw_label,
@@ -133,7 +160,9 @@ class PlantDiseaseModel:
                     "condition_hi": parsed.get("condition_hi", parsed["condition"]),
                     "confidence_score": round(float(p) * 100, 2)
                 })
-            return top_candidates
+                if len(top_candidates) >= 3:
+                    break
+            return top_candidates, is_non_leaf, trash_prob
 
         # 2. HF Model path
         if self.hf_model is not None and self.hf_processor is not None:
@@ -160,7 +189,7 @@ class PlantDiseaseModel:
                     "condition_hi": parsed.get("condition_hi", parsed["condition"]),
                     "confidence_score": round(float(p) * 100, 2)
                 })
-            return top_candidates
+            return top_candidates, False, 0.0
 
         # 3. Fallback PyTorch Native path
         tensor = self.transform(image).unsqueeze(0).to(self.device)
@@ -184,13 +213,13 @@ class PlantDiseaseModel:
                 "condition_hi": parsed.get("condition_hi", parsed["condition"]),
                 "confidence_score": round(float(p) * 100, 2)
             })
-        return top_candidates
+        return top_candidates, False, 0.0
 
     def predict(self, image_bytes: bytes) -> Dict[str, Any]:
         """
         Runs the Hierarchical 3-Stage Field Pipeline:
         - Stage 1: Fast CV Pre-filter (<50ms) for blur and foliage validation.
-        - Stage 2: Deep Computer Vision classification on local fine-tuned PyTorch model.
+        - Stage 2: Deep Computer Vision classification + Non_Leaf___Trash OOD detection.
         """
         # --- Stage 1: Validation Pre-Filter ---
         validation = validate_leaf_image(image_bytes)
@@ -210,11 +239,29 @@ class PlantDiseaseModel:
             raise ValueError(f"Invalid image format: {str(e)}")
 
         # --- Stage 2: Deep Computer Vision ---
-        top_candidates = self._predict_stage2(image)
-        top_pred = top_candidates[0] if top_candidates else None
-        stage_applied = "stage2_cv"
+        top_candidates, is_non_leaf, trash_prob = self._predict_stage2(image)
+        if is_non_leaf or not top_candidates:
+            return {
+                "stage_applied": "stage2_trash_rejected",
+                "validation": {
+                    "is_valid": False,
+                    "is_blurry": False,
+                    "has_foliage": False,
+                    "blur_score": validation["blur_score"],
+                    "foliage_ratio": validation["foliage_ratio"],
+                    "issue_type": "non_leaf",
+                    "message": "No crop leaf detected — this appears to be a non-plant object, person, or background scene.",
+                    "message_hi": "इस फोटो में फसल की पत्ती नहीं दिखाई दे रही — कृपया केवल पौधे की पत्ती की साफ़ फोटो लें।"
+                },
+                "diagnosis": None,
+                "top_candidates": [],
+                "is_confident": False,
+                "trash_confidence": round(trash_prob * 100, 1)
+            }
 
-        is_confident = (top_pred["confidence_score"] >= (settings.CONFIDENCE_THRESHOLD * 100)) if top_pred else False
+        top_pred = top_candidates[0]
+        stage_applied = "stage2_cv"
+        is_confident = top_pred["confidence_score"] >= (settings.CONFIDENCE_THRESHOLD * 100)
 
         return {
             "stage_applied": stage_applied,

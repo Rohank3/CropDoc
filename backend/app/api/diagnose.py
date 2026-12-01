@@ -101,11 +101,11 @@ async def diagnose_crop(
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Diagnostic model failed: {str(exc)}")
 
-    # Check if Stage 1 rejected the image
-    if prediction_result.get("stage_applied") == "stage1_rejected":
+    # Check if Stage 1 or Stage 2 rejected the image as blurry / non-leaf / trash
+    if prediction_result.get("stage_applied") in ("stage1_rejected", "stage2_trash_rejected"):
         return {
             "status": "rejected",
-            "stage_applied": "stage1_rejected",
+            "stage_applied": prediction_result["stage_applied"],
             "validation": prediction_result["validation"],
             "diagnosis": None,
             "is_confident": False,
@@ -138,6 +138,26 @@ async def diagnose_crop(
         gemini_result = await asyncio.to_thread(
             analyze_leaf_with_gemini, image_bytes, weather_context=weather_data
         )
+        if gemini_result and gemini_result.get("is_plant_leaf") is False:
+            val = dict(prediction_result["validation"])
+            val.update({
+                "is_valid": False,
+                "has_foliage": False,
+                "issue_type": "non_leaf",
+                "message": gemini_result.get("reason", "No crop leaf detected in this photo."),
+                "message_hi": gemini_result.get("reason_hi", "इस फोटो में कोई फसल या पत्ती नहीं दिख रही। कृपया पौधे की पत्ती की साफ़ फोटो लें।")
+            })
+            return {
+                "status": "rejected",
+                "stage_applied": "stage3_trash_rejected",
+                "validation": val,
+                "diagnosis": None,
+                "is_confident": False,
+                "top_candidates": [],
+                "advisory": None,
+                "weather_context": weather_data
+            }
+
         if gemini_result and gemini_result.get("diagnosis"):
             return {
                 "status": "success",
@@ -150,6 +170,27 @@ async def diagnose_crop(
                 "weather_context": weather_data,
                 "is_live_ai": True
             }
+
+    # Reject extremely low-certainty fallback predictions instead of giving dangerous guesswork
+    if local_confidence < (settings.MIN_ACCEPTABLE_CONFIDENCE * 100):
+        val = dict(prediction_result["validation"])
+        val.update({
+            "is_valid": False,
+            "has_foliage": False,
+            "issue_type": "non_leaf",
+            "message": f"Uncertain image (only {local_confidence:.1f}% leaf match). Please frame a close-up, well-lit photo of a single crop leaf.",
+            "message_hi": f"फोटो स्पष्ट नहीं है (केवल {local_confidence:.1f}% मिलान)। कृपया उजाले में फसल की पत्ती की नज़दीकी और साफ़ फोटो लें।"
+        })
+        return {
+            "status": "rejected",
+            "stage_applied": "stage2_low_confidence_rejected",
+            "validation": val,
+            "diagnosis": None,
+            "is_confident": False,
+            "top_candidates": [],
+            "advisory": None,
+            "weather_context": weather_data
+        }
 
     # 4. Fallback to Verified CIBRC Knowledge Base
     advisory = await advisory_service.get_enhanced_advisory(

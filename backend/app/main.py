@@ -5,6 +5,7 @@ from app.api.diagnose import router as diagnose_router
 from app.api.weather import router as weather_router
 from app.api.mandi import router as mandi_router
 from app.ml.labels import ALL_CROP_CLASSES
+from app.ml.model import plant_disease_model
 import torch
 
 app = FastAPI(
@@ -45,6 +46,8 @@ def health_check():
         "version": "2.0.0",
         "cuda_available": torch.cuda.is_available(),
         "device_name": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
+        "model_arch": plant_disease_model.arch,
+        "model_classes_count": len(plant_disease_model.custom_classes or plant_disease_model.classes),
         "supported_classes_count": len(ALL_CROP_CLASSES),
         "weather_service_configured": bool(settings.OPENWEATHER_API_KEY.strip()),
         "ai_advisory_configured": bool(settings.GEMINI_API_KEY.strip()),

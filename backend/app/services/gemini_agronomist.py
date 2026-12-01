@@ -37,12 +37,17 @@ def analyze_leaf_with_gemini(
 
         prompt = (
             "You are an expert Indian Chief Plant Pathologist and Agricultural Extension Specialist (ICAR / KVK).\n"
-            "Analyze this crop leaf image directly. Do NOT rely on generic pre-canned text. Diagnose what you observe in the picture.\n"
+            "First, inspect whether this image ACTUALLY shows a plant leaf, crop foliage, or crop stem/fruit.\n"
+            "If the image shows a person/selfie, human face, night/indoor scene, shoe, wall, vehicle, laptop, random food/object, or blank/unreadable frame, set \"is_plant_leaf\": false and leave diagnosis/advisory null.\n"
+            "Otherwise, analyze this crop leaf image directly. Do NOT rely on generic pre-canned text. Diagnose what you observe in the picture.\n"
             f"{weather_desc}\n\n"
             "Diagnose the exact crop species, the exact disease or healthy condition, observed leaf symptoms, "
             "and formulate a complete, practical prescription calibrated for an Indian farmer using a standard 15-litre backpack sprayer (dholki).\n\n"
             "Respond ONLY with a valid, clean JSON object matching this EXACT structure (no markdown fences, no explanatory pre-amble):\n"
             "{\n"
+            '  "is_plant_leaf": true,\n'
+            '  "non_leaf_reason": "Optional short reason if is_plant_leaf is false",\n'
+            '  "non_leaf_reason_hi": "यदि यह पत्ती की फोटो नहीं है तो हिंदी में कारण",\n'
             '  "diagnosis": {\n'
             '    "crop": "Crop name in English (e.g. Rice, Wheat, Cotton, Chilli, Tomato, etc.)",\n'
             '    "crop_hi": "फसल का नाम हिंदी में (जैसे धान, गेहूँ, कपास, हरी मिर्च, टमाटर)",\n'
@@ -111,8 +116,21 @@ def analyze_leaf_with_gemini(
             match = re.search(r"\{.*\}", text, re.DOTALL)
             if match:
                 data = json.loads(match.group(0))
-                diag = data.get("diagnosis", {})
-                advis = data.get("advisory", {})
+                if data.get("is_plant_leaf") is False:
+                    reason = data.get("non_leaf_reason") or "No crop leaf detected in this photo. Please capture a clear view of the plant leaf."
+                    reason_hi = data.get("non_leaf_reason_hi") or "इस फोटो में कोई फसल या पत्ती नहीं दिख रही। कृपया पौधे की पत्ती की साफ़ फोटो लें।"
+                    return {
+                        "is_plant_leaf": False,
+                        "reason": reason,
+                        "reason_hi": reason_hi,
+                        "diagnosis": None,
+                        "advisory": None,
+                        "source": "gemini_2.5_flash_multimodal",
+                        "is_live_ai": True,
+                    }
+
+                diag = data.get("diagnosis") or {}
+                advis = data.get("advisory") or {}
 
                 # Format diagnosis object
                 crop = diag.get("crop", "Crop")
@@ -147,6 +165,7 @@ def analyze_leaf_with_gemini(
                 }
 
                 return {
+                    "is_plant_leaf": True,
                     "diagnosis": formatted_diagnosis,
                     "advisory": formatted_advisory,
                     "source": "gemini_2.5_flash_multimodal",

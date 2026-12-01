@@ -5,7 +5,9 @@ import numpy as np
 from typing import Dict, Any
 
 BLUR_THRESHOLD = 30.0  # Laplacian variance threshold for motion blur
-MIN_FOLIAGE_RATIO = 0.08  # Minimum 8% foliar / necrotic plant pigment in frame
+MIN_FOLIAGE_RATIO = 0.10  # Minimum 10% foliar / necrotic plant pigment in frame
+MIN_GREEN_CHROMA_RATIO = 0.03  # Require >=3% green/yellowish chlorophyll so skin/night lights alone fail
+MIN_BRIGHTNESS_WITHOUT_GREEN = 42.0  # Reject dark/night frames lacking strong green leaf presence
 
 def validate_leaf_image(image_bytes: bytes) -> Dict[str, Any]:
     """
@@ -52,21 +54,30 @@ def validate_leaf_image(image_bytes: bytes) -> Dict[str, Any]:
 
     # 2. Foliage Chroma Ratio Detection in HSV
     hsv = cv2.cvtColor(resized_bgr, cv2.COLOR_BGR2HSV)
-    
-    # Healthy & chlorotic green/yellow foliar range: H: 22-95, S: 25-255, V: 20-255
-    lower_green = np.array([22, 25, 20])
+    mean_brightness = float(hsv[:, :, 2].mean())
+
+    # Healthy & chlorotic green/yellow foliar range: H: 25-95, S: 32-255, V: 28-255
+    lower_green = np.array([25, 32, 28])
     upper_green = np.array([95, 255, 255])
     mask_green = cv2.inRange(hsv, lower_green, upper_green)
 
-    # Necrotic / blight / brown lesion foliar range: H: 8-22, S: 35-255, V: 25-220
-    lower_brown = np.array([8, 35, 25])
-    upper_brown = np.array([22, 255, 220])
+    # Necrotic / blight / brown lesion foliar range: H: 10-24, S: 45-255, V: 35-210
+    lower_brown = np.array([10, 45, 35])
+    upper_brown = np.array([24, 255, 210])
     mask_brown = cv2.inRange(hsv, lower_brown, upper_brown)
 
-    total_foliage_pixels = cv2.countNonZero(cv2.bitwise_or(mask_green, mask_brown))
     total_pixels = scale_w * scale_h
+    green_pixels = cv2.countNonZero(mask_green)
+    total_foliage_pixels = cv2.countNonZero(cv2.bitwise_or(mask_green, mask_brown))
+    green_ratio = float(green_pixels) / float(total_pixels) if total_pixels > 0 else 0.0
     foliage_ratio = float(total_foliage_pixels) / float(total_pixels) if total_pixels > 0 else 0.0
-    has_foliage = foliage_ratio >= MIN_FOLIAGE_RATIO
+
+    is_too_dark = mean_brightness < MIN_BRIGHTNESS_WITHOUT_GREEN and green_ratio < 0.12
+    has_foliage = (
+        not is_too_dark
+        and foliage_ratio >= MIN_FOLIAGE_RATIO
+        and green_ratio >= MIN_GREEN_CHROMA_RATIO
+    )
 
     # Final verdict
     if is_blurry:
@@ -82,6 +93,16 @@ def validate_leaf_image(image_bytes: bytes) -> Dict[str, Any]:
         }
 
     if not has_foliage:
+        msg = (
+            "Photo is too dark for reliable leaf inspection. Please photograph the leaf in daylight."
+            if is_too_dark
+            else "No crop leaf detected in this photo. Please capture a clear view of the plant leaf."
+        )
+        msg_hi = (
+            "फोटो में रोशनी बहुत कम है। कृपया दिन के उजाले में पत्ती की साफ़ फोटो लें।"
+            if is_too_dark
+            else "इस फोटो में कोई पत्ती नहीं दिखाई दे रही। कृपया फसल की पत्ती की साफ़ फोटो लें।"
+        )
         return {
             "is_valid": False,
             "is_blurry": False,
@@ -89,8 +110,8 @@ def validate_leaf_image(image_bytes: bytes) -> Dict[str, Any]:
             "blur_score": round(blur_score, 1),
             "foliage_ratio": round(foliage_ratio * 100, 1),
             "issue_type": "non_leaf",
-            "message": "No crop leaf detected in this photo. Please capture a clear view of the plant leaf.",
-            "message_hi": "इस फोटो में कोई पत्ती नहीं दिखाई दे रही। कृपया फसल की पत्ती की साफ़ फोटो लें।"
+            "message": msg,
+            "message_hi": msg_hi
         }
 
     return {

@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     MODEL_WEIGHTS_PATH: Optional[str] = Field(default=None, description="Path to custom fine-tuned PyTorch checkpoint (.pth)")
     DEVICE: str = Field(default="auto", description="Compute device: 'cuda', 'mps', 'cpu', or 'auto'")
     CONFIDENCE_THRESHOLD: float = Field(default=0.55, description="Minimum top-1 confidence score to accept local diagnosis without Gemini multimodal fallback")
+    MIN_ACCEPTABLE_CONFIDENCE: float = Field(default=0.30, description="Minimum fallback confidence when Gemini is unavailable; below this rejects photo as unclear/non-leaf")
     DIAGNOSE_RATE_LIMIT_PER_MIN: int = Field(default=30, description="Max diagnostic requests per client IP per minute")
     
     # CORS
