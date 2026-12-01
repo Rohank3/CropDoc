@@ -9,6 +9,18 @@ async def get_mandi_metadata():
     """Returns available Indian states, districts mapping, and tracked crops for Mandi search."""
     return MandiService.get_metadata()
 
+
+@router.get("/nearest")
+async def get_nearest_mandi_region(
+    lat: float = Query(..., description="GPS Latitude"),
+    lon: float = Query(..., description="GPS Longitude"),
+):
+    """Maps GPS coordinates to the nearest tracked APMC state and district."""
+    return {
+        "status": "success",
+        **MandiService.find_nearest_location(lat=lat, lon=lon),
+    }
+
 @router.get("/prices")
 async def get_mandi_prices(
     state: Optional[str] = Query(None, description="State name (e.g. Maharashtra, Punjab)"),

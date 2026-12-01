@@ -1,11 +1,28 @@
 """APMC Mandi commodity market price intelligence (optional Agmarknet data.gov.in live API + curated offline fallback)."""
 
+import math
 import time
 import httpx
 from typing import List, Dict, Any, Optional, Tuple
 from app.core.config import settings
 
 AGMARKNET_RESOURCE_URL = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070"
+
+# Representative coordinates for tracked Indian APMC district hubs (offline GPS state lookup)
+APMC_HUB_COORDS: List[Tuple[str, str, float, float]] = [
+    ("Punjab", "Ludhiana", 30.9010, 75.8573),
+    ("Punjab", "Bathinda", 30.2110, 74.9455),
+    ("Maharashtra", "Nashik", 19.9975, 73.7898),
+    ("Maharashtra", "Pune", 18.5204, 73.8567),
+    ("Uttar Pradesh", "Agra", 27.1767, 78.0081),
+    ("Uttar Pradesh", "Aligarh", 27.8974, 78.0880),
+    ("Uttar Pradesh", "Meerut", 28.9845, 77.7064),
+    ("Madhya Pradesh", "Indore", 22.7196, 75.8577),
+    ("Andhra Pradesh", "Guntur", 16.3067, 80.4365),
+    ("Gujarat", "Rajkot", 22.3039, 70.8022),
+    ("Rajasthan", "Sri Ganganagar", 29.9038, 73.8772),
+    ("Rajasthan", "Kota", 25.2138, 75.8648),
+]
 
 MANDI_DATABASE: List[Dict[str, Any]] = [
     # Punjab
@@ -428,6 +445,31 @@ class MandiService:
     _MAX_CACHE_ENTRIES = 64
     _live_cache: Dict[Tuple[str, str, str], Tuple[float, Dict[str, Any]]] = {}
     _cooldown_until: float = 0.0
+
+    @classmethod
+    def find_nearest_location(cls, lat: float, lon: float) -> Dict[str, Any]:
+        """Resolves GPS coordinates to the nearest tracked APMC state and district offline via Haversine distance."""
+        earth_r_km = 6371.0
+        best: Optional[Tuple[str, str, float]] = None
+
+        lat1 = math.radians(lat)
+        lon1 = math.radians(lon)
+        for st, dist, h_lat, h_lon in APMC_HUB_COORDS:
+            lat2 = math.radians(h_lat)
+            lon2 = math.radians(h_lon)
+            dlat = lat2 - lat1
+            dlon = lon2 - lon1
+            a = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+            km = 2 * earth_r_km * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1.0 - a)))
+            if best is None or km < best[2]:
+                best = (st, dist, km)
+
+        assert best is not None
+        return {
+            "state": best[0],
+            "district": best[1],
+            "distance_km": round(best[2], 1),
+        }
 
     @classmethod
     def get_metadata(cls) -> Dict[str, Any]:

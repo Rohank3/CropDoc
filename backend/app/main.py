@@ -4,6 +4,7 @@ from app.core.config import settings
 from app.api.diagnose import router as diagnose_router
 from app.api.weather import router as weather_router
 from app.api.mandi import router as mandi_router
+from app.api.tts import router as tts_router
 from app.ml.labels import ALL_CROP_CLASSES
 from app.ml.model import plant_disease_model
 import torch
@@ -29,6 +30,7 @@ app.add_middleware(
 app.include_router(diagnose_router, prefix=settings.API_V1_STR)
 app.include_router(weather_router, prefix=settings.API_V1_STR)
 app.include_router(mandi_router, prefix=settings.API_V1_STR)
+app.include_router(tts_router, prefix=settings.API_V1_STR)
 
 @app.get("/")
 def root():
