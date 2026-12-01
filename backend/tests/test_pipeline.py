@@ -100,6 +100,22 @@ class CropDocBackendTests(unittest.TestCase):
         for rec in body["prices"]:
             self.assertNotIn("Live", rec["last_updated"])
 
+        # Offline GPS nearest mandi hub resolution (e.g. near Nashik, Maharashtra)
+        nearest = self.client.get("/api/mandi/nearest", params={"lat": 19.99, "lon": 73.79})
+        self.assertEqual(nearest.status_code, 200)
+        self.assertEqual(nearest.json()["state"], "Maharashtra")
+        self.assertEqual(nearest.json()["district"], "Nashik")
+
+    def test_tts_endpoint_synthesizes_hindi_and_validates_input(self) -> None:
+        bad = self.client.post("/api/tts", json={"text": "   ", "lang": "hi"})
+        self.assertEqual(bad.status_code, 400)
+
+        with patch("app.api.tts._synthesize_mp3", return_value=b"ID3_MP3_MOCK"):
+            ok = self.client.post("/api/tts", json={"text": "फसल स्वस्थ है", "lang": "hi"})
+        self.assertEqual(ok.status_code, 200)
+        self.assertEqual(ok.headers["content-type"], "audio/mpeg")
+        self.assertEqual(ok.content, b"ID3_MP3_MOCK")
+
     def test_health_and_diagnose_rejection_gates(self) -> None:
         health = self.client.get("/api/health")
         self.assertEqual(health.status_code, 200)
