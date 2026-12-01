@@ -5,6 +5,18 @@ from app.core.config import settings
 
 class WeatherService:
     BASE_URL = "https://api.openweathermap.org/data/2.5"
+    CONDITION_HI_MAP: Dict[str, str] = {
+        "Clear": "साफ़ आसमान",
+        "Clouds": "बादल छाए",
+        "Rain": "बारिश",
+        "Drizzle": "हल्की बूंदाबांदी",
+        "Thunderstorm": "आंधी-तूफ़ान",
+        "Mist": "कोहरा / धुंध",
+        "Fog": "घना कोहरा",
+        "Haze": "धुंध",
+        "Smoke": "धुआं / धुंध",
+        "Dust": "धूल भरी हवा",
+    }
 
     @classmethod
     def calculate_agro_risks(cls, temp_c: float, humidity: int, rain_mm: float, wind_kmh: float) -> Dict[str, Any]:
@@ -168,6 +180,9 @@ class WeatherService:
             wind_kmh=wind_speed_kmh
         )
 
+        raw_condition = data["weather"][0]["main"] if data.get("weather") else "Clear"
+        condition_hi = cls.CONDITION_HI_MAP.get(raw_condition, raw_condition)
+
         return {
             "status": "success",
             "is_fallback": False,
@@ -185,8 +200,8 @@ class WeatherService:
                 "temperature_c": round(temp_c, 1),
                 "feels_like_c": round(data["main"].get("feels_like", temp_c), 1),
                 "humidity_percent": humidity,
-                "condition": data["weather"][0]["main"] if data.get("weather") else "Clear",
-                "condition_hi": data["weather"][0]["main"] if data.get("weather") else "साफ़",
+                "condition": raw_condition,
+                "condition_hi": condition_hi,
                 "description": data["weather"][0]["description"].capitalize() if data.get("weather") else "",
                 "wind_speed_kmh": round(wind_speed_kmh, 1),
                 "rain_1h_mm": rain_mm,

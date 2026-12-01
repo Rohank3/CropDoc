@@ -24,7 +24,11 @@ services:
         value: 0.55
       - key: OPENWEATHER_API_KEY
         sync: false
+      - key: DATA_GOV_IN_API_KEY
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: DIAGNOSE_RATE_LIMIT_PER_MIN
+        value: 30
       - key: CORS_ORIGINS
         value: '["*"]'

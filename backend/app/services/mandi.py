@@ -1,6 +1,10 @@
-"""Real-world APMC Mandi commodity market telemetry and price intelligence for Indian agriculture."""
+"""APMC Mandi commodity market price intelligence (optional Agmarknet data.gov.in live API + curated offline fallback)."""
 
+import httpx
 from typing import List, Dict, Any, Optional
+from app.core.config import settings
+
+AGMARKNET_RESOURCE_URL = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070"
 
 MANDI_DATABASE: List[Dict[str, Any]] = [
     # Punjab
@@ -22,7 +26,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": 2275,
         "trend": "up",
         "trend_pct": 2.1,
-        "last_updated": "Today (Live Mandi Session)",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Ludhiana City APMC", "modal_price": 2340, "distance_km": 28},
             {"market": "Samrala APMC", "modal_price": 2355, "distance_km": 16}
@@ -46,7 +50,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": 2320,
         "trend": "stable",
         "trend_pct": 0.0,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Doraha APMC", "modal_price": 3400, "distance_km": 12}
         ]
@@ -69,7 +73,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": 7122,
         "trend": "up",
         "trend_pct": 1.8,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Mansa APMC", "modal_price": 7200, "distance_km": 45},
             {"market": "Rampura Phul APMC", "modal_price": 7180, "distance_km": 30}
@@ -95,7 +99,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": None,
         "trend": "down",
         "trend_pct": -3.5,
-        "last_updated": "Today (Live Morning Auction)",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Pimpalgaon Baswant APMC", "modal_price": 1850, "distance_km": 22},
             {"market": "Yeola APMC", "modal_price": 1780, "distance_km": 28}
@@ -119,7 +123,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": None,
         "trend": "up",
         "trend_pct": 5.4,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Dindori APMC", "modal_price": 1320, "distance_km": 18}
         ]
@@ -142,7 +146,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": 3150,
         "trend": "stable",
         "trend_pct": 0.0,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Indapur APMC", "modal_price": 3200, "distance_km": 35}
         ]
@@ -167,7 +171,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": None,
         "trend": "up",
         "trend_pct": 4.1,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Shamsabad APMC", "modal_price": 1400, "distance_km": 20},
             {"market": "Khandauli APMC", "modal_price": 1440, "distance_km": 15}
@@ -191,7 +195,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": 5650,
         "trend": "up",
         "trend_pct": 1.5,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Hathras APMC", "modal_price": 5820, "distance_km": 32}
         ]
@@ -214,7 +218,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": 3600,
         "trend": "stable",
         "trend_pct": 0.0,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Mawana APMC", "modal_price": 3700, "distance_km": 25}
         ]
@@ -239,7 +243,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": 2275,
         "trend": "up",
         "trend_pct": 3.0,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Dewas APMC", "modal_price": 2720, "distance_km": 35},
             {"market": "Ujjain APMC", "modal_price": 2750, "distance_km": 50}
@@ -263,7 +267,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": None,
         "trend": "stable",
         "trend_pct": 0.5,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Khandwa APMC", "modal_price": 1680, "distance_km": 120}
         ]
@@ -288,7 +292,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": None,
         "trend": "up",
         "trend_pct": 4.5,
-        "last_updated": "Today (Live Trading Session)",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Khammam APMC", "modal_price": 19400, "distance_km": 95},
             {"market": "Warangal APMC", "modal_price": 19200, "distance_km": 180}
@@ -312,7 +316,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": 7122,
         "trend": "up",
         "trend_pct": 1.2,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Narasaraopet APMC", "modal_price": 7300, "distance_km": 48}
         ]
@@ -337,7 +341,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": 7122,
         "trend": "up",
         "trend_pct": 2.0,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Gondal APMC", "modal_price": 7480, "distance_km": 38},
             {"market": "Morbi APMC", "modal_price": 7400, "distance_km": 65}
@@ -361,7 +365,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": None,
         "trend": "up",
         "trend_pct": 3.2,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Rajkot APMC", "modal_price": 21000, "distance_km": 38}
         ]
@@ -386,7 +390,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": 5650,
         "trend": "up",
         "trend_pct": 2.5,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Hanumangarh APMC", "modal_price": 5920, "distance_km": 60},
             {"market": "Padampur APMC", "modal_price": 5950, "distance_km": 35}
@@ -410,7 +414,7 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
         "msp_benchmark": 2275,
         "trend": "stable",
         "trend_pct": 0.5,
-        "last_updated": "Today",
+        "last_updated": "Curated APMC Reference",
         "nearby_mandis": [
             {"market": "Baran APMC", "modal_price": 2450, "distance_km": 70}
         ]
@@ -458,3 +462,80 @@ class MandiService:
             results = [r for r in results if r["crop"].lower() == crop.strip().lower()]
 
         return results
+
+    @staticmethod
+    def _parse_int(val: Any, default: int = 0) -> int:
+        try:
+            return int(float(str(val).strip()))
+        except (TypeError, ValueError):
+            return default
+
+    @classmethod
+    async def fetch_prices_with_fallback(
+        cls,
+        state: Optional[str] = None,
+        district: Optional[str] = None,
+        crop: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """Queries Agmarknet via data.gov.in if DATA_GOV_IN_API_KEY is configured, else returns curated offline cache."""
+        api_key = settings.DATA_GOV_IN_API_KEY.strip()
+        if api_key:
+            params: Dict[str, Any] = {
+                "api-key": api_key,
+                "format": "json",
+                "limit": 40,
+            }
+            if state and state.strip() and state != "All":
+                params["filters[state]"] = state.strip()
+            if district and district.strip() and district != "All":
+                params["filters[district]"] = district.strip()
+            if crop and crop.strip() and crop != "All":
+                params["filters[commodity]"] = crop.strip()
+
+            try:
+                async with httpx.AsyncClient(timeout=6.0) as client:
+                    resp = await client.get(AGMARKNET_RESOURCE_URL, params=params)
+                    if resp.status_code == 200:
+                        payload = resp.json()
+                        records = payload.get("records", [])
+                        if records:
+                            live_prices: List[Dict[str, Any]] = []
+                            for idx, rec in enumerate(records):
+                                crop_name = str(rec.get("commodity", crop or "Commodity")).strip()
+                                st_name = str(rec.get("state", state or "")).strip()
+                                dist_name = str(rec.get("district", district or "")).strip()
+                                mkt_name = str(rec.get("market", "APMC Market")).strip()
+                                live_prices.append({
+                                    "id": f"ogd-{idx}-{st_name}-{mkt_name}".lower().replace(" ", "-"),
+                                    "state": st_name,
+                                    "state_hi": st_name,
+                                    "district": dist_name,
+                                    "district_hi": dist_name,
+                                    "market": mkt_name,
+                                    "crop": crop_name,
+                                    "crop_hi": crop_name,
+                                    "variety": str(rec.get("variety", "Standard")).strip() or "Standard",
+                                    "arrival_tonnes": None,
+                                    "min_price": cls._parse_int(rec.get("min_price")),
+                                    "max_price": cls._parse_int(rec.get("max_price")),
+                                    "modal_price": cls._parse_int(rec.get("modal_price")),
+                                    "price_unit": "₹/Quintal",
+                                    "msp_benchmark": None,
+                                    "trend": "stable",
+                                    "trend_pct": 0.0,
+                                    "last_updated": str(rec.get("arrival_date", "Agmarknet Daily Feed")).strip(),
+                                    "nearby_mandis": [],
+                                })
+                            return {
+                                "is_fallback": False,
+                                "source": "Agmarknet OGD Live API (data.gov.in)",
+                                "prices": live_prices,
+                            }
+            except Exception:
+                pass
+
+        return {
+            "is_fallback": True,
+            "source": "Curated APMC Reference Dataset (Offline Fallback)",
+            "prices": cls.search_prices(state=state, district=district, crop=crop),
+        }

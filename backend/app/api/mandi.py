@@ -15,10 +15,13 @@ async def get_mandi_prices(
     district: Optional[str] = Query(None, description="District name (e.g. Nashik, Ludhiana)"),
     crop: Optional[str] = Query(None, description="Crop name (e.g. Onion, Wheat, Cotton)")
 ):
-    """Retrieves real-time/cached APMC market arrivals, modal prices (₹/Quintal), and nearby mandi comparison."""
-    prices = MandiService.search_prices(state=state, district=district, crop=crop)
+    """Retrieves live Agmarknet prices (if DATA_GOV_IN_API_KEY is set) or curated offline APMC fallback."""
+    result = await MandiService.fetch_prices_with_fallback(state=state, district=district, crop=crop)
+    prices = result["prices"]
     return {
         "status": "success",
+        "is_fallback": result["is_fallback"],
+        "source": result["source"],
         "count": len(prices),
         "query": {
             "state": state,
