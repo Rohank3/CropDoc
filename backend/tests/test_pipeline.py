@@ -2,6 +2,7 @@ import io
 import os
 import sys
 import unittest
+from unittest.mock import patch
 import numpy as np
 import cv2
 import torch
@@ -78,15 +79,15 @@ class CropDocBackendTests(unittest.TestCase):
         self.assertFalse(risks["is_spraying_favorable"])
 
     def test_mandi_fallback_and_filtering(self) -> None:
-        res = self.client.get("/api/mandi/prices", params={"state": "Maharashtra", "crop": "Onion"})
+        with patch.object(settings, "DATA_GOV_IN_API_KEY", ""):
+            res = self.client.get("/api/mandi/prices", params={"state": "Maharashtra", "crop": "Onion"})
         self.assertEqual(res.status_code, 200)
         body = res.json()
         self.assertEqual(body["status"], "success")
         self.assertGreaterEqual(body["count"], 1)
-        if not settings.DATA_GOV_IN_API_KEY.strip():
-            self.assertTrue(body["is_fallback"])
-            for rec in body["prices"]:
-                self.assertNotIn("Live", rec["last_updated"])
+        self.assertTrue(body["is_fallback"])
+        for rec in body["prices"]:
+            self.assertNotIn("Live", rec["last_updated"])
 
     def test_health_and_diagnose_validation_endpoints(self) -> None:
         health = self.client.get("/api/health")
