@@ -162,11 +162,18 @@ class WeatherService:
         try:
             async with httpx.AsyncClient(timeout=6.0) as client:
                 response = await client.get(f"{cls.BASE_URL}/weather", params=params)
-                if response.status_code != 200:
-                    return cls.get_fallback_weather(lat=lat, lon=lon, city=city)
-                data = response.json()
         except Exception:
             return cls.get_fallback_weather(lat=lat, lon=lon, city=city)
+
+        if response.status_code == 404 and city:
+            raise HTTPException(
+                status_code=404,
+                detail=f"City or district '{city}' was not found. Please check the spelling or use 'Locate My Farm'."
+            )
+        if response.status_code != 200:
+            return cls.get_fallback_weather(lat=lat, lon=lon, city=city)
+
+        data = response.json()
 
         temp_c = data["main"]["temp"]
         humidity = data["main"]["humidity"]
