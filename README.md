@@ -19,8 +19,8 @@
 
 * **Hierarchical 3-Stage Field Diagnostic Pipeline**:
   1. *Stage 1 (Fast CV Pre-filter, <50ms)*: Checks foliar green/chlorophyll chroma and Laplacian variance (blur detection) to reject non-plant objects (shoes, walls, hands, soil) and blurry shots with clear pictorial alerts and audio prompts.
-  2. *Stage 2 (Deep Pathology Classifier)*: High-throughput deep computer vision with calibrated confidence scoring.
-  3. *Stage 3 (Multimodal Gemini 2.5 Flash Vision Fallback)*: Activates for complex field photos (farmer hands holding leaf, ambiguous lesions, dual symptoms) for zero-shot clinical precision.
+  2. *Stage 2 (Deep Pathology Classifier)*: Local PyTorch MobileNetV2 fine-tuned checkpoint (currently trained on a 15-class PlantVillage subset at 96.67% validation accuracy, extensible via `train.py` to all 62 classes in `labels.py`) with calibrated confidence scoring.
+  3. *Stage 3 (Multimodal Gemini 2.5 Flash Vision Fallback)*: Activates when local confidence drops below threshold (`0.55` default) for Indian staple crops (Rice, Wheat, Cotton, Chilli, etc.) and complex field photos (farmer hands holding leaf, dual symptoms).
 
 * **In-App Touch-Friendly Leaf Cropper**:
   * Native `<dialog:modal>` canvas cropper with 1:1 lesion framing, smooth pinch/slider zoom, and pan controls so farmers can isolate infected leaf areas from noisy field backgrounds.
@@ -33,8 +33,8 @@
   * **Pre-Harvest Interval (PHI)**: Clear safety waiting days before harvesting.
 
 * **APMC Mandi Commodity Market Tracker**:
-  * Live and cached market prices (Min, Max, and Modal Price in ₹/Quintal) across key agricultural states (Punjab, Maharashtra, UP, MP, Gujarat, Rajasthan, AP/Telangana).
-  * Daily arrival volumes (tonnes), price trend badges (▲/▼/▬), MSP benchmarks, and nearby mandi rate comparisons.
+  * Supports optional live daily prices from India's Open Government Data (**Agmarknet / `data.gov.in`**) when `DATA_GOV_IN_API_KEY` is configured, with automatic fallback to a curated offline APMC reference dataset across key agricultural states (Punjab, Maharashtra, UP, MP, Gujarat, Rajasthan, AP).
+  * Displays Min, Max, and Modal Price in ₹/Quintal, daily arrival volumes (tonnes), price trend badges (▲/▼/▬), MSP benchmarks, and nearby mandi rate comparisons.
 
 * **Hybrid Agro-Weather & Spraying Advisory**:
   * Connects to live OpenWeatherMap telemetry when in town, but automatically transitions to **Field Offline Mode** (regional seasonal agro-climatic baselines) when working in deep fields with zero network.
@@ -120,7 +120,7 @@ CropDoc/
    ```bash
    cp .env.example .env
    ```
-   *(Optional: Add `OPENWEATHER_API_KEY` for live weather forecasts, or `GEMINI_API_KEY` for dynamic AI advisory & Stage 3 multimodal fallback).*
+   *(Optional: Add `OPENWEATHER_API_KEY` for live weather forecasts, `DATA_GOV_IN_API_KEY` for live Agmarknet mandi rates, or `GEMINI_API_KEY` for dynamic AI advisory & Stage 3 multimodal fallback).*
 3. Install dependencies:
    ```bash
    pip install -r requirements.txt
