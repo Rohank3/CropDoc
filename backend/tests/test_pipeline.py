@@ -1,7 +1,7 @@
 import os
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 import numpy as np
 import cv2
 import torch
@@ -88,6 +88,18 @@ class CropDocBackendTests(unittest.TestCase):
         self.assertTrue(fallback["field_offline_mode"])
         risks = WeatherService.calculate_agro_risks(temp_c=28.0, humidity=70, rain_mm=2.0, wind_kmh=5.0)
         self.assertFalse(risks["is_spraying_favorable"])
+
+        # Fake city 404 from OpenWeatherMap must return HTTP 404 instead of offline fallback
+        mock_resp = MagicMock(status_code=404)
+        mock_client = MagicMock()
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=False)
+        mock_client.get = AsyncMock(return_value=mock_resp)
+        with patch.object(settings, "OPENWEATHER_API_KEY", "test_key"), \
+             patch("app.services.weather.httpx.AsyncClient", return_value=mock_client):
+            res_404 = self.client.get("/api/weather", params={"city": "gsg"})
+        self.assertEqual(res_404.status_code, 404)
+        self.assertIn("not found", res_404.json()["detail"].lower())
 
     def test_mandi_fallback_and_filtering(self) -> None:
         with patch.object(settings, "DATA_GOV_IN_API_KEY", ""):
