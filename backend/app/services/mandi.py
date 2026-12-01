@@ -1,7 +1,8 @@
 """APMC Mandi commodity market price intelligence (optional Agmarknet data.gov.in live API + curated offline fallback)."""
 
+import time
 import httpx
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 from app.core.config import settings
 
 AGMARKNET_RESOURCE_URL = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070"
@@ -422,6 +423,12 @@ MANDI_DATABASE: List[Dict[str, Any]] = [
 ]
 
 class MandiService:
+    _LIVE_CACHE_TTL_SEC = 300.0
+    _FAILURE_COOLDOWN_SEC = 60.0
+    _MAX_CACHE_ENTRIES = 64
+    _live_cache: Dict[Tuple[str, str, str], Tuple[float, Dict[str, Any]]] = {}
+    _cooldown_until: float = 0.0
+
     @classmethod
     def get_metadata(cls) -> Dict[str, Any]:
         """Returns distinct states, state-to-district mappings, and available crops."""
@@ -479,7 +486,18 @@ class MandiService:
     ) -> Dict[str, Any]:
         """Queries Agmarknet via data.gov.in if DATA_GOV_IN_API_KEY is configured, else returns curated offline cache."""
         api_key = settings.DATA_GOV_IN_API_KEY.strip()
-        if api_key:
+        cache_key = (
+            (state or "All").strip().lower(),
+            (district or "All").strip().lower(),
+            (crop or "All").strip().lower(),
+        )
+        now = time.monotonic()
+
+        cached = cls._live_cache.get(cache_key)
+        if cached and (now - cached[0]) < cls._LIVE_CACHE_TTL_SEC:
+            return cached[1]
+
+        if api_key and now >= cls._cooldown_until:
             params: Dict[str, Any] = {
                 "api-key": api_key,
                 "format": "json",
@@ -493,7 +511,7 @@ class MandiService:
                 params["filters[commodity]"] = crop.strip()
 
             try:
-                async with httpx.AsyncClient(timeout=6.0) as client:
+                async with httpx.AsyncClient(timeout=5.0) as client:
                     resp = await client.get(AGMARKNET_RESOURCE_URL, params=params)
                     if resp.status_code == 200:
                         payload = resp.json()
@@ -526,13 +544,19 @@ class MandiService:
                                     "last_updated": str(rec.get("arrival_date", "Agmarknet Daily Feed")).strip(),
                                     "nearby_mandis": [],
                                 })
-                            return {
+                            result = {
                                 "is_fallback": False,
                                 "source": "Agmarknet OGD Live API (data.gov.in)",
                                 "prices": live_prices,
                             }
+                            if len(cls._live_cache) >= cls._MAX_CACHE_ENTRIES:
+                                cls._live_cache.pop(next(iter(cls._live_cache)))
+                            cls._live_cache[cache_key] = (now, result)
+                            return result
+                    else:
+                        cls._cooldown_until = now + cls._FAILURE_COOLDOWN_SEC
             except Exception:
-                pass
+                cls._cooldown_until = now + cls._FAILURE_COOLDOWN_SEC
 
         return {
             "is_fallback": True,
