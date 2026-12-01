@@ -546,18 +546,34 @@ class MandiService:
                 "limit": 40,
             }
             if state and state.strip() and state != "All":
-                params["filters[state]"] = state.strip()
+                params["filters[state.keyword]"] = state.strip()
             if district and district.strip() and district != "All":
-                params["filters[district]"] = district.strip()
+                params["filters[district.keyword]"] = district.strip()
+            substring_crop_filter: Optional[str] = None
             if crop and crop.strip() and crop != "All":
-                params["filters[commodity]"] = crop.strip()
+                clean_crop = crop.strip()
+                if clean_crop.lower() in ("paddy", "chilli"):
+                    # Agmarknet uses variants like 'Paddy(Basmati)', 'Paddy(Dhan)(Common)', 'Green Chilli'
+                    substring_crop_filter = clean_crop.lower()
+                    params["limit"] = 100
+                else:
+                    params["filters[commodity]"] = clean_crop
 
             try:
-                async with httpx.AsyncClient(timeout=5.0) as client:
+                # data.gov.in WAF drops default httpx client UAs; send standard browser UA
+                async with httpx.AsyncClient(
+                    timeout=8.0,
+                    headers={"User-Agent": "Mozilla/5.0"},
+                ) as client:
                     resp = await client.get(AGMARKNET_RESOURCE_URL, params=params)
                     if resp.status_code == 200:
                         payload = resp.json()
                         records = payload.get("records", [])
+                        if substring_crop_filter:
+                            records = [
+                                r for r in records
+                                if substring_crop_filter in str(r.get("commodity", "")).lower()
+                            ]
                         if records:
                             live_prices: List[Dict[str, Any]] = []
                             for idx, rec in enumerate(records):
