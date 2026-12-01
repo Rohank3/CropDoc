@@ -3,6 +3,31 @@ import { get, set, del } from "idb-keyval";
 
 const STORAGE_KEY = "cropdoc_saved_scans";
 const IDB_KEY = "cropdoc_scans_idb";
+const GUEST_PREFS_KEY = "cropdoc_guest_prefs";
+
+export interface GuestFarmPreferences {
+  state: string;
+  district: string;
+  preferred_crops: string[];
+}
+
+// Store only non-sensitive UI filter preferences (zero credentials or PII)
+export function getGuestFarmPreferences(): GuestFarmPreferences | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(GUEST_PREFS_KEY);
+    return raw ? (JSON.parse(raw) as GuestFarmPreferences) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveGuestFarmPreferences(prefs: GuestFarmPreferences): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(GUEST_PREFS_KEY, JSON.stringify(prefs));
+  } catch {}
+}
 
 // Request persistent storage on mobile browsers (Safari ITP / Chrome storage cleaner defense)
 export async function requestPersistentStorage(): Promise<boolean> {

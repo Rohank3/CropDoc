@@ -11,9 +11,10 @@ interface ScanHistoryViewProps {
   onSelectScan: (scan: SavedScan) => void;
   onScansUpdated: () => void;
   onNavigateToAccount?: () => void;
+  onNavigateToScanner?: () => void;
 }
 
-export function ScanHistoryView({ lang, onSelectScan, onScansUpdated, onNavigateToAccount }: ScanHistoryViewProps) {
+export function ScanHistoryView({ lang, onSelectScan, onScansUpdated, onNavigateToAccount, onNavigateToScanner }: ScanHistoryViewProps) {
   const t = translations[lang];
   const [scans, setScans] = useState<SavedScan[]>([]);
 
@@ -97,8 +98,17 @@ export function ScanHistoryView({ lang, onSelectScan, onScansUpdated, onNavigate
           </div>
           <p className="text-sm font-semibold text-stone-800">{t.noSavedScans}</p>
           <p className="text-xs text-stone-500 mt-1 max-w-xs">
-            Leaf diagnostic records saved on this device will be stored here and remain accessible in rural fields without internet.
+            Leaf diagnostic records saved via &ldquo;Save to Device&rdquo; are stored offline in this browser with no login required.
           </p>
+          {onNavigateToScanner && (
+            <button
+              type="button"
+              onClick={onNavigateToScanner}
+              className="mt-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 cursor-pointer"
+            >
+              {t.scanCrop}
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

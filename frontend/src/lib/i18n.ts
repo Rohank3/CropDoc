@@ -174,7 +174,7 @@ export const translations: Record<Language, TranslationDict> = {
     farmPreferences: "Farm Location & Preferred Crops",
     savePreferences: "Save Farm Profile",
     preferencesSaved: "Farm profile updated successfully!",
-    cloudBackupBanner: "Protect your crop records: Sign in with Google to sync history across all your devices."
+    cloudBackupBanner: "No login needed to save scans on this device. Optional: Sign in with Google to back up across devices."
   },
   hi: {
     appName: "क्रॉपडॉक (CropDoc)",
@@ -261,6 +261,6 @@ export const translations: Record<Language, TranslationDict> = {
     farmPreferences: "खेत की लोकेशन व पसंदीदा फसलें",
     savePreferences: "प्रोफ़ाइल सहेजें",
     preferencesSaved: "प्रोफ़ाइल सफलतापूर्वक अपडेट हो गई!",
-    cloudBackupBanner: "अपने सभी पुराने पर्चे सुरक्षित रखने व किसी भी फोन पर देखने के लिए गूगल से जुड़ें।"
+    cloudBackupBanner: "डिवाइस में पर्चे सहेजने के लिए लॉगिन की आवश्यकता नहीं है। वैकल्पिक: क्लाउड बैकअप के लिए गूगल से जुड़ें।"
   }
 };

@@ -3,11 +3,12 @@
 import React, { useState, useEffect } from "react";
 import { 
   TrendingUp, TrendingDown, Minus, MapPin, 
-  Store, Loader2, Search, ShieldAlert
+  Store, Loader2, Search, ShieldAlert, LocateFixed
 } from "lucide-react";
 import { Language, MandiPriceRecord, MandiMetaResponse } from "@/types";
 import { translations } from "@/lib/i18n";
-import { fetchMandiMetadata, fetchMandiPrices } from "@/lib/api";
+import { fetchMandiMetadata, fetchMandiPrices, fetchNearestMandiRegion } from "@/lib/api";
+import { getGuestFarmPreferences } from "@/lib/storage";
 
 interface MandiTrackerProps {
   lang: Language;
@@ -24,21 +25,63 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
   const [prices, setPrices] = useState<MandiPriceRecord[]>([]);
   const [isFallback, setIsFallback] = useState<boolean>(true);
   const [dataSource, setDataSource] = useState<string>("");
+  const [gpsLocationLabel, setGpsLocationLabel] = useState<string | null>(null);
+  const [isLocating, setIsLocating] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Load Metadata (States, Districts, Crops)
+  const detectNearestStateFromGps = React.useCallback(() => {
+    if (typeof window === "undefined" || !navigator.geolocation) {
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const nearest = await fetchNearestMandiRegion(
+            pos.coords.latitude,
+            pos.coords.longitude
+          );
+          setSelectedState(nearest.state);
+          setSelectedDistrict("All");
+          setGpsLocationLabel(
+            `${nearest.state} (~${Math.round(nearest.distance_km)} km)`
+          );
+        } catch {
+          // Ignore GPS reverse lookup errors cleanly
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      () => {
+        setIsLocating(false);
+      },
+      { timeout: 5000 }
+    );
+  }, []);
+
+  const handleLocateClick = () => {
+    if (typeof window === "undefined" || !navigator.geolocation) return;
+    setIsLocating(true);
+    detectNearestStateFromGps();
+  };
+
+  // Load Metadata (States, Districts, Crops) and apply GPS / saved farm state
   useEffect(() => {
     async function loadMeta() {
       try {
         const meta = await fetchMandiMetadata();
         setMetadata(meta);
+        const prefs = getGuestFarmPreferences();
+        if (prefs?.state && meta.states.includes(prefs.state)) {
+          setSelectedState(prefs.state);
+        }
       } catch (err: unknown) {
         console.warn("Failed loading Mandi metadata:", err);
       }
     }
-    loadMeta();
-  }, []);
+    void loadMeta();
+    detectNearestStateFromGps();
+  }, [detectNearestStateFromGps]);
 
   // Fetch prices on filter changes
   useEffect(() => {
@@ -68,6 +111,9 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
   const handleStateChange = (state: string) => {
     setSelectedState(state);
     setSelectedDistrict("All");
+    if (state === "All") {
+      setGpsLocationLabel(null);
+    }
   };
 
   const availableDistricts = selectedState !== "All" && metadata?.districts_by_state[selectedState]
@@ -93,28 +139,46 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
             </div>
           </div>
 
-          <div
-            title={dataSource || undefined}
-            className={`flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-xl border text-xs font-bold ${
-              isFallback
-                ? "bg-amber-50 border-amber-200 text-amber-900"
-                : "bg-emerald-50 border-emerald-200 text-emerald-900"
-            }`}
-          >
-            <span
-              className={`w-2 h-2 rounded-full ${
-                isFallback ? "bg-amber-500" : "bg-emerald-600 animate-ping"
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={handleLocateClick}
+              disabled={isLocating}
+              className="flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <LocateFixed className={`w-3.5 h-3.5 text-emerald-700 ${isLocating ? "animate-spin" : ""}`} />
+              <span>
+                {gpsLocationLabel
+                  ? `${lang === "hi" ? "नज़दीकी" : "Near"}: ${gpsLocationLabel}`
+                  : lang === "hi"
+                    ? "मेरा स्थान (GPS)"
+                    : "Near Me (GPS)"}
+              </span>
+            </button>
+
+            <div
+              title={dataSource || undefined}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold ${
+                isFallback
+                  ? "bg-amber-50 border-amber-200 text-amber-900"
+                  : "bg-emerald-50 border-emerald-200 text-emerald-900"
               }`}
-            />
-            <span>
-              {isFallback
-                ? lang === "hi"
-                  ? "संदर्भ APMC डेटा (ऑफलाइन)"
-                  : "Reference APMC Dataset"
-                : lang === "hi"
-                  ? "लाइव Agmarknet OGD"
-                  : "Live Agmarknet OGD"}
-            </span>
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  isFallback ? "bg-amber-500" : "bg-emerald-600 animate-ping"
+                }`}
+              />
+              <span>
+                {isFallback
+                  ? lang === "hi"
+                    ? "संदर्भ APMC डेटा (ऑफलाइन)"
+                    : "Reference APMC Dataset"
+                  : lang === "hi"
+                    ? "लाइव Agmarknet OGD"
+                    : "Live Agmarknet OGD"}
+              </span>
+            </div>
           </div>
         </div>
 

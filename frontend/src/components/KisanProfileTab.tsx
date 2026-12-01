@@ -23,7 +23,7 @@ import {
   syncScansWithCloud
 } from "@/lib/syncService";
 import { isSupabaseConfigured, getSupabaseClient } from "@/lib/supabase";
-import { getSavedScansFromIndexedDB } from "@/lib/storage";
+import { getSavedScansFromIndexedDB, getGuestFarmPreferences, saveGuestFarmPreferences } from "@/lib/storage";
 
 interface KisanProfileTabProps {
   lang: Language;
@@ -108,7 +108,14 @@ export function KisanProfileTab({
     let isMounted = true;
 
     void getSavedScansFromIndexedDB().then((scans) => {
-      if (isMounted) setLocalScansCount(scans.length);
+      if (!isMounted) return;
+      setLocalScansCount(scans.length);
+      const guestPrefs = getGuestFarmPreferences();
+      if (guestPrefs) {
+        setSelectedState(guestPrefs.state || "Punjab");
+        setDistrict(guestPrefs.district || "Ludhiana");
+        setSelectedCrops(guestPrefs.preferred_crops || ["Wheat", "Paddy / Rice"]);
+      }
     });
 
     async function checkAuth() {
@@ -206,6 +213,11 @@ export function KisanProfileTab({
     if (profile) {
       const ok = await saveKisanProfile(updatedProfile);
       if (ok) {
+        saveGuestFarmPreferences({
+          state: selectedState,
+          district: district.trim(),
+          preferred_crops: selectedCrops,
+        });
         const fresh = { ...profile, ...updatedProfile } as KisanProfile;
         setProfile(fresh);
         if (onProfileUpdated) onProfileUpdated(fresh);
@@ -213,7 +225,12 @@ export function KisanProfileTab({
         setTimeout(() => setSaveSuccess(false), 3000);
       }
     } else {
-      // Guest mode local preference
+      // Guest mode local preference (non-sensitive filter preferences only)
+      saveGuestFarmPreferences({
+        state: selectedState,
+        district: district.trim(),
+        preferred_crops: selectedCrops,
+      });
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     }

@@ -176,6 +176,7 @@ export default function Home() {
             onSelectScan={handleSelectHistoricalScan}
             onScansUpdated={refreshSavedCount}
             onNavigateToAccount={() => setActiveTab("account")}
+            onNavigateToScanner={() => setActiveTab("scan")}
           />
         )}
 
