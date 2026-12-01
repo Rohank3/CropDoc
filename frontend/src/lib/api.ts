@@ -95,6 +95,9 @@ export async function diagnoseCrop(
   });
 
   if (!response.ok) {
+    if (!API_BASE_URL && response.status === 404) {
+      throw new Error("Backend API route not found (404). Configure NEXT_PUBLIC_API_URL to point to your FastAPI server.");
+    }
     let errorDetail = "Diagnostic service error";
     try {
       const errJson = await response.json();
@@ -128,6 +131,9 @@ export async function fetchAgroWeather(location: {
 
   const response = await fetch(`${API_BASE_URL}/api/weather?${params.toString()}`);
   if (!response.ok) {
+    if (!API_BASE_URL && response.status === 404) {
+      throw new Error("Weather API route not found (404). Configure NEXT_PUBLIC_API_URL to point to your FastAPI server.");
+    }
     let errorDetail = "Weather service unavailable";
     try {
       const errJson = await response.json();
@@ -185,6 +191,7 @@ export async function checkBackendHealth(): Promise<{
   weather_service_configured: boolean;
   ai_advisory_configured: boolean;
   mandi_service_active: boolean;
+  mandi_live_configured?: boolean;
 }> {
   const response = await fetch(`${API_BASE_URL}/api/health`);
   if (!response.ok) {

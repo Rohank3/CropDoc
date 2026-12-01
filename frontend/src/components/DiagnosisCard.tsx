@@ -9,7 +9,7 @@ import {
 import confetti from "canvas-confetti";
 import { DiagnosisResponse, Language } from "@/types";
 import { translations } from "@/lib/i18n";
-import { saveScan } from "@/lib/storage";
+import { saveScanAsync } from "@/lib/storage";
 import { syncScansWithCloud } from "@/lib/syncService";
 
 interface DiagnosisCardProps {
@@ -46,6 +46,15 @@ export function DiagnosisCard({
       });
     }
   }, [isHealthy]);
+
+  // Cancel any active TTS utterance when leaving the diagnosis card
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   if (!diagnosis || !advisory) return null;
 
@@ -108,8 +117,8 @@ export function DiagnosisCard({
     setIsSpeaking(true);
   };
 
-  const handleSaveToDevice = () => {
-    saveScan(
+  const handleSaveToDevice = async () => {
+    await saveScanAsync(
       diagnosis,
       advisory,
       imageThumbnail,
@@ -117,7 +126,7 @@ export function DiagnosisCard({
     );
     setIsSaved(true);
     onSaved();
-    // Silently sync to cloud in background if user is signed in
+    // Sync to cloud in background after IndexedDB write completes
     syncScansWithCloud().catch(() => {});
     setTimeout(() => setIsSaved(false), 3000);
   };

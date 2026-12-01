@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Clock, Trash2, ChevronRight, Sprout, Cloud } from "lucide-react";
 import { SavedScan, Language } from "@/types";
 import { translations } from "@/lib/i18n";
-import { getSavedScans, deleteSavedScan, clearAllSavedScans } from "@/lib/storage";
+import { getSavedScansFromIndexedDB, deleteSavedScan, clearAllSavedScans } from "@/lib/storage";
 
 interface ScanHistoryViewProps {
   lang: Language;
@@ -15,9 +15,19 @@ interface ScanHistoryViewProps {
 
 export function ScanHistoryView({ lang, onSelectScan, onScansUpdated, onNavigateToAccount }: ScanHistoryViewProps) {
   const t = translations[lang];
-  const [scans, setScans] = useState<SavedScan[]>(() => {
-    return typeof window !== "undefined" ? getSavedScans() : [];
-  });
+  const [scans, setScans] = useState<SavedScan[]>([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    void getSavedScansFromIndexedDB().then((stored) => {
+      if (isMounted) {
+        setScans(stored);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleDelete = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();

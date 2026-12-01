@@ -204,47 +204,85 @@ export async function syncScansWithCloud(): Promise<SyncResult> {
       return { status: "idle", message: "Not signed in; scans remain safely stored on this device." };
     }
 
-    // 1. Get all local scans from IndexedDB
-    const localScans = await getSavedScansFromIndexedDB();
+    // 1. Get all local scans from IndexedDB and existing cloud scans in parallel
+    const [localScans, cloudFetchResult] = await Promise.all([
+      getSavedScansFromIndexedDB(),
+      supabase
+        .from("scans")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("timestamp", { ascending: false }),
+    ]);
 
-    // 2. Upload any local scan to Supabase that hasn't been synced or needs image upload
-    for (const scan of localScans) {
-      let cloudImageUrl = scan.imageUrl;
-      if (!cloudImageUrl && scan.imageThumbnail?.startsWith("data:image")) {
-        cloudImageUrl = (await uploadLeafImageToStorage(user.id, scan.id, scan.imageThumbnail)) || undefined;
+    if (cloudFetchResult.error) {
+      console.error("Failed to fetch cloud scans:", cloudFetchResult.error.message);
+      return { status: "error", message: cloudFetchResult.error.message };
+    }
+
+    const cloudRows = cloudFetchResult.data || [];
+    const cloudRowById = new Map(cloudRows.map((row) => [row.id, row]));
+
+    // 2. Identify only local scans missing from cloud or missing uploaded storage image
+    const pendingScans = localScans.filter((scan) => {
+      const existing = cloudRowById.get(scan.id);
+      if (!existing) return true;
+      return !existing.image_url && Boolean(scan.imageThumbnail?.startsWith("data:image"));
+    });
+
+    // Upload missing leaf images in bounded batches of 4, then batch upsert rows
+    const rowsToUpsert: Array<{
+      id: string;
+      user_id: string;
+      timestamp: number;
+      image_url: string | null;
+      image_thumbnail: string;
+      diagnosis: SavedScan["diagnosis"];
+      severity: string;
+      severity_gauge: string | null;
+      tanki_quick_dose: string | null;
+      advisory: SavedScan["advisory"];
+      weather_snapshot: SavedScan["weatherSnapshot"] | null;
+    }> = [];
+
+    const BATCH_SIZE = 4;
+    for (let i = 0; i < pendingScans.length; i += BATCH_SIZE) {
+      const chunk = pendingScans.slice(i, i + BATCH_SIZE);
+      const prepared = await Promise.all(
+        chunk.map(async (scan) => {
+          let cloudImageUrl = scan.imageUrl || cloudRowById.get(scan.id)?.image_url || undefined;
+          if (!cloudImageUrl && scan.imageThumbnail?.startsWith("data:image")) {
+            cloudImageUrl = (await uploadLeafImageToStorage(user.id, scan.id, scan.imageThumbnail)) || undefined;
+          }
+          return {
+            id: scan.id,
+            user_id: user.id,
+            timestamp: scan.timestamp,
+            image_url: cloudImageUrl || null,
+            image_thumbnail: scan.imageThumbnail,
+            diagnosis: scan.diagnosis,
+            severity: scan.severity,
+            severity_gauge: scan.severity_gauge || null,
+            tanki_quick_dose: scan.tanki_quick_dose || null,
+            advisory: scan.advisory,
+            weather_snapshot: scan.weatherSnapshot || null,
+          };
+        })
+      );
+      rowsToUpsert.push(...prepared);
+    }
+
+    if (rowsToUpsert.length > 0) {
+      const { error: upsertErr } = await supabase
+        .from("scans")
+        .upsert(rowsToUpsert, { onConflict: "id" });
+      if (upsertErr) {
+        console.error("Failed to batch upsert cloud scans:", upsertErr.message);
+        return { status: "error", message: upsertErr.message };
       }
-
-      const row = {
-        id: scan.id,
-        user_id: user.id,
-        timestamp: scan.timestamp,
-        image_url: cloudImageUrl || null,
-        image_thumbnail: scan.imageThumbnail,
-        diagnosis: scan.diagnosis,
-        severity: scan.severity,
-        severity_gauge: scan.severity_gauge || null,
-        tanki_quick_dose: scan.tanki_quick_dose || null,
-        advisory: scan.advisory,
-        weather_snapshot: scan.weatherSnapshot || null,
-      };
-
-      await supabase.from("scans").upsert(row, { onConflict: "id" });
     }
 
-    // 3. Fetch all scans from cloud for this user
-    const { data: cloudRows, error: fetchErr } = await supabase
-      .from("scans")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("timestamp", { ascending: false });
-
-    if (fetchErr) {
-      console.error("Failed to fetch cloud scans:", fetchErr.message);
-      return { status: "error", message: fetchErr.message };
-    }
-
-    // 4. Merge cloud rows with local scans into a unified list
-    const cloudScans: SavedScan[] = (cloudRows || []).map((row) => ({
+    // 3. Merge cloud rows, newly pushed rows, and any remaining local scans into a unified list
+    const cloudScans: SavedScan[] = cloudRows.map((row) => ({
       id: row.id,
       timestamp: row.timestamp,
       imageThumbnail: row.image_thumbnail || row.image_url || "",
@@ -258,9 +296,23 @@ export async function syncScansWithCloud(): Promise<SyncResult> {
       synced_to_cloud: true,
     }));
 
-    // Merge by id (cloud prioritized, plus any local not yet on cloud)
     const scanMap = new Map<string, SavedScan>();
     for (const s of cloudScans) scanMap.set(s.id, s);
+    for (const pushed of rowsToUpsert) {
+      scanMap.set(pushed.id, {
+        id: pushed.id,
+        timestamp: pushed.timestamp,
+        imageThumbnail: pushed.image_thumbnail || pushed.image_url || "",
+        imageUrl: pushed.image_url || undefined,
+        diagnosis: pushed.diagnosis,
+        severity: pushed.severity,
+        severity_gauge: (pushed.severity_gauge as SavedScan["severity_gauge"]) || undefined,
+        tanki_quick_dose: pushed.tanki_quick_dose || undefined,
+        advisory: pushed.advisory,
+        weatherSnapshot: pushed.weather_snapshot,
+        synced_to_cloud: true,
+      });
+    }
     for (const s of localScans) {
       if (!scanMap.has(s.id)) {
         scanMap.set(s.id, { ...s, synced_to_cloud: true });

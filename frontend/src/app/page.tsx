@@ -11,7 +11,7 @@ import { KisanProfileTab } from "@/components/KisanProfileTab";
 import { InstallBanner } from "@/components/InstallBanner";
 import { Language, DiagnosisResponse, SavedScan, LeafValidationResult } from "@/types";
 import { diagnoseCrop } from "@/lib/api";
-import { getSavedScans, requestPersistentStorage } from "@/lib/storage";
+import { getSavedScansFromIndexedDB, requestPersistentStorage } from "@/lib/storage";
 import { Sprout, AlertTriangle } from "lucide-react";
 
 export default function Home() {
@@ -21,20 +21,20 @@ export default function Home() {
   const [validationError, setValidationError] = useState<LeafValidationResult | null>(null);
   const [activeThumbnail, setActiveThumbnail] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
-  const [savedScansCount, setSavedScansCount] = useState<number>(() => {
-    return typeof window !== "undefined" ? getSavedScans().length : 0;
-  });
+  const [savedScansCount, setSavedScansCount] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Request storage persistence on launch (safeguard against mobile browser cache wipes)
-  React.useEffect(() => {
-    requestPersistentStorage();
+  const refreshSavedCount = React.useCallback(() => {
+    void getSavedScansFromIndexedDB().then((list) => {
+      setSavedScansCount(list.length);
+    });
   }, []);
 
-  const refreshSavedCount = () => {
-    const list = getSavedScans();
-    setSavedScansCount(list.length);
-  };
+  // Request storage persistence and hydrate saved scan count after mount (avoids SSR hydration mismatch)
+  React.useEffect(() => {
+    void requestPersistentStorage();
+    refreshSavedCount();
+  }, [refreshSavedCount]);
 
   const handleAnalyze = async (
     imageBlob: Blob,
@@ -183,7 +183,7 @@ export default function Home() {
         {activeTab === "account" && (
           <KisanProfileTab
             lang={lang}
-            onScansSynced={() => refreshSavedCount()}
+            onScansSynced={(scans) => setSavedScansCount(scans.length)}
           />
         )}
       </main>

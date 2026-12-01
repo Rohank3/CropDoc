@@ -38,7 +38,7 @@ export async function getSavedScansFromIndexedDB(): Promise<SavedScan[]> {
       // Sync back into localStorage if localStorage was cleared
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(stored.slice(0, 30)));
-      } catch (_) {}
+      } catch {}
       return stored;
     }
     // Fallback to localStorage if IDB was empty
@@ -54,10 +54,13 @@ export async function getSavedScansFromIndexedDB(): Promise<SavedScan[]> {
   }
 }
 
-// Compress base64 thumbnail to max 360px JPEG to prevent memory bloat
-export async function compressThumbnail(base64Str: string): Promise<string> {
-  if (typeof window === "undefined" || !base64Str.startsWith("data:image")) {
-    return base64Str;
+// Compress data:image or ephemeral blob: URL into a durable <=360px JPEG data URL
+export async function compressThumbnail(imageSrc: string): Promise<string> {
+  if (
+    typeof window === "undefined" ||
+    (!imageSrc.startsWith("data:image") && !imageSrc.startsWith("blob:"))
+  ) {
+    return imageSrc;
   }
   return new Promise((resolve) => {
     const img = new Image();
@@ -80,18 +83,34 @@ export async function compressThumbnail(base64Str: string): Promise<string> {
       canvas.height = height;
       const ctx = canvas.getContext("2d");
       if (!ctx) {
-        resolve(base64Str);
+        resolve(imageSrc);
         return;
       }
       ctx.drawImage(img, 0, 0, width, height);
       resolve(canvas.toDataURL("image/jpeg", 0.72));
     };
-    img.onerror = () => resolve(base64Str);
-    img.src = base64Str;
+    img.onerror = () => resolve(imageSrc);
+    img.src = imageSrc;
   });
 }
 
-export function saveScan(
+async function persistScanToIndexedDB(newScan: SavedScan, imageThumbnail: string): Promise<void> {
+  if (typeof window === "undefined") return;
+  try {
+    const compressed = await compressThumbnail(imageThumbnail);
+    const scanWithCompressedImg = { ...newScan, imageThumbnail: compressed };
+    const idbScans = await getSavedScansFromIndexedDB();
+    const fullList = [scanWithCompressedImg, ...idbScans.filter((s) => s.id !== newScan.id)];
+    await set(IDB_KEY, fullList);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fullList.slice(0, 50)));
+    } catch {}
+  } catch (err) {
+    console.error("IDB save error:", err);
+  }
+}
+
+function buildSavedScan(
   diagnosis: CropDiagnosis,
   advisory: AdvisoryData,
   imageThumbnail: string,
@@ -119,17 +138,29 @@ export function saveScan(
     console.warn("Failed to write scan to localStorage (quota exceeded), writing to IndexedDB:", e);
   }
 
-  // Persist full history asynchronously to IndexedDB
-  if (typeof window !== "undefined") {
-    compressThumbnail(imageThumbnail).then((compressed) => {
-      const scanWithCompressedImg = { ...newScan, imageThumbnail: compressed };
-      getSavedScansFromIndexedDB().then((idbScans) => {
-        const fullList = [scanWithCompressedImg, ...idbScans.filter((s) => s.id !== newScan.id)];
-        set(IDB_KEY, fullList).catch((err) => console.error("IDB save error:", err));
-      });
-    });
-  }
+  return newScan;
+}
 
+export function saveScan(
+  diagnosis: CropDiagnosis,
+  advisory: AdvisoryData,
+  imageThumbnail: string,
+  weatherSnapshot?: WeatherTelemetry | null
+): SavedScan {
+  const newScan = buildSavedScan(diagnosis, advisory, imageThumbnail, weatherSnapshot);
+  void persistScanToIndexedDB(newScan, imageThumbnail);
+  return newScan;
+}
+
+export async function saveScanAsync(
+  diagnosis: CropDiagnosis,
+  advisory: AdvisoryData,
+  imageThumbnail: string,
+  weatherSnapshot?: WeatherTelemetry | null
+): Promise<SavedScan> {
+  const durableThumbnail = await compressThumbnail(imageThumbnail);
+  const newScan = buildSavedScan(diagnosis, advisory, durableThumbnail, weatherSnapshot);
+  await persistScanToIndexedDB(newScan, durableThumbnail);
   return newScan;
 }
 
@@ -168,7 +199,7 @@ export function clearAllSavedScans(): void {
 export async function replaceLocalScans(scans: SavedScan[]): Promise<void> {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(scans.slice(0, 50)));
-  } catch (_) {}
+  } catch {}
   try {
     await set(IDB_KEY, scans);
   } catch (err) {

@@ -178,11 +178,11 @@ export function ImageCropperModal({
     const drawX = (canvasWidth - drawW) / 2 + pan.x;
     const drawY = (canvasHeight - drawH) / 2 + pan.y;
 
-    // Map screen crop rect back to original image coordinates
+    // Map screen crop rect back to original image coordinates without aspect distortion
     const scaleFactor = imageObj.width / drawW;
-    const srcX = Math.max(0, (cropX - drawX) * scaleFactor);
-    const srcY = Math.max(0, (cropY - drawY) * scaleFactor);
-    const srcSize = Math.min(imageObj.width - srcX, imageObj.height - srcY, cropSize * scaleFactor);
+    const rawSrcX = (cropX - drawX) * scaleFactor;
+    const rawSrcY = (cropY - drawY) * scaleFactor;
+    const rawSrcSize = cropSize * scaleFactor;
 
     // Target export canvas (512x512)
     const exportCanvas = document.createElement("canvas");
@@ -191,16 +191,33 @@ export function ImageCropperModal({
     const exportCtx = exportCanvas.getContext("2d");
     if (!exportCtx) return;
 
+    exportCtx.fillStyle = "#0f172a";
+    exportCtx.fillRect(0, 0, 512, 512);
+
+    const clippedX = Math.max(0, rawSrcX);
+    const clippedY = Math.max(0, rawSrcY);
+    const clippedRight = Math.min(imageObj.width, rawSrcX + rawSrcSize);
+    const clippedBottom = Math.min(imageObj.height, rawSrcY + rawSrcSize);
+    const srcW = clippedRight - clippedX;
+    const srcH = clippedBottom - clippedY;
+
+    if (srcW <= 0 || srcH <= 0) return;
+
+    const dstX = ((clippedX - rawSrcX) / rawSrcSize) * 512;
+    const dstY = ((clippedY - rawSrcY) / rawSrcSize) * 512;
+    const dstW = (srcW / rawSrcSize) * 512;
+    const dstH = (srcH / rawSrcSize) * 512;
+
     exportCtx.drawImage(
       imageObj,
-      srcX,
-      srcY,
-      srcSize,
-      srcSize,
-      0,
-      0,
-      512,
-      512
+      clippedX,
+      clippedY,
+      srcW,
+      srcH,
+      dstX,
+      dstY,
+      dstW,
+      dstH
     );
 
     exportCanvas.toBlob(
@@ -221,6 +238,10 @@ export function ImageCropperModal({
     <dialog
       ref={dialogRef}
       aria-labelledby="cropper-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onCancel();
+      }}
       className="fixed inset-0 z-50 m-auto w-full max-w-lg rounded-2xl bg-slate-900 text-white shadow-2xl backdrop:bg-black/80 p-0 border border-slate-700 open:animate-in open:fade-in open:zoom-in-95"
       style={{ overscrollBehavior: "contain" }}
     >

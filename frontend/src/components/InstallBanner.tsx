@@ -18,11 +18,15 @@ export function InstallBanner({ lang }: InstallBannerProps) {
   const t = translations[lang];
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isVisible, setIsVisible] = useState(false);
-  const [isDismissed, setIsDismissed] = useState(() => {
-    return typeof window !== "undefined" ? sessionStorage.getItem("cropdoc_install_dismissed") === "true" : false;
-  });
+  const [isDismissed, setIsDismissed] = useState(false);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (sessionStorage.getItem("cropdoc_install_dismissed") === "true") {
+        setIsDismissed(true);
+      }
+    }, 0);
+
     const handler = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
@@ -30,7 +34,10 @@ export function InstallBanner({ lang }: InstallBannerProps) {
     };
 
     window.addEventListener("beforeinstallprompt", handler);
-    return () => window.removeEventListener("beforeinstallprompt", handler);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("beforeinstallprompt", handler);
+    };
   }, []);
 
   const handleInstall = async () => {

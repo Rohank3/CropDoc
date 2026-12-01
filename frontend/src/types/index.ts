@@ -162,7 +162,7 @@ export interface MandiPriceRecord {
   crop: string;
   crop_hi: string;
   variety: string;
-  arrival_tonnes: number;
+  arrival_tonnes: number | null;
   min_price: number;
   max_price: number;
   modal_price: number;
@@ -183,6 +183,8 @@ export interface MandiMetaResponse {
 
 export interface MandiPricesResponse {
   status: string;
+  is_fallback?: boolean;
+  source?: string;
   count: number;
   query: {
     state?: string | null;

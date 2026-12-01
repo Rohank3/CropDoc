@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   User,
   ShieldCheck,
   Cloud,
-  CloudUpload,
   CheckCircle2,
   RefreshCw,
   LogOut,
@@ -24,7 +23,7 @@ import {
   syncScansWithCloud
 } from "@/lib/syncService";
 import { isSupabaseConfigured, getSupabaseClient } from "@/lib/supabase";
-import { getSavedScans } from "@/lib/storage";
+import { getSavedScansFromIndexedDB } from "@/lib/storage";
 
 interface KisanProfileTabProps {
   lang: Language;
@@ -84,11 +83,33 @@ export function KisanProfileTab({
   const [selectedCrops, setSelectedCrops] = useState<string[]>(["Wheat", "Paddy / Rice"]);
 
   const isConfigured = isSupabaseConfigured();
+  const onScansSyncedRef = useRef(onScansSynced);
+  const onProfileUpdatedRef = useRef(onProfileUpdated);
 
-  // Load auth state and profile on mount
+  useEffect(() => {
+    onScansSyncedRef.current = onScansSynced;
+    onProfileUpdatedRef.current = onProfileUpdated;
+  }, [onScansSynced, onProfileUpdated]);
+
+  const triggerAutoSync = useCallback(async () => {
+    setSyncStatus("syncing");
+    setSyncMessage(lang === "hi" ? "स्कैन रिपोर्ट सिंक हो रही हैं..." : "Syncing scans with cloud...");
+    const result = await syncScansWithCloud();
+    setSyncStatus(result.status);
+    setSyncMessage(result.message || null);
+    if (result.scans) {
+      onScansSyncedRef.current?.(result.scans);
+      setLocalScansCount(result.scans.length);
+    }
+  }, [lang]);
+
+  // Load auth state, scan count, and profile on mount
   useEffect(() => {
     let isMounted = true;
-    setLocalScansCount(getSavedScans().length);
+
+    void getSavedScansFromIndexedDB().then((scans) => {
+      if (isMounted) setLocalScansCount(scans.length);
+    });
 
     async function checkAuth() {
       if (!isConfigured) {
@@ -111,7 +132,7 @@ export function KisanProfileTab({
             setSelectedState(userProfile.state || "Punjab");
             setDistrict(userProfile.district || "Ludhiana");
             setSelectedCrops(userProfile.preferred_crops || ["Wheat", "Paddy / Rice"]);
-            if (onProfileUpdated) onProfileUpdated(userProfile);
+            onProfileUpdatedRef.current?.(userProfile);
           }
         }
       } catch (e) {
@@ -133,9 +154,9 @@ export function KisanProfileTab({
           setSelectedState(updated.state || "Punjab");
           setDistrict(updated.district || "Ludhiana");
           setSelectedCrops(updated.preferred_crops || ["Wheat", "Paddy / Rice"]);
-          if (onProfileUpdated) onProfileUpdated(updated);
+          onProfileUpdatedRef.current?.(updated);
           // Trigger automatic auto-merge of guest scans
-          triggerAutoSync();
+          void triggerAutoSync();
         }
       } else if (event === "SIGNED_OUT" && isMounted) {
         setProfile(null);
@@ -146,19 +167,7 @@ export function KisanProfileTab({
       isMounted = false;
       authListener?.data?.subscription?.unsubscribe();
     };
-  }, [isConfigured]);
-
-  const triggerAutoSync = async () => {
-    setSyncStatus("syncing");
-    setSyncMessage(lang === "hi" ? "स्कैन रिपोर्ट सिंक हो रही हैं..." : "Syncing scans with cloud...");
-    const result = await syncScansWithCloud();
-    setSyncStatus(result.status);
-    setSyncMessage(result.message || null);
-    if (result.scans && onScansSynced) {
-      onScansSynced(result.scans);
-      setLocalScansCount(result.scans.length);
-    }
-  };
+  }, [isConfigured, triggerAutoSync]);
 
   const handleGoogleLogin = async () => {
     setIsLoggingIn(true);

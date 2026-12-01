@@ -22,6 +22,8 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
   const [selectedCrop, setSelectedCrop] = useState<string>("All");
 
   const [prices, setPrices] = useState<MandiPriceRecord[]>([]);
+  const [isFallback, setIsFallback] = useState<boolean>(true);
+  const [dataSource, setDataSource] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -50,6 +52,8 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
           crop: selectedCrop
         });
         setPrices(data.prices || []);
+        setIsFallback(data.is_fallback ?? true);
+        setDataSource(data.source || "");
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : "Failed to retrieve Mandi prices";
         setErrorMsg(message);
@@ -89,9 +93,28 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 text-xs font-bold text-emerald-900">
-            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping" />
-            <span>APMC Live Session</span>
+          <div
+            title={dataSource || undefined}
+            className={`flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-xl border text-xs font-bold ${
+              isFallback
+                ? "bg-amber-50 border-amber-200 text-amber-900"
+                : "bg-emerald-50 border-emerald-200 text-emerald-900"
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                isFallback ? "bg-amber-500" : "bg-emerald-600 animate-ping"
+              }`}
+            />
+            <span>
+              {isFallback
+                ? lang === "hi"
+                  ? "संदर्भ APMC डेटा (ऑफलाइन)"
+                  : "Reference APMC Dataset"
+                : lang === "hi"
+                  ? "लाइव Agmarknet OGD"
+                  : "Live Agmarknet OGD"}
+            </span>
           </div>
         </div>
 
@@ -222,7 +245,7 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
                   ) : (
                     <>
                       <Minus className="w-3.5 h-3.5 text-slate-600" />
-                      <span>{t.allOption}</span>
+                      <span>{lang === "hi" ? "स्थिर" : "Stable"}</span>
                     </>
                   )}
                 </div>
@@ -259,7 +282,9 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
                 <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200">
                   <span className="text-stone-500 block">{t.arrivals}</span>
                   <strong className="text-stone-800 font-bold mt-0.5 block">
-                    {item.arrival_tonnes} Tonnes
+                    {item.arrival_tonnes !== null && item.arrival_tonnes !== undefined
+                      ? `${item.arrival_tonnes} Tonnes`
+                      : "N/A (Agmarknet)"}
                   </strong>
                 </div>
 
