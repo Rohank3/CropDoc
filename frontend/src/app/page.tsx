@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { ImageUploader } from "@/components/ImageUploader";
 import { DiagnosisCard } from "@/components/DiagnosisCard";
@@ -212,6 +213,14 @@ export default function Home() {
               </svg>
               <span>GitHub</span>
             </a>
+            <span>•</span>
+            <Link href="/privacy" className="text-stone-600 hover:text-stone-900 transition-colors">
+              Privacy
+            </Link>
+            <span>•</span>
+            <Link href="/terms" className="text-stone-600 hover:text-stone-900 transition-colors">
+              Terms
+            </Link>
             <span>•</span>
             <span>CIBRC Standards &amp; APMC Mandi Intelligence</span>
           </div>
