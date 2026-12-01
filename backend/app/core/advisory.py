@@ -1,7 +1,9 @@
+import asyncio
 import json
 import os
 from typing import Dict, Any, Optional
 from app.core.config import settings
+from app.ml.labels import normalize_class_label
 
 class AdvisoryService:
     def __init__(self):
@@ -20,7 +22,9 @@ class AdvisoryService:
 
     def get_remedy(self, raw_label: str) -> Optional[Dict[str, Any]]:
         """Retrieves verified agronomic treatment guidelines for a specific plant pathology class."""
-        return self.remedies_db.get(raw_label)
+        if raw_label in self.remedies_db:
+            return self.remedies_db[raw_label]
+        return self.remedies_db.get(normalize_class_label(raw_label))
 
     async def get_enhanced_advisory(
         self, 
@@ -75,12 +79,16 @@ class AdvisoryService:
                     f"Keep it respectful, clear, and direct without complicated laboratory jargon."
                 )
 
-                response = client.models.generate_content(
-                    model="gemini-2.5-flash",
-                    contents=prompt
-                )
-                if response and response.text:
-                    base_advisory["ai_insights"] = response.text.strip()
+                def _call_gemini() -> Optional[str]:
+                    response = client.models.generate_content(
+                        model="gemini-2.5-flash",
+                        contents=prompt
+                    )
+                    return response.text.strip() if response and response.text else None
+
+                ai_text = await asyncio.to_thread(_call_gemini)
+                if ai_text:
+                    base_advisory["ai_insights"] = ai_text
             except Exception as e:
                 # Log and continue cleanly with the knowledge base
                 base_advisory["ai_insights"] = f"Dynamic AI enrichment unavailable ({str(e)}). Using verified CIBRC agronomic database."

@@ -7,7 +7,7 @@ import torch.nn as nn
 from torchvision import models, transforms
 from PIL import Image
 from typing import Dict, Any, List, Optional
-from app.ml.labels import ALL_CROP_CLASSES, PLANT_VILLAGE_CLASSES, parse_class_name
+from app.ml.labels import ALL_CROP_CLASSES, PLANT_VILLAGE_CLASSES, normalize_class_label, parse_class_name
 from app.ml.validator import validate_leaf_image
 from app.core.config import settings
 
@@ -55,7 +55,10 @@ class PlantDiseaseModel:
         if custom_weights and os.path.exists(custom_weights):
             try:
                 print(f"Loading custom fine-tuned weights from {custom_weights} onto {self.device}...")
-                checkpoint = torch.load(custom_weights, map_location=self.device)
+                try:
+                    checkpoint = torch.load(custom_weights, map_location=self.device, weights_only=False)
+                except TypeError:
+                    checkpoint = torch.load(custom_weights, map_location=self.device)
                 state_dict = checkpoint["model_state_dict"] if "model_state_dict" in checkpoint else checkpoint
                 classes_in_ckpt = checkpoint.get("classes", None)
 
@@ -118,7 +121,7 @@ class PlantDiseaseModel:
             top_probs, top_indices = torch.topk(probs, top_k)
             top_candidates = []
             for p, idx in zip(top_probs, top_indices):
-                raw_label = self.custom_classes[idx.item()]
+                raw_label = normalize_class_label(self.custom_classes[idx.item()])
                 parsed = parse_class_name(raw_label)
                 top_candidates.append({
                     "raw_label": raw_label,

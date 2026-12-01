@@ -1,5 +1,7 @@
 """CropDoc pathology taxonomy with comprehensive Indian staple & cash crops and PlantVillage classes."""
 
+import re
+
 # Classical PlantVillage 38 benchmark classes
 PLANT_VILLAGE_CLASSES = [
     "Apple___Apple_scab",
@@ -87,13 +89,27 @@ INDIAN_CROP_NAMES_HI = {
     "Apple": "सेब",
     "Grape": "अंगूर",
     "Pepper, bell": "शिमला मिर्च",
-    "Orange": "संतरा / किन्नू"
+    "Orange": "संतरा / किन्नू",
+    "Cherry": "चेरी",
+    "Blueberry": "ब्लूबेरी",
+    "Peach": "आड़ू",
+    "Strawberry": "स्ट्रॉबेरी",
+    "Soybean": "सोयाबीन",
+    "Squash": "कद्दू",
+    "Raspberry": "रास्पबेरी",
 }
+
+def normalize_class_label(class_name: str) -> str:
+    """Normalizes dataset label separators (e.g. double '__' -> triple '___') to match remedies.json."""
+    if not class_name or "___" in class_name:
+        return class_name
+    return re.sub(r"(?<!_)__(?!_)", "___", class_name, count=1)
 
 def parse_class_name(class_name: str) -> dict:
     """Parses raw class name into formatted crop, condition, and status metadata."""
-    if "___" not in class_name:
-        clean = class_name.replace("_", " ")
+    normalized = normalize_class_label(class_name)
+    if "___" not in normalized:
+        clean = normalized.replace("_", " ")
         return {
             "crop": "Unknown",
             "condition": clean,
@@ -103,7 +119,7 @@ def parse_class_name(class_name: str) -> dict:
             "condition_hi": clean
         }
     
-    crop_raw, condition_raw = class_name.split("___", 1)
+    crop_raw, condition_raw = normalized.split("___", 1)
     crop = crop_raw.replace("_", " ").replace("(maize)", "").replace("(including sour)", "").strip()
     is_healthy = condition_raw.lower() == "healthy"
     condition = "Healthy Leaf" if is_healthy else condition_raw.replace("_", " ").strip()

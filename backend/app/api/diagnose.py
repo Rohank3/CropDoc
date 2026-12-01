@@ -1,5 +1,8 @@
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException
-from typing import Optional
+import asyncio
+import time
+from collections import defaultdict, deque
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Request
+from typing import Deque, Dict, Optional
 from app.ml.model import plant_disease_model
 from app.core.advisory import advisory_service
 from app.services.weather import WeatherService
@@ -11,8 +14,52 @@ router = APIRouter(prefix="/diagnose", tags=["Diagnostics"])
 ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp", "image/jpg"}
 MAX_FILE_SIZE = 15 * 1024 * 1024  # 15 MB
 
+# Lightweight single-instance sliding-window rate limiter (upgrade to Redis in multi-worker prod)
+_RATE_WINDOW_SEC = 60.0
+_MAX_TRACKED_IPS = 2048
+_request_timestamps: Dict[str, Deque[float]] = defaultdict(deque)
+
+
+def _check_rate_limit(request: Request) -> None:
+    limit = settings.DIAGNOSE_RATE_LIMIT_PER_MIN
+    if limit <= 0:
+        return
+
+    forwarded_for = request.headers.get("x-forwarded-for")
+    client_ip = (
+        forwarded_for.split(",")[0].strip()
+        if forwarded_for
+        else (request.client.host if request.client else "unknown")
+    )
+    now = time.monotonic()
+
+    if len(_request_timestamps) >= _MAX_TRACKED_IPS and client_ip not in _request_timestamps:
+        # Evict stale buckets before inserting a new IP
+        stale_ips = [
+            ip for ip, dq in _request_timestamps.items()
+            if not dq or (now - dq[-1]) >= _RATE_WINDOW_SEC
+        ]
+        for ip in stale_ips:
+            del _request_timestamps[ip]
+        if len(_request_timestamps) >= _MAX_TRACKED_IPS:
+            oldest_ip = next(iter(_request_timestamps))
+            del _request_timestamps[oldest_ip]
+
+    timestamps = _request_timestamps[client_ip]
+    while timestamps and (now - timestamps[0]) >= _RATE_WINDOW_SEC:
+        timestamps.popleft()
+
+    if len(timestamps) >= limit:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many diagnostic requests. Please wait a minute before trying again."
+        )
+    timestamps.append(now)
+
+
 @router.post("")
 async def diagnose_crop(
+    request: Request,
     image: UploadFile = File(...),
     latitude: Optional[float] = Form(None),
     longitude: Optional[float] = Form(None),
@@ -25,6 +72,8 @@ async def diagnose_crop(
     - Stage 3: Multimodal Gemini 2.5 Flash Vision for low confidence / complex field photos.
     Returns dynamic AI prescriptions when available, with verified CIBRC database as fallback.
     """
+    _check_rate_limit(request)
+
     if image.content_type not in ALLOWED_CONTENT_TYPES:
         raise HTTPException(
             status_code=400,
@@ -44,9 +93,9 @@ async def diagnose_crop(
             detail="The uploaded file is empty. Please capture or upload a valid leaf photo."
         )
 
-    # 1. Run Stage 1 Validation & Stage 2 Deep Vision
+    # 1. Run Stage 1 Validation & Stage 2 Deep Vision off the event loop
     try:
-        prediction_result = plant_disease_model.predict(image_bytes)
+        prediction_result = await asyncio.to_thread(plant_disease_model.predict, image_bytes)
     except ValueError as val_err:
         raise HTTPException(status_code=400, detail=str(val_err))
     except Exception as exc:
@@ -86,7 +135,9 @@ async def diagnose_crop(
     )
 
     if needs_dynamic_gemini:
-        gemini_result = analyze_leaf_with_gemini(image_bytes, weather_context=weather_data)
+        gemini_result = await asyncio.to_thread(
+            analyze_leaf_with_gemini, image_bytes, weather_context=weather_data
+        )
         if gemini_result and gemini_result.get("diagnosis"):
             return {
                 "status": "success",

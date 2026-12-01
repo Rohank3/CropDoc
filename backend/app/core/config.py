@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     
     # Weather & Agro-Meteorology (OpenWeatherMap)
     OPENWEATHER_API_KEY: str = Field(default="", description="OpenWeatherMap API Key")
+
+    # APMC Mandi Market Prices (Optional data.gov.in Agmarknet OGD API Key)
+    DATA_GOV_IN_API_KEY: str = Field(default="", description="Optional data.gov.in API Key for live Agmarknet daily prices")
     
     # Dynamic Multimodal AI reasoning enrichment
     GEMINI_API_KEY: str = Field(default="", description="Google Gemini API Key for dynamic multimodal analysis and advisory")
@@ -15,7 +18,8 @@ class Settings(BaseSettings):
     # ML Model Config
     MODEL_WEIGHTS_PATH: Optional[str] = Field(default=None, description="Path to custom fine-tuned PyTorch checkpoint (.pth)")
     DEVICE: str = Field(default="auto", description="Compute device: 'cuda', 'mps', 'cpu', or 'auto'")
-    CONFIDENCE_THRESHOLD: float = Field(default=0.70, description="Minimum top-1 confidence score to accept local diagnosis without Gemini multimodal fallback")
+    CONFIDENCE_THRESHOLD: float = Field(default=0.55, description="Minimum top-1 confidence score to accept local diagnosis without Gemini multimodal fallback")
+    DIAGNOSE_RATE_LIMIT_PER_MIN: int = Field(default=30, description="Max diagnostic requests per client IP per minute")
     
     # CORS
     CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://127.0.0.1:3000", "*"]

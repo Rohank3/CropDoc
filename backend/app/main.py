@@ -15,11 +15,11 @@ app = FastAPI(
     redoc_url="/redoc"
 )
 
-# CORS Middleware
+# CORS Middleware (browsers reject allow_credentials=True with wildcard '*')
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
-    allow_credentials=True,
+    allow_credentials="*" not in settings.CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -48,5 +48,6 @@ def health_check():
         "supported_classes_count": len(ALL_CROP_CLASSES),
         "weather_service_configured": bool(settings.OPENWEATHER_API_KEY.strip()),
         "ai_advisory_configured": bool(settings.GEMINI_API_KEY.strip()),
-        "mandi_service_active": True
+        "mandi_service_active": True,
+        "mandi_live_configured": bool(settings.DATA_GOV_IN_API_KEY.strip())
     }
