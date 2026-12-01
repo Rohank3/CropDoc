@@ -175,8 +175,13 @@ export function ImageUploader({
                     Blur Metric: {validationError.blur_score} (min 30.0)
                   </span>
                   <span className="rounded-md bg-amber-100 px-2 py-0.5 border border-amber-300">
-                    Foliar Pigment: {validationError.foliage_ratio}% (min 8.0%)
+                    Foliar Pigment: {validationError.foliage_ratio}% (min 10.0%)
                   </span>
+                  {!validationError.is_blurry && validationError.foliage_ratio >= 10.0 && (
+                    <span className="rounded-md bg-amber-100 px-2 py-0.5 border border-amber-300">
+                      AI Vision Gate: Non-leaf / Unclear
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
