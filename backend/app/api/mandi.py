@@ -15,10 +15,11 @@ async def get_nearest_mandi_region(
     lat: float = Query(..., description="GPS Latitude"),
     lon: float = Query(..., description="GPS Longitude"),
 ):
-    """Maps GPS coordinates to the nearest tracked APMC state and district."""
+    """Maps GPS coordinates to the nearest Indian state and city/district."""
+    location = await MandiService.find_nearest_location(lat=lat, lon=lon)
     return {
         "status": "success",
-        **MandiService.find_nearest_location(lat=lat, lon=lon),
+        **location,
     }
 
 @router.get("/prices")

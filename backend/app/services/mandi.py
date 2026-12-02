@@ -8,21 +8,70 @@ from app.core.config import settings
 
 AGMARKNET_RESOURCE_URL = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070"
 
-# Representative coordinates for tracked Indian APMC district hubs (offline GPS state lookup)
-APMC_HUB_COORDS: List[Tuple[str, str, float, float]] = [
-    ("Punjab", "Ludhiana", 30.9010, 75.8573),
-    ("Punjab", "Bathinda", 30.2110, 74.9455),
+# Representative coordinates covering all 28 Indian States & 8 Union Territories (offline GPS fallback)
+ALL_INDIA_REGIONS: List[Tuple[str, str, float, float]] = [
+    ("Andaman and Nicobar Islands", "Port Blair", 11.6234, 92.7265),
+    ("Andhra Pradesh", "Guntur", 16.3067, 80.4365),
+    ("Andhra Pradesh", "Vijayawada", 16.5062, 80.6480),
+    ("Arunachal Pradesh", "Itanagar", 27.0844, 93.6053),
+    ("Assam", "Guwahati", 26.1445, 91.7362),
+    ("Bihar", "Patna", 25.5941, 85.1376),
+    ("Chandigarh", "Chandigarh", 30.7333, 76.7794),
+    ("Chhattisgarh", "Raipur", 21.2514, 81.6296),
+    ("Dadra and Nagar Haveli and Daman and Diu", "Silvassa", 20.2763, 73.0083),
+    ("Delhi", "New Delhi", 28.6139, 77.2090),
+    ("Goa", "Panaji", 15.4909, 73.8278),
+    ("Gujarat", "Rajkot", 22.3039, 70.8022),
+    ("Gujarat", "Ahmedabad", 23.0225, 72.5714),
+    ("Haryana", "Karnal", 29.6857, 76.9905),
+    ("Himachal Pradesh", "Shimla", 31.1048, 77.1734),
+    ("Jammu and Kashmir", "Srinagar", 34.0837, 74.7973),
+    ("Jharkhand", "Ranchi", 23.3441, 85.3096),
+    ("Karnataka", "Bengaluru", 12.9716, 77.5946),
+    ("Karnataka", "Hubballi", 15.3647, 75.1240),
+    ("Kerala", "Kochi", 9.9312, 76.2673),
+    ("Ladakh", "Leh", 34.1526, 77.5771),
+    ("Lakshadweep", "Kavaratti", 10.5667, 72.6417),
+    ("Madhya Pradesh", "Indore", 22.7196, 75.8577),
+    ("Madhya Pradesh", "Bhopal", 23.2599, 77.4126),
     ("Maharashtra", "Nashik", 19.9975, 73.7898),
     ("Maharashtra", "Pune", 18.5204, 73.8567),
+    ("Maharashtra", "Nagpur", 21.1458, 79.0882),
+    ("Manipur", "Imphal", 24.8170, 93.9368),
+    ("Meghalaya", "Shillong", 25.5788, 91.8933),
+    ("Mizoram", "Aizawl", 23.7271, 92.7176),
+    ("Nagaland", "Kohima", 25.6751, 94.1086),
+    ("Odisha", "Cuttack", 20.4625, 85.8830),
+    ("Puducherry", "Puducherry", 11.9416, 79.8083),
+    ("Punjab", "Ludhiana", 30.9010, 75.8573),
+    ("Punjab", "Bathinda", 30.2110, 74.9455),
+    ("Rajasthan", "Sri Ganganagar", 29.9038, 73.8772),
+    ("Rajasthan", "Kota", 25.2138, 75.8648),
+    ("Rajasthan", "Jaipur", 26.9124, 75.7873),
+    ("Sikkim", "Gangtok", 27.3389, 88.6065),
+    ("Tamil Nadu", "Coimbatore", 11.0168, 76.9558),
+    ("Tamil Nadu", "Madurai", 9.9252, 78.1198),
+    ("Telangana", "Warangal", 17.9689, 79.5941),
+    ("Telangana", "Hyderabad", 17.3850, 78.4867),
+    ("Tripura", "Agartala", 23.8315, 91.2868),
     ("Uttar Pradesh", "Agra", 27.1767, 78.0081),
     ("Uttar Pradesh", "Aligarh", 27.8974, 78.0880),
     ("Uttar Pradesh", "Meerut", 28.9845, 77.7064),
-    ("Madhya Pradesh", "Indore", 22.7196, 75.8577),
-    ("Andhra Pradesh", "Guntur", 16.3067, 80.4365),
-    ("Gujarat", "Rajkot", 22.3039, 70.8022),
-    ("Rajasthan", "Sri Ganganagar", 29.9038, 73.8772),
-    ("Rajasthan", "Kota", 25.2138, 75.8648),
+    ("Uttar Pradesh", "Lucknow", 26.8467, 80.9462),
+    ("Uttarakhand", "Dehradun", 30.3165, 78.0322),
+    ("West Bengal", "Kolkata", 22.5726, 88.3639),
 ]
+
+STATE_NAME_ALIASES: Dict[str, str] = {
+    "nct of delhi": "Delhi",
+    "national capital territory of delhi": "Delhi",
+    "orissa": "Odisha",
+    "pondicherry": "Puducherry",
+    "jammu & kashmir": "Jammu and Kashmir",
+    "andaman & nicobar islands": "Andaman and Nicobar Islands",
+    "dadra & nagar haveli": "Dadra and Nagar Haveli and Daman and Diu",
+    "daman and diu": "Dadra and Nagar Haveli and Daman and Diu",
+}
 
 MANDI_DATABASE: List[Dict[str, Any]] = [
     # Punjab
@@ -447,14 +496,14 @@ class MandiService:
     _cooldown_until: float = 0.0
 
     @classmethod
-    def find_nearest_location(cls, lat: float, lon: float) -> Dict[str, Any]:
-        """Resolves GPS coordinates to the nearest tracked APMC state and district offline via Haversine distance."""
+    def find_nearest_offline(cls, lat: float, lon: float) -> Dict[str, Any]:
+        """Resolves GPS coordinates to the nearest Indian state and city offline via Haversine distance."""
         earth_r_km = 6371.0
         best: Optional[Tuple[str, str, float]] = None
 
         lat1 = math.radians(lat)
         lon1 = math.radians(lon)
-        for st, dist, h_lat, h_lon in APMC_HUB_COORDS:
+        for st, dist, h_lat, h_lon in ALL_INDIA_REGIONS:
             lat2 = math.radians(h_lat)
             lon2 = math.radians(h_lon)
             dlat = lat2 - lat1
@@ -469,26 +518,63 @@ class MandiService:
             "state": best[0],
             "district": best[1],
             "distance_km": round(best[2], 1),
+            "source": "offline_haversine",
         }
 
     @classmethod
+    async def find_nearest_location(cls, lat: float, lon: float) -> Dict[str, Any]:
+        """Resolves GPS coordinates to exact Indian state/city via OpenWeather Reverse Geo, with All-India offline fallback."""
+        owm_key = settings.OPENWEATHER_API_KEY.strip()
+        if owm_key:
+            try:
+                async with httpx.AsyncClient(timeout=4.0) as client:
+                    resp = await client.get(
+                        "https://api.openweathermap.org/geo/1.0/reverse",
+                        params={"lat": lat, "lon": lon, "limit": 1, "appid": owm_key},
+                    )
+                    if resp.status_code == 200:
+                        items = resp.json()
+                        if items and isinstance(items, list):
+                            loc = items[0]
+                            raw_state = str(loc.get("state") or "").strip()
+                            city_name = str(loc.get("name") or "").strip()
+                            if raw_state:
+                                normalized_state = STATE_NAME_ALIASES.get(raw_state.lower(), raw_state)
+                                return {
+                                    "state": normalized_state,
+                                    "district": city_name or normalized_state,
+                                    "distance_km": 0.0,
+                                    "source": "gps_reverse_geocode",
+                                }
+            except Exception:
+                pass
+
+        return cls.find_nearest_offline(lat=lat, lon=lon)
+
+    @classmethod
     def get_metadata(cls) -> Dict[str, Any]:
-        """Returns distinct states, state-to-district mappings, and available crops."""
-        states = sorted(list({m["state"] for m in MANDI_DATABASE}))
-        districts_by_state: Dict[str, List[str]] = {}
+        """Returns all Indian states/UTs, district mappings, and tracked crops."""
+        all_states = {st for st, _, _, _ in ALL_INDIA_REGIONS}
+        districts_by_state: Dict[str, set] = {st: set() for st in all_states}
+
+        for st, dist, _, _ in ALL_INDIA_REGIONS:
+            districts_by_state.setdefault(st, set()).add(dist)
         for m in MANDI_DATABASE:
             st = m["state"]
+            all_states.add(st)
             districts_by_state.setdefault(st, set()).add(m["district"])
-        
-        # Sort districts
+
         formatted_districts = {st: sorted(list(dists)) for st, dists in districts_by_state.items()}
-        crops = sorted(list({m["crop"] for m in MANDI_DATABASE}))
+        crops = sorted(list(
+            {m["crop"] for m in MANDI_DATABASE}
+            | {"Rice", "Maize", "Soyabean", "Groundnut", "Turmeric"}
+        ))
 
         return {
-            "states": states,
+            "states": sorted(list(all_states)),
             "districts_by_state": formatted_districts,
             "crops": crops,
-            "total_markets_tracked": len(MANDI_DATABASE)
+            "total_markets_tracked": len(MANDI_DATABASE),
         }
 
     @classmethod
