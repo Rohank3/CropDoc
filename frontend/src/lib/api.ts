@@ -179,13 +179,21 @@ export async function fetchMandiPrices(filters?: {
   return response.json();
 }
 
+export interface NearestMandiRegionResponse {
+  status: string;
+  state: string;
+  district: string;
+  distance_km: number;
+  source?: string;
+}
+
 /**
  * Resolves GPS coordinates to the nearest tracked APMC state and district.
  */
 export async function fetchNearestMandiRegion(
   lat: number,
   lon: number
-): Promise<{ status: string; state: string; district: string; distance_km: number }> {
+): Promise<NearestMandiRegionResponse> {
   const params = new URLSearchParams({
     lat: lat.toString(),
     lon: lon.toString(),

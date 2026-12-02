@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   User,
   ShieldCheck,
@@ -11,7 +11,9 @@ import {
   MapPin,
   Sprout,
   AlertCircle,
-  HardDrive
+  HardDrive,
+  LocateFixed,
+  Loader2
 } from "lucide-react";
 import { Language, KisanProfile, SyncStatus, SavedScan } from "@/types";
 import { translations } from "@/lib/i18n";
@@ -24,27 +26,14 @@ import {
 } from "@/lib/syncService";
 import { isSupabaseConfigured, getSupabaseClient } from "@/lib/supabase";
 import { getSavedScansFromIndexedDB, getGuestFarmPreferences, saveGuestFarmPreferences } from "@/lib/storage";
+import { fetchNearestMandiRegion } from "@/lib/api";
+import { ALL_INDIAN_STATES } from "@/lib/indiaRegions";
 
 interface KisanProfileTabProps {
   lang: Language;
   onScansSynced?: (scans: SavedScan[]) => void;
   onProfileUpdated?: (profile: KisanProfile) => void;
 }
-
-const INDIAN_STATES = [
-  "Punjab",
-  "Maharashtra",
-  "Uttar Pradesh",
-  "Madhya Pradesh",
-  "Gujarat",
-  "Rajasthan",
-  "Haryana",
-  "Andhra Pradesh",
-  "Telangana",
-  "Karnataka",
-  "West Bengal",
-  "Bihar"
-];
 
 const COMMON_CROPS = [
   { en: "Wheat", hi: "गेहूँ" },
@@ -81,6 +70,18 @@ export function KisanProfileTab({
   const [selectedState, setSelectedState] = useState<string>("Punjab");
   const [district, setDistrict] = useState<string>("Ludhiana");
   const [selectedCrops, setSelectedCrops] = useState<string[]>(["Wheat", "Paddy / Rice"]);
+  const [isLocating, setIsLocating] = useState<boolean>(false);
+  const [gpsLocationLabel, setGpsLocationLabel] = useState<string | null>(null);
+  const [gpsErrorCode, setGpsErrorCode] = useState<"unsupported" | "denied" | "failed" | null>(null);
+  const hasEditedLocationRef = useRef<boolean>(false);
+  const hasExplicitSavedPrefsRef = useRef<boolean>(false);
+
+  const stateOptions = useMemo(() => {
+    if (!selectedState || ALL_INDIAN_STATES.includes(selectedState)) {
+      return ALL_INDIAN_STATES;
+    }
+    return [selectedState, ...ALL_INDIAN_STATES];
+  }, [selectedState]);
 
   const isConfigured = isSupabaseConfigured();
   const onScansSyncedRef = useRef(onScansSynced);
@@ -90,6 +91,59 @@ export function KisanProfileTab({
     onScansSyncedRef.current = onScansSynced;
     onProfileUpdatedRef.current = onProfileUpdated;
   }, [onScansSynced, onProfileUpdated]);
+
+  const detectGpsLocation = useCallback((forceOverride: boolean) => {
+    if (typeof window === "undefined" || !navigator.geolocation) {
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const nearest = await fetchNearestMandiRegion(
+            pos.coords.latitude,
+            pos.coords.longitude
+          );
+          if (!forceOverride && (hasEditedLocationRef.current || hasExplicitSavedPrefsRef.current)) {
+            return;
+          }
+          setSelectedState(nearest.state);
+          setDistrict(nearest.district);
+          setGpsLocationLabel(
+            nearest.distance_km > 0
+              ? `${nearest.state} (~${Math.round(nearest.distance_km)} km)`
+              : nearest.district
+                ? `${nearest.state} (${nearest.district})`
+                : nearest.state
+          );
+          setGpsErrorCode(null);
+        } catch {
+          if (forceOverride) {
+            setGpsErrorCode("failed");
+          }
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      () => {
+        if (forceOverride) {
+          setGpsErrorCode("denied");
+        }
+        setIsLocating(false);
+      },
+      { timeout: 6000 }
+    );
+  }, []);
+
+  const handleUseGpsClick = () => {
+    if (typeof window === "undefined" || !navigator.geolocation) {
+      setGpsErrorCode("unsupported");
+      return;
+    }
+    hasEditedLocationRef.current = false;
+    setGpsErrorCode(null);
+    setIsLocating(true);
+    detectGpsLocation(true);
+  };
 
   const triggerAutoSync = useCallback(async () => {
     setSyncStatus("syncing");
@@ -103,7 +157,7 @@ export function KisanProfileTab({
     }
   }, [lang]);
 
-  // Load auth state, scan count, and profile on mount
+  // Load auth state, scan count, GPS default, and profile on mount
   useEffect(() => {
     let isMounted = true;
 
@@ -112,9 +166,12 @@ export function KisanProfileTab({
       setLocalScansCount(scans.length);
       const guestPrefs = getGuestFarmPreferences();
       if (guestPrefs) {
+        hasExplicitSavedPrefsRef.current = true;
         setSelectedState(guestPrefs.state || "Punjab");
         setDistrict(guestPrefs.district || "Ludhiana");
         setSelectedCrops(guestPrefs.preferred_crops || ["Wheat", "Paddy / Rice"]);
+      } else {
+        detectGpsLocation(false);
       }
     });
 
@@ -136,10 +193,19 @@ export function KisanProfileTab({
           const userProfile = await fetchKisanProfile();
           if (userProfile && isMounted) {
             setProfile(userProfile);
-            setSelectedState(userProfile.state || "Punjab");
-            setDistrict(userProfile.district || "Ludhiana");
-            setSelectedCrops(userProfile.preferred_crops || ["Wheat", "Paddy / Rice"]);
-            onProfileUpdatedRef.current?.(userProfile);
+            const guestPrefs = getGuestFarmPreferences();
+            const isDefaultPlaceholder =
+              userProfile.state === "Punjab" && userProfile.district === "Ludhiana";
+            if (!guestPrefs && isDefaultPlaceholder) {
+              setSelectedCrops(userProfile.preferred_crops || ["Wheat", "Paddy / Rice"]);
+              onProfileUpdatedRef.current?.(userProfile);
+            } else if (!hasEditedLocationRef.current) {
+              hasExplicitSavedPrefsRef.current = true;
+              setSelectedState(userProfile.state || "Punjab");
+              setDistrict(userProfile.district || "Ludhiana");
+              setSelectedCrops(userProfile.preferred_crops || ["Wheat", "Paddy / Rice"]);
+              onProfileUpdatedRef.current?.(userProfile);
+            }
           }
         }
       } catch (e) {
@@ -158,9 +224,17 @@ export function KisanProfileTab({
         const updated = await fetchKisanProfile();
         if (updated && isMounted) {
           setProfile(updated);
-          setSelectedState(updated.state || "Punjab");
-          setDistrict(updated.district || "Ludhiana");
-          setSelectedCrops(updated.preferred_crops || ["Wheat", "Paddy / Rice"]);
+          const guestPrefs = getGuestFarmPreferences();
+          const isDefaultPlaceholder =
+            updated.state === "Punjab" && updated.district === "Ludhiana";
+          if (!guestPrefs && isDefaultPlaceholder) {
+            setSelectedCrops(updated.preferred_crops || ["Wheat", "Paddy / Rice"]);
+          } else if (!hasEditedLocationRef.current) {
+            hasExplicitSavedPrefsRef.current = true;
+            setSelectedState(updated.state || "Punjab");
+            setDistrict(updated.district || "Ludhiana");
+            setSelectedCrops(updated.preferred_crops || ["Wheat", "Paddy / Rice"]);
+          }
           onProfileUpdatedRef.current?.(updated);
           // Trigger automatic auto-merge of guest scans
           void triggerAutoSync();
@@ -174,7 +248,7 @@ export function KisanProfileTab({
       isMounted = false;
       authListener?.data?.subscription?.unsubscribe();
     };
-  }, [isConfigured, triggerAutoSync]);
+  }, [isConfigured, triggerAutoSync, detectGpsLocation]);
 
   const handleGoogleLogin = async () => {
     setIsLoggingIn(true);
@@ -213,6 +287,7 @@ export function KisanProfileTab({
     if (profile) {
       const ok = await saveKisanProfile(updatedProfile);
       if (ok) {
+        hasExplicitSavedPrefsRef.current = true;
         saveGuestFarmPreferences({
           state: selectedState,
           district: district.trim(),
@@ -226,6 +301,7 @@ export function KisanProfileTab({
       }
     } else {
       // Guest mode local preference (non-sensitive filter preferences only)
+      hasExplicitSavedPrefsRef.current = true;
       saveGuestFarmPreferences({
         state: selectedState,
         district: district.trim(),
@@ -415,10 +491,50 @@ export function KisanProfileTab({
         onSubmit={handleSaveProfileForm}
         className="bg-white rounded-2xl border border-stone-200 p-6 shadow-xs space-y-5"
       >
-        <div className="flex items-center gap-2.5 pb-2 border-b border-stone-100">
-          <MapPin className="h-5 w-5 text-emerald-600" />
-          <h3 className="text-base font-bold text-stone-900">{t.farmPreferences}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-100">
+          <div className="flex items-center gap-2.5">
+            <MapPin className="h-5 w-5 text-emerald-600 shrink-0" />
+            <h3 className="text-base font-bold text-stone-900">{t.farmPreferences}</h3>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {gpsLocationLabel && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+                <LocateFixed className="h-3 w-3 text-emerald-600" />
+                <span>{lang === "hi" ? `GPS: ${gpsLocationLabel}` : `GPS: ${gpsLocationLabel}`}</span>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleUseGpsClick}
+              disabled={isLocating}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 active:bg-emerald-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {isLocating ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <LocateFixed className="h-3.5 w-3.5" />
+              )}
+              <span>{lang === "hi" ? "GPS से चुनें" : "Use GPS"}</span>
+            </button>
+          </div>
         </div>
+
+        {gpsErrorCode && (
+          <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            {gpsErrorCode === "unsupported"
+              ? lang === "hi"
+                ? "इस ब्राउज़र में GPS उपलब्ध नहीं है। कृपया नीचे अपना राज्य और ज़िला स्वयं चुनें।"
+                : "GPS is not supported in this browser. Please select your State and District manually."
+              : gpsErrorCode === "denied"
+                ? lang === "hi"
+                  ? "GPS अनुमति नहीं मिली। आप नीचे अपना राज्य और ज़िला स्वयं बदल सकते हैं।"
+                  : "GPS permission denied or timed out. You can select your State and District manually."
+                : lang === "hi"
+                  ? "GPS से स्थान पहचानने में समस्या आई। कृपया राज्य और ज़िला स्वयं चुनें।"
+                  : "Could not resolve GPS location right now. Please select your State and District manually."}
+          </p>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
@@ -427,10 +543,15 @@ export function KisanProfileTab({
             </label>
             <select
               value={selectedState}
-              onChange={(e) => setSelectedState(e.target.value)}
+              onChange={(e) => {
+                hasEditedLocationRef.current = true;
+                setGpsLocationLabel(null);
+                setGpsErrorCode(null);
+                setSelectedState(e.target.value);
+              }}
               className="w-full text-sm rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
             >
-              {INDIAN_STATES.map((st) => (
+              {stateOptions.map((st) => (
                 <option key={st} value={st}>
                   {st}
                 </option>
@@ -445,8 +566,13 @@ export function KisanProfileTab({
             <input
               type="text"
               value={district}
-              onChange={(e) => setDistrict(e.target.value)}
-              placeholder="e.g. Ludhiana, Nashik, Karnal"
+              onChange={(e) => {
+                hasEditedLocationRef.current = true;
+                setGpsLocationLabel(null);
+                setGpsErrorCode(null);
+                setDistrict(e.target.value);
+              }}
+              placeholder={lang === "hi" ? "जैसे: पुणे, नासिक, पटना, करनाल" : "e.g. Pune, Nashik, Patna, Karnal"}
               className="w-full text-sm rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>

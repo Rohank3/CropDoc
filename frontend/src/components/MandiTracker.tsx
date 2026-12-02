@@ -8,6 +8,7 @@ import {
 import { Language, MandiPriceRecord, MandiMetaResponse } from "@/types";
 import { translations } from "@/lib/i18n";
 import { fetchMandiMetadata, fetchMandiPrices, fetchNearestMandiRegion } from "@/lib/api";
+import { ALL_INDIAN_STATES } from "@/lib/indiaRegions";
 import { getGuestFarmPreferences } from "@/lib/storage";
 
 interface MandiTrackerProps {
@@ -44,7 +45,11 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
           setSelectedState(nearest.state);
           setSelectedDistrict("All");
           setGpsLocationLabel(
-            `${nearest.state} (~${Math.round(nearest.distance_km)} km)`
+            nearest.distance_km > 0
+              ? `${nearest.state} (~${Math.round(nearest.distance_km)} km)`
+              : nearest.district
+                ? `${nearest.state} (${nearest.district})`
+                : nearest.state
           );
         } catch {
           // Ignore GPS reverse lookup errors cleanly
@@ -195,7 +200,7 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
               className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm font-medium text-stone-800 shadow-2xs focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
             >
               <option value="All">{lang === "hi" ? "सभी राज्य (All States)" : "All States"}</option>
-              {metadata?.states.map((st) => (
+              {(metadata?.states?.length ? metadata.states : ALL_INDIAN_STATES).map((st) => (
                 <option key={st} value={st}>
                   {st}
                 </option>
@@ -390,7 +395,25 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
         <div className="p-12 text-center rounded-3xl bg-white border border-stone-200">
           <Search className="w-10 h-10 text-stone-300 mx-auto mb-2" />
           <p className="text-base font-bold text-stone-800">{t.noMandiResults}</p>
-          <p className="text-xs text-stone-500 mt-1">Try selecting &apos;All&apos; states or a different crop filter.</p>
+          <p className="text-xs text-stone-500 mt-1">
+            {lang === "hi"
+              ? "कृपया 'सभी राज्य' चुनें या दूसरी फसल फ़िल्टर करके देखें।"
+              : "Try selecting 'All States' or a different crop filter."}
+          </p>
+          {(selectedState !== "All" || selectedDistrict !== "All" || selectedCrop !== "All") && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedState("All");
+                setSelectedDistrict("All");
+                setSelectedCrop("All");
+                setGpsLocationLabel(null);
+              }}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors cursor-pointer"
+            >
+              {lang === "hi" ? "सभी राज्य दिखाएं" : "Show All States"}
+            </button>
+          )}
         </div>
       )}
     </div>
