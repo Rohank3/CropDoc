@@ -64,3 +64,12 @@ build/
 *.swo
 .DS_Store
 Thumbs.db
+
+# Local presentations, demo scripts, reports, and scratch generators
+*.pptx
+DEMO_SCRIPT.md
+PPT_PRESENTATION_5_SLIDES.md
+SRSH_REPORT.*
+scratch/generate_pdf.py
+scratch/generate_ppt.py
+scratch/geonames/
