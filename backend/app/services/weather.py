@@ -83,68 +83,19 @@ class WeatherService:
         }
 
     @classmethod
-    def get_fallback_weather(
-        cls, 
-        lat: Optional[float] = None, 
-        lon: Optional[float] = None, 
-        city: Optional[str] = None
-    ) -> Dict[str, Any]:
-        """Provides realistic seasonal agro-meteorological parameters for Indian farming regions when offline."""
-        loc_name = city or ("GPS Field Location" if lat and lon else "Central Indian Agro-Zone")
-        # Typical seasonal averages
-        temp_c = 26.5
-        humidity = 68
-        wind_speed_kmh = 8.5
-        rain_mm = 0.0
-
-        agro_risk = cls.calculate_agro_risks(
-            temp_c=temp_c,
-            humidity=humidity,
-            rain_mm=rain_mm,
-            wind_kmh=wind_speed_kmh
-        )
-
-        return {
-            "status": "success",
-            "is_fallback": True,
-            "field_offline_mode": True,
-            "source": "Regional Agro-Climatic Seasonal Baseline",
-            "location": {
-                "city": loc_name,
-                "country": "India (Regional Norms)",
-                "coordinates": {
-                    "latitude": lat or 22.5,
-                    "longitude": lon or 78.5
-                }
-            },
-            "weather": {
-                "temperature_c": temp_c,
-                "feels_like_c": 27.0,
-                "humidity_percent": humidity,
-                "condition": "Partly Cloudy",
-                "condition_hi": "हल्के बादल",
-                "description": "Seasonal agro-climatic norms for regional cropping belt",
-                "wind_speed_kmh": wind_speed_kmh,
-                "rain_1h_mm": rain_mm,
-                "pressure_hpa": 1012,
-                "visibility_km": 8.0,
-                "clouds_percent": 30,
-                "icon": "02d"
-            },
-            "agro_risk_assessment": agro_risk
-        }
-
-    @classmethod
     async def get_current_weather(
         cls, 
         lat: Optional[float] = None, 
         lon: Optional[float] = None, 
         city: Optional[str] = None
     ) -> Dict[str, Any]:
-        """Fetches live weather telemetry from OpenWeatherMap, with graceful fallback to regional agro norms."""
+        """Fetches live weather telemetry from OpenWeatherMap without returning hardcoded synthetic averages."""
         api_key = settings.OPENWEATHER_API_KEY.strip()
         if not api_key:
-            return cls.get_fallback_weather(lat=lat, lon=lon, city=city)
+            raise HTTPException(
+                status_code=503,
+                detail="Live weather service is not configured (OPENWEATHER_API_KEY missing)."
+            )
 
         params: Dict[str, Any] = {
             "appid": api_key,
@@ -157,13 +108,19 @@ class WeatherService:
         elif city:
             params["q"] = city
         else:
-            return cls.get_fallback_weather(lat=lat, lon=lon, city=city)
+            raise HTTPException(
+                status_code=400,
+                detail="Provide either a city/district or farm GPS coordinates."
+            )
 
         try:
             async with httpx.AsyncClient(timeout=6.0) as client:
                 response = await client.get(f"{cls.BASE_URL}/weather", params=params)
-        except Exception:
-            return cls.get_fallback_weather(lat=lat, lon=lon, city=city)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="Unable to reach OpenWeatherMap live weather servers right now."
+            ) from exc
 
         if response.status_code == 404 and city:
             raise HTTPException(
@@ -171,7 +128,10 @@ class WeatherService:
                 detail=f"City or district '{city}' was not found. Please check the spelling or use 'Locate My Farm'."
             )
         if response.status_code != 200:
-            return cls.get_fallback_weather(lat=lat, lon=lon, city=city)
+            raise HTTPException(
+                status_code=503,
+                detail=f"Live weather upstream returned HTTP {response.status_code}."
+            )
 
         data = response.json()
 

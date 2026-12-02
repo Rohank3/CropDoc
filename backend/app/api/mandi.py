@@ -73,6 +73,7 @@ async def get_mandi_prices(
         "status": "success",
         "is_fallback": result["is_fallback"],
         "fallback_reason": result.get("fallback_reason"),
+        "upstream_detail": result.get("upstream_detail"),
         "source": result["source"],
         "arrival_date": result.get("arrival_date"),
         "broadened_to_state": result.get("broadened_to_state", False),

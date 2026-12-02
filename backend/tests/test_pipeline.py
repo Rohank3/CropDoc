@@ -1,10 +1,10 @@
+import json
 import os
 import sys
 import unittest
 from unittest.mock import AsyncMock, MagicMock, patch
 import numpy as np
 import cv2
-import torch
 from PIL import Image
 from fastapi.testclient import TestClient
 
@@ -34,13 +34,18 @@ class CropDocBackendTests(unittest.TestCase):
         cls.client = TestClient(app)
 
     def test_checkpoint_classes_normalize_and_match_remedies(self) -> None:
-        ckpt_path = os.path.join(BACKEND_DIR, "models", "cropdoc_efficientnet_b0.pth")
-        self.assertTrue(os.path.exists(ckpt_path), "Expected EfficientNet-B0 checkpoint to exist")
-        ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
-        self.assertEqual(ckpt.get("arch"), "efficientnet_b0")
-        classes = ckpt.get("classes", [])
+        onnx_path = os.path.join(BACKEND_DIR, "models", "cropdoc_efficientnet_b0.onnx")
+        classes_path = os.path.join(BACKEND_DIR, "models", "cropdoc_classes.json")
+        self.assertTrue(os.path.exists(onnx_path), "Expected EfficientNet-B0 ONNX model to exist")
+        self.assertTrue(os.path.exists(classes_path), "Expected EfficientNet-B0 classes JSON to exist")
+
+        with open(classes_path, "r", encoding="utf-8") as f:
+            meta = json.load(f)
+        self.assertEqual(meta.get("arch"), "efficientnet_b0")
+        classes = meta.get("classes", [])
         self.assertEqual(len(classes), 55)
         self.assertIn(TRASH_CLASS_NAME, classes)
+        self.assertIsNotNone(plant_disease_model.ort_session)
 
         for raw_label in classes:
             if raw_label == TRASH_CLASS_NAME:
@@ -83,11 +88,23 @@ class CropDocBackendTests(unittest.TestCase):
 
     def test_weather_offline_fallback_and_hindi_mapping(self) -> None:
         self.assertEqual(WeatherService.CONDITION_HI_MAP["Rain"], "बारिश")
-        fallback = WeatherService.get_fallback_weather(city="Ludhiana")
-        self.assertTrue(fallback["is_fallback"])
-        self.assertTrue(fallback["field_offline_mode"])
         risks = WeatherService.calculate_agro_risks(temp_c=28.0, humidity=70, rain_mm=2.0, wind_kmh=5.0)
         self.assertFalse(risks["is_spraying_favorable"])
+
+        # Missing OpenWeather API key must return 503 instead of hardcoded fake numbers
+        with patch.object(settings, "OPENWEATHER_API_KEY", ""):
+            res_no_key = self.client.get("/api/weather", params={"city": "Ludhiana"})
+        self.assertEqual(res_no_key.status_code, 503)
+
+        # Network failure to OpenWeather must return 503 instead of hardcoded fake numbers
+        mock_err = MagicMock()
+        mock_err.__aenter__ = AsyncMock(return_value=mock_err)
+        mock_err.__aexit__ = AsyncMock(return_value=False)
+        mock_err.get = AsyncMock(side_effect=RuntimeError("offline"))
+        with patch.object(settings, "OPENWEATHER_API_KEY", "test_key"), \
+             patch("app.services.weather.httpx.AsyncClient", return_value=mock_err):
+            res_503 = self.client.get("/api/weather", params={"city": "Ludhiana"})
+        self.assertEqual(res_503.status_code, 503)
 
         # Fake city 404 from OpenWeatherMap must return HTTP 404 instead of offline fallback
         mock_resp = MagicMock(status_code=404)

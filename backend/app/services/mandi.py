@@ -127,13 +127,42 @@ CROP_SYNONYMS: Dict[str, List[str]] = {
 
 class MandiService:
     _LIVE_CACHE_TTL_SEC = 300.0
-    _FAILURE_COOLDOWN_SEC = 45.0
+    _FAILURE_COOLDOWN_SEC = 5.0
     _DAILY_DATE_CACHE_TTL_SEC = 600.0
     _MAX_CACHE_ENTRIES = 96
 
     _live_cache: Dict[Tuple[str, str, str], Tuple[float, Dict[str, Any]]] = {}
     _cooldown_until: float = 0.0
     _latest_daily_date: Optional[Tuple[float, str]] = None
+    _last_upstream_error: Optional[str] = None
+
+    _AGMARKNET_HEADERS = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "en-IN,en;q=0.9",
+    }
+
+    @classmethod
+    async def _safe_get(
+        cls,
+        client: httpx.AsyncClient,
+        url: str,
+        params: Dict[str, Any],
+    ) -> Optional[httpx.Response]:
+        for attempt in range(2):
+            try:
+                resp = await client.get(url, params=params)
+                if resp.status_code == 200:
+                    return resp
+                cls._last_upstream_error = f"Agmarknet returned HTTP {resp.status_code}"
+                if resp.status_code in (429, 502, 503, 504) and attempt == 0:
+                    continue
+                return resp
+            except httpx.TimeoutException:
+                cls._last_upstream_error = "Agmarknet (data.gov.in) request timed out"
+            except httpx.HTTPError as exc:
+                cls._last_upstream_error = f"Agmarknet connection error ({type(exc).__name__})"
+        return None
 
     @classmethod
     def find_nearest_offline(cls, lat: float, lon: float) -> Dict[str, Any]:
@@ -341,8 +370,8 @@ class MandiService:
             if district and district.strip() and district != "All":
                 params["filters[district.keyword]"] = district.strip()
 
-            resp = await client.get(AGMARKNET_TODAY_URL, params=params)
-            if resp.status_code != 200:
+            resp = await cls._safe_get(client, AGMARKNET_TODAY_URL, params)
+            if not resp or resp.status_code != 200:
                 continue
             any_http_ok = True
             records = resp.json().get("records", []) or []
@@ -393,16 +422,17 @@ class MandiService:
         fallback_partial: Optional[str] = None
         for days_back in range(0, 7):
             candidate = (today_ist - timedelta(days=days_back)).strftime("%d/%m/%Y")
-            resp = await client.get(
+            resp = await cls._safe_get(
+                client,
                 AGMARKNET_DAILY_URL,
-                params={
+                {
                     "api-key": api_key,
                     "format": "json",
                     "limit": 1,
                     "filters[Arrival_Date]": candidate,
                 },
             )
-            if resp.status_code == 200:
+            if resp and resp.status_code == 200:
                 payload = resp.json()
                 total = int(payload.get("total") or 0)
                 if total >= 200:
@@ -449,8 +479,8 @@ class MandiService:
                 if district and district.strip() and district != "All":
                     params["filters[District]"] = district.strip()
 
-                resp = await client.get(AGMARKNET_DAILY_URL, params=params)
-                if resp.status_code != 200:
+                resp = await cls._safe_get(client, AGMARKNET_DAILY_URL, params)
+                if not resp or resp.status_code != 200:
                     continue
                 any_http_ok = True
                 payload = resp.json()
@@ -497,17 +527,18 @@ class MandiService:
                                 c_params["filters[State]"] = st_variant
                             if district and district.strip() and district != "All":
                                 c_params["filters[District]"] = district.strip()
-                            c_resp = await client.get(AGMARKNET_DAILY_URL, params=c_params)
-                            if c_resp.status_code == 200:
+                            c_resp = await cls._safe_get(client, AGMARKNET_DAILY_URL, c_params)
+                            if c_resp and c_resp.status_code == 200:
                                 c_recs = c_resp.json().get("records", []) or []
                                 if c_recs:
                                     filtered = c_recs
                                     break
                     elif not filtered and not st_variant:
                         for term in crop_terms[:2]:
-                            c_resp = await client.get(
+                            c_resp = await cls._safe_get(
+                                client,
                                 AGMARKNET_DAILY_URL,
-                                params={
+                                {
                                     "api-key": api_key,
                                     "format": "json",
                                     "limit": 80,
@@ -515,7 +546,7 @@ class MandiService:
                                     "filters[Commodity]": term.title(),
                                 },
                             )
-                            if c_resp.status_code == 200:
+                            if c_resp and c_resp.status_code == 200:
                                 c_recs = c_resp.json().get("records", []) or []
                                 if c_recs:
                                     filtered = c_recs
@@ -571,10 +602,11 @@ class MandiService:
             }
 
         if now >= cls._cooldown_until:
+            cls._last_upstream_error = None
             try:
                 async with httpx.AsyncClient(
-                    timeout=9.0,
-                    headers={"User-Agent": "Mozilla/5.0"},
+                    timeout=httpx.Timeout(16.0, connect=8.0),
+                    headers=cls._AGMARKNET_HEADERS,
                 ) as client:
                     # Tier 1: Today's live feed
                     ok_today, today_rows = await cls._query_today_feed(
@@ -584,6 +616,7 @@ class MandiService:
                         result = {
                             "is_fallback": False,
                             "fallback_reason": None,
+                            "upstream_detail": None,
                             "source": "Agmarknet OGD Live Today (data.gov.in)",
                             "arrival_date": today_rows[0]["last_updated"],
                             "broadened_to_state": False,
@@ -600,6 +633,7 @@ class MandiService:
                         result = {
                             "is_fallback": False,
                             "fallback_reason": None,
+                            "upstream_detail": None,
                             "source": f"Agmarknet Latest Market Feed ({arr_date})",
                             "arrival_date": arr_date,
                             "broadened_to_state": False,
@@ -617,6 +651,7 @@ class MandiService:
                             result = {
                                 "is_fallback": False,
                                 "fallback_reason": None,
+                                "upstream_detail": None,
                                 "source": "Agmarknet OGD Live Today (State Mandis)",
                                 "arrival_date": state_today[0]["last_updated"],
                                 "broadened_to_state": True,
@@ -632,6 +667,7 @@ class MandiService:
                             result = {
                                 "is_fallback": False,
                                 "fallback_reason": None,
+                                "upstream_detail": None,
                                 "source": f"Agmarknet Latest State Feed ({st_date})",
                                 "arrival_date": st_date,
                                 "broadened_to_state": True,
@@ -646,6 +682,7 @@ class MandiService:
                         result = {
                             "is_fallback": False,
                             "fallback_reason": "no_live_arrivals",
+                            "upstream_detail": None,
                             "source": f"Agmarknet Live ({arr_date or 'Today'}) — 0 Arrivals",
                             "arrival_date": arr_date,
                             "broadened_to_state": False,
@@ -655,13 +692,15 @@ class MandiService:
                         return result
 
                     cls._cooldown_until = now + cls._FAILURE_COOLDOWN_SEC
-            except Exception:
+            except Exception as exc:
+                cls._last_upstream_error = f"Agmarknet request failed ({type(exc).__name__})"
                 cls._cooldown_until = now + cls._FAILURE_COOLDOWN_SEC
 
         return {
             "is_fallback": True,
             "fallback_reason": "upstream_unavailable",
-            "source": "Agmarknet Live Feed Unavailable (Connect to Internet)",
+            "upstream_detail": cls._last_upstream_error or "Agmarknet (data.gov.in) did not respond",
+            "source": "Agmarknet Live Feed Unavailable",
             "arrival_date": None,
             "broadened_to_state": False,
             "prices": [],
