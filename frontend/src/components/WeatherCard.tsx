@@ -1,14 +1,24 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { 
-  CloudSun, Droplets, Wind, CloudRain, Thermometer, 
-  MapPin, Search, AlertTriangle, CheckCircle2, ShieldAlert,
-  Loader2, WifiOff, Clock
+import {
+  CloudSun,
+  Droplets,
+  Wind,
+  CloudRain,
+  Thermometer,
+  MapPin,
+  AlertTriangle,
+  CheckCircle2,
+  ShieldAlert,
+  Loader2,
+  WifiOff,
+  Clock,
 } from "lucide-react";
-import { WeatherData, Language } from "@/types";
+import { WeatherData, Language, LocationSearchResult } from "@/types";
 import { translations } from "@/lib/i18n";
 import { fetchAgroWeather } from "@/lib/api";
+import { LocationCombobox } from "./LocationCombobox";
 
 interface WeatherCardProps {
   lang: Language;
@@ -22,18 +32,28 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [cityInput, setCityInput] = useState<string>("");
   const [activeLocationName, setActiveLocationName] = useState<string>(
-    initialData?.location.city ? `${initialData.location.city}, ${initialData.location.country}` : "Farm Location"
+    initialData?.location.city
+      ? `${initialData.location.city}, ${initialData.location.country}`
+      : "Farm Location"
   );
 
   const agroAdvisory = weatherData?.agro_risk_assessment || weatherData?.agro_advisory;
 
-  const loadWeatherByCoords = (lat: number, lon: number) => {
+  const loadWeatherByCoords = (lat: number, lon: number, customLabel?: string) => {
     setLoading(true);
     setErrorMsg(null);
     fetchAgroWeather({ lat, lon })
       .then((data) => {
         setWeatherData(data);
-        setActiveLocationName(data.location.city ? `${data.location.city}, ${data.location.country}` : "Farm Coordinates");
+        if (customLabel) {
+          setActiveLocationName(customLabel);
+        } else {
+          setActiveLocationName(
+            data.location.city
+              ? `${data.location.city}, ${data.location.country}`
+              : "Farm Coordinates"
+          );
+        }
       })
       .catch((err) => {
         setErrorMsg(err.message);
@@ -41,19 +61,35 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
       .finally(() => setLoading(false));
   };
 
-  const loadWeatherByCity = (city: string) => {
+  const loadWeatherByCity = (city: string, customLabel?: string) => {
     if (!city.trim()) return;
     setLoading(true);
     setErrorMsg(null);
     fetchAgroWeather({ city: city.trim() })
       .then((data) => {
         setWeatherData(data);
-        setActiveLocationName(`${data.location.city}, ${data.location.country}`);
+        setActiveLocationName(
+          customLabel || `${data.location.city}, ${data.location.country}`
+        );
       })
       .catch((err) => {
         setErrorMsg(err.message);
       })
       .finally(() => setLoading(false));
+  };
+
+  const handleSelectLocation = (loc: LocationSearchResult) => {
+    const label =
+      loc.district && loc.district.toLowerCase() !== loc.name.toLowerCase()
+        ? `${loc.name}, ${loc.district}, ${loc.state}`
+        : `${loc.name}, ${loc.state}`;
+    setCityInput(loc.name);
+
+    if (loc.latitude !== null && loc.latitude !== undefined && loc.longitude !== null && loc.longitude !== undefined) {
+      loadWeatherByCoords(loc.latitude, loc.longitude, label);
+    } else {
+      loadWeatherByCity(loc.district || loc.name, label);
+    }
   };
 
   const handleUseGps = () => {
@@ -98,7 +134,7 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
       }
     };
 
-    fetchDefault();
+    void fetchDefault();
     return () => {
       isMounted = false;
     };
@@ -111,17 +147,17 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
       case "high":
         return {
           bg: "bg-rose-100 text-rose-900 ring-1 ring-rose-400",
-          icon: ShieldAlert
+          icon: ShieldAlert,
         };
       case "moderate":
         return {
           bg: "bg-amber-100 text-amber-900 ring-1 ring-amber-400",
-          icon: AlertTriangle
+          icon: AlertTriangle,
         };
       default:
         return {
           bg: "bg-emerald-100 text-emerald-900 ring-1 ring-emerald-400",
-          icon: CheckCircle2
+          icon: CheckCircle2,
         };
     }
   };
@@ -129,37 +165,28 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
   return (
     <div className="w-full space-y-5">
       {/* Search & Location Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            loadWeatherByCity(cityInput);
-          }}
-          className="flex w-full sm:max-w-md items-center gap-2 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xs"
-        >
-          <div className="flex flex-1 items-center gap-2 px-3 text-stone-600">
-            <Search className="h-4 w-4 text-stone-400" />
-            <input
-              type="text"
-              value={cityInput}
-              onChange={(e) => setCityInput(e.target.value)}
-              placeholder={t.searchCity}
-              className="w-full bg-transparent text-xs text-stone-900 placeholder-stone-400 focus:outline-none sm:text-sm"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="rounded-xl bg-emerald-800 px-4 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-emerald-900 transition-colors disabled:opacity-50 active:scale-95"
-          >
-            {t.searchBtn}
-          </button>
-        </form>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="w-full sm:max-w-md">
+          <LocationCombobox
+            lang={lang}
+            label={
+              lang === "hi"
+                ? "खेत का शहर, गाँव, ज़िला या पिन कोड चुनें"
+                : "Search Village, City, District, or PIN"
+            }
+            value={cityInput}
+            placeholder={t.searchCity}
+            onFreeTextChange={(txt) => setCityInput(txt)}
+            onSelectLocation={handleSelectLocation}
+            onSubmitFreeText={(txt) => loadWeatherByCity(txt)}
+          />
+        </div>
 
         <button
+          type="button"
           onClick={handleUseGps}
           disabled={loading}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-50 active:scale-95 disabled:opacity-50 shadow-2xs"
+          className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50 shadow-2xs cursor-pointer shrink-0"
         >
           <MapPin className="h-4 w-4 text-emerald-800" />
           <span>{t.useMyLocation}</span>
@@ -173,8 +200,8 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
           <div className="flex-1">
             <strong className="font-bold block text-stone-900">{t.fieldOfflineMode}</strong>
             <span className="text-stone-600">
-              {lang === "hi" 
-                ? "लाइव इंटरनेट अनुपलब्ध होने के कारण क्षेत्रीय कृषि मौसमी औसत प्रदर्शित किया जा रहा है।" 
+              {lang === "hi"
+                ? "लाइव इंटरनेट अनुपलब्ध होने के कारण क्षेत्रीय कृषि मौसमी औसत प्रदर्शित किया जा रहा है।"
                 : "Using regional agro-climatic seasonal baselines for field resilience."}
             </span>
           </div>
@@ -183,7 +210,10 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
 
       {/* Error Notice */}
       {errorMsg && (
-        <div className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 sm:text-sm">
+        <div
+          role="alert"
+          className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 sm:text-sm"
+        >
           <AlertTriangle className="h-5 w-5 flex-shrink-0 text-amber-700" />
           <div className="space-y-0.5">
             <p className="font-semibold text-amber-950">Weather Notice:</p>
@@ -222,8 +252,8 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
                 </div>
 
                 <p className="mt-1 text-sm font-semibold capitalize text-emerald-800">
-                  {lang === "hi" && weatherData.weather.condition_hi 
-                    ? weatherData.weather.condition_hi 
+                  {lang === "hi" && weatherData.weather.condition_hi
+                    ? weatherData.weather.condition_hi
                     : weatherData.weather.description || weatherData.weather.condition}
                 </p>
               </div>
@@ -240,25 +270,39 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
             <div className="mt-6 grid grid-cols-2 gap-3 border-t border-stone-100 pt-5 sm:grid-cols-4">
               <div className="rounded-2xl border border-stone-100 bg-stone-50/80 p-3 text-center">
                 <Droplets className="mx-auto h-4 w-4 text-emerald-800 mb-1" />
-                <span className="text-[11px] text-stone-500 uppercase block font-semibold">{t.humidity}</span>
-                <span className="text-base font-bold text-stone-900">{weatherData.weather.humidity_percent}%</span>
+                <span className="text-[11px] text-stone-500 uppercase block font-semibold">
+                  {t.humidity}
+                </span>
+                <span className="text-base font-bold text-stone-900">
+                  {weatherData.weather.humidity_percent}%
+                </span>
               </div>
 
               <div className="rounded-2xl border border-stone-100 bg-stone-50/80 p-3 text-center">
                 <Wind className="mx-auto h-4 w-4 text-emerald-800 mb-1" />
-                <span className="text-[11px] text-stone-500 uppercase block font-semibold">{t.windSpeed}</span>
-                <span className="text-base font-bold text-stone-900">{weatherData.weather.wind_speed_kmh} km/h</span>
+                <span className="text-[11px] text-stone-500 uppercase block font-semibold">
+                  {t.windSpeed}
+                </span>
+                <span className="text-base font-bold text-stone-900">
+                  {weatherData.weather.wind_speed_kmh} km/h
+                </span>
               </div>
 
               <div className="rounded-2xl border border-stone-100 bg-stone-50/80 p-3 text-center">
                 <CloudRain className="mx-auto h-4 w-4 text-emerald-800 mb-1" />
-                <span className="text-[11px] text-stone-500 uppercase block font-semibold">{t.rainfall}</span>
-                <span className="text-base font-bold text-stone-900">{weatherData.weather.rain_1h_mm} mm</span>
+                <span className="text-[11px] text-stone-500 uppercase block font-semibold">
+                  {t.rainfall}
+                </span>
+                <span className="text-base font-bold text-stone-900">
+                  {weatherData.weather.rain_1h_mm} mm
+                </span>
               </div>
 
               <div className="rounded-2xl border border-stone-100 bg-stone-50/80 p-3 text-center">
                 <Thermometer className="mx-auto h-4 w-4 text-emerald-800 mb-1" />
-                <span className="text-[11px] text-stone-500 uppercase block font-semibold">Atmospheric</span>
+                <span className="text-[11px] text-stone-500 uppercase block font-semibold">
+                  Atmospheric
+                </span>
                 <span className="text-base font-bold text-stone-900">
                   {weatherData.weather.pressure_hpa} hPa
                 </span>
@@ -270,12 +314,14 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
           {agroAdvisory && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {/* Spraying Window Box */}
-              <div className={`overflow-hidden rounded-3xl border p-5 shadow-xs ${
-                agroAdvisory.is_spraying_favorable
-                  ? "border-emerald-300 bg-emerald-50/90"
-                  : "border-amber-300 bg-amber-50/90"
-              }`}>
-                <div className="flex items-center justify-between gap-2.5">
+              <div
+                className={`overflow-hidden rounded-3xl border p-5 shadow-xs ${
+                  agroAdvisory.is_spraying_favorable
+                    ? "border-emerald-300 bg-emerald-50/90"
+                    : "border-amber-300 bg-amber-50/90"
+                }`}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5">
                     {agroAdvisory.is_spraying_favorable ? (
                       <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-200 text-emerald-900">
@@ -287,11 +333,19 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
                       </div>
                     )}
                     <div>
-                      <h4 className="text-sm font-bold text-stone-900">{t.sprayingWindow}</h4>
-                      <span className={`text-xs font-black ${
-                        agroAdvisory.is_spraying_favorable ? "text-emerald-800" : "text-amber-800"
-                      }`}>
-                        {agroAdvisory.is_spraying_favorable ? t.safeToSpray : t.dangerToSpray}
+                      <h4 className="text-sm font-bold text-stone-900">
+                        {t.sprayingWindow}
+                      </h4>
+                      <span
+                        className={`text-xs font-black ${
+                          agroAdvisory.is_spraying_favorable
+                            ? "text-emerald-800"
+                            : "text-amber-800"
+                        }`}
+                      >
+                        {agroAdvisory.is_spraying_favorable
+                          ? t.safeToSpray
+                          : t.dangerToSpray}
                       </span>
                     </div>
                   </div>
@@ -305,8 +359,8 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
                 </div>
 
                 <p className="mt-3 text-xs leading-relaxed text-stone-800 sm:text-sm font-medium">
-                  {lang === "hi" && agroAdvisory.spraying_advisory_hi 
-                    ? agroAdvisory.spraying_advisory_hi 
+                  {lang === "hi" && agroAdvisory.spraying_advisory_hi
+                    ? agroAdvisory.spraying_advisory_hi
                     : agroAdvisory.spraying_advisory}
                 </p>
               </div>
@@ -318,16 +372,18 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
                     <ShieldAlert className="h-4.5 w-4.5 text-stone-600" />
                     <h4 className="text-sm font-bold text-stone-900">{t.weatherRisk}</h4>
                   </div>
-                  <span className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
-                    getFungalBadge(agroAdvisory.fungal_outbreak_risk).bg
-                  }`}>
+                  <span
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+                      getFungalBadge(agroAdvisory.fungal_outbreak_risk).bg
+                    }`}
+                  >
                     {agroAdvisory.fungal_outbreak_risk}
                   </span>
                 </div>
 
                 <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-stone-700">
-                  {(lang === "hi" && agroAdvisory.risk_factors_hi?.length 
-                    ? agroAdvisory.risk_factors_hi 
+                  {(lang === "hi" && agroAdvisory.risk_factors_hi?.length
+                    ? agroAdvisory.risk_factors_hi
                     : agroAdvisory.risk_factors || []
                   ).map((factor, idx) => (
                     <li key={idx} className="flex items-start gap-2">

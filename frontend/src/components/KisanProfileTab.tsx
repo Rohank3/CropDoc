@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo, useId } from "react";
 import {
   User,
   ShieldCheck,
@@ -15,7 +15,7 @@ import {
   LocateFixed,
   Loader2
 } from "lucide-react";
-import { Language, KisanProfile, SyncStatus, SavedScan } from "@/types";
+import { Language, KisanProfile, SyncStatus, SavedScan, LocationSearchResult, CropOption } from "@/types";
 import { translations } from "@/lib/i18n";
 import {
   signInWithGoogle,
@@ -25,9 +25,17 @@ import {
   syncScansWithCloud
 } from "@/lib/syncService";
 import { isSupabaseConfigured, getSupabaseClient } from "@/lib/supabase";
-import { getSavedScansFromIndexedDB, getGuestFarmPreferences, saveGuestFarmPreferences } from "@/lib/storage";
-import { fetchNearestMandiRegion } from "@/lib/api";
+import {
+  getSavedScansFromIndexedDB,
+  getGuestFarmPreferences,
+  saveGuestFarmPreferences,
+  getCustomCrops,
+  saveCustomCrop,
+} from "@/lib/storage";
+import { fetchMandiMetadata, fetchNearestMandiRegion } from "@/lib/api";
 import { ALL_INDIAN_STATES } from "@/lib/indiaRegions";
+import { LocationCombobox } from "./LocationCombobox";
+import { CropCombobox } from "./CropCombobox";
 
 interface KisanProfileTabProps {
   lang: Language;
@@ -61,20 +69,42 @@ export function KisanProfileTab({
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("idle");
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [syncErrorCode, setSyncErrorCode] = useState<string | null>(null);
+  const [syncIsEmpty, setSyncIsEmpty] = useState<boolean>(false);
   const [localScansCount, setLocalScansCount] = useState<number>(0);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
 
   // Form states for profile personalization
+  const stateSelectId = useId();
   const [selectedState, setSelectedState] = useState<string>("Punjab");
   const [district, setDistrict] = useState<string>("Ludhiana");
+  const [village, setVillage] = useState<string>("");
   const [selectedCrops, setSelectedCrops] = useState<string[]>(["Wheat", "Paddy / Rice"]);
+  const [customCrops, setCustomCrops] = useState<string[]>([]);
+  const [cropCatalog, setCropCatalog] = useState<CropOption[] | undefined>(undefined);
+  const [districtsByState, setDistrictsByState] = useState<Record<string, string[]>>({});
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [gpsLocationLabel, setGpsLocationLabel] = useState<string | null>(null);
   const [gpsErrorCode, setGpsErrorCode] = useState<"unsupported" | "denied" | "failed" | null>(null);
   const hasEditedLocationRef = useRef<boolean>(false);
   const hasExplicitSavedPrefsRef = useRef<boolean>(false);
+
+  const allCropChips = useMemo(() => {
+    const baseMap = new Map<string, { en: string; hi: string; isCustom?: boolean }>();
+    for (const c of COMMON_CROPS) {
+      baseMap.set(c.en.toLowerCase(), c);
+    }
+    for (const custom of [...customCrops, ...selectedCrops]) {
+      const clean = custom.trim();
+      if (clean && !baseMap.has(clean.toLowerCase())) {
+        baseMap.set(clean.toLowerCase(), { en: clean, hi: clean, isCustom: true });
+      }
+    }
+    return Array.from(baseMap.values());
+  }, [customCrops, selectedCrops]);
 
   const stateOptions = useMemo(() => {
     if (!selectedState || ALL_INDIAN_STATES.includes(selectedState)) {
@@ -108,6 +138,7 @@ export function KisanProfileTab({
           }
           setSelectedState(nearest.state);
           setDistrict(nearest.district);
+          setVillage("");
           setGpsLocationLabel(
             nearest.distance_km > 0
               ? `${nearest.state} (~${Math.round(nearest.distance_km)} km)`
@@ -147,9 +178,13 @@ export function KisanProfileTab({
 
   const triggerAutoSync = useCallback(async () => {
     setSyncStatus("syncing");
+    setSyncErrorCode(null);
+    setSyncIsEmpty(false);
     setSyncMessage(lang === "hi" ? "स्कैन रिपोर्ट सिंक हो रही हैं..." : "Syncing scans with cloud...");
     const result = await syncScansWithCloud();
     setSyncStatus(result.status);
+    setSyncErrorCode(result.errorCode || null);
+    setSyncIsEmpty(Boolean(result.isEmpty));
     setSyncMessage(result.message || null);
     if (result.scans) {
       onScansSyncedRef.current?.(result.scans);
@@ -157,18 +192,28 @@ export function KisanProfileTab({
     }
   }, [lang]);
 
-  // Load auth state, scan count, GPS default, and profile on mount
+  // Load auth state, scan count, GPS default, metadata, and profile on mount
   useEffect(() => {
     let isMounted = true;
 
+    void fetchMandiMetadata()
+      .then((meta) => {
+        if (!isMounted) return;
+        if (meta.crop_catalog) setCropCatalog(meta.crop_catalog);
+        if (meta.districts_by_state) setDistrictsByState(meta.districts_by_state);
+      })
+      .catch(() => {});
+
     void getSavedScansFromIndexedDB().then((scans) => {
       if (!isMounted) return;
+      setCustomCrops(getCustomCrops());
       setLocalScansCount(scans.length);
       const guestPrefs = getGuestFarmPreferences();
       if (guestPrefs) {
         hasExplicitSavedPrefsRef.current = true;
         setSelectedState(guestPrefs.state || "Punjab");
         setDistrict(guestPrefs.district || "Ludhiana");
+        setVillage(guestPrefs.village || "");
         setSelectedCrops(guestPrefs.preferred_crops || ["Wheat", "Paddy / Rice"]);
       } else {
         detectGpsLocation(false);
@@ -195,7 +240,9 @@ export function KisanProfileTab({
             setProfile(userProfile);
             const guestPrefs = getGuestFarmPreferences();
             const isDefaultPlaceholder =
-              userProfile.state === "Punjab" && userProfile.district === "Ludhiana";
+              userProfile.state === "Punjab" &&
+              userProfile.district === "Ludhiana" &&
+              !userProfile.village;
             if (!guestPrefs && isDefaultPlaceholder) {
               setSelectedCrops(userProfile.preferred_crops || ["Wheat", "Paddy / Rice"]);
               onProfileUpdatedRef.current?.(userProfile);
@@ -203,6 +250,7 @@ export function KisanProfileTab({
               hasExplicitSavedPrefsRef.current = true;
               setSelectedState(userProfile.state || "Punjab");
               setDistrict(userProfile.district || "Ludhiana");
+              setVillage(userProfile.village || "");
               setSelectedCrops(userProfile.preferred_crops || ["Wheat", "Paddy / Rice"]);
               onProfileUpdatedRef.current?.(userProfile);
             }
@@ -226,13 +274,16 @@ export function KisanProfileTab({
           setProfile(updated);
           const guestPrefs = getGuestFarmPreferences();
           const isDefaultPlaceholder =
-            updated.state === "Punjab" && updated.district === "Ludhiana";
+            updated.state === "Punjab" &&
+            updated.district === "Ludhiana" &&
+            !updated.village;
           if (!guestPrefs && isDefaultPlaceholder) {
             setSelectedCrops(updated.preferred_crops || ["Wheat", "Paddy / Rice"]);
           } else if (!hasEditedLocationRef.current) {
             hasExplicitSavedPrefsRef.current = true;
             setSelectedState(updated.state || "Punjab");
             setDistrict(updated.district || "Ludhiana");
+            setVillage(updated.village || "");
             setSelectedCrops(updated.preferred_crops || ["Wheat", "Paddy / Rice"]);
           }
           onProfileUpdatedRef.current?.(updated);
@@ -273,24 +324,58 @@ export function KisanProfileTab({
     );
   };
 
+  const handleAddCropFromCombobox = (cropName: string) => {
+    const clean = cropName.trim();
+    if (!clean) return;
+    const isBuiltIn = COMMON_CROPS.some((c) => c.en.toLowerCase() === clean.toLowerCase());
+    if (!isBuiltIn) {
+      setCustomCrops(saveCustomCrop(clean));
+    }
+    setSelectedCrops((prev) =>
+      prev.some((c) => c.toLowerCase() === clean.toLowerCase()) ? prev : [...prev, clean]
+    );
+  };
+
+  const handleSelectProfileLocation = (loc: LocationSearchResult) => {
+    hasEditedLocationRef.current = true;
+    setGpsLocationLabel(null);
+    setGpsErrorCode(null);
+    if (loc.state) {
+      setSelectedState(loc.state);
+    }
+    const targetDist = loc.district || loc.name;
+    setDistrict(targetDist);
+    setVillage(
+      loc.name && loc.name.toLowerCase() !== targetDist.toLowerCase()
+        ? loc.name
+        : ""
+    );
+  };
+
   const handleSaveProfileForm = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSavingProfile(true);
     setSaveSuccess(false);
+    setSaveError(null);
+
+    const cleanDistrict = district.trim();
+    const cleanVillage = village.trim();
 
     const updatedProfile: Partial<KisanProfile> = {
       state: selectedState,
-      district: district.trim(),
+      district: cleanDistrict,
+      village: cleanVillage || undefined,
       preferred_crops: selectedCrops
     };
 
     if (profile) {
-      const ok = await saveKisanProfile(updatedProfile);
-      if (ok) {
+      const result = await saveKisanProfile(updatedProfile);
+      if (result.ok) {
         hasExplicitSavedPrefsRef.current = true;
         saveGuestFarmPreferences({
           state: selectedState,
-          district: district.trim(),
+          district: cleanDistrict,
+          village: cleanVillage || undefined,
           preferred_crops: selectedCrops,
         });
         const fresh = { ...profile, ...updatedProfile } as KisanProfile;
@@ -298,13 +383,21 @@ export function KisanProfileTab({
         if (onProfileUpdated) onProfileUpdated(fresh);
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 3000);
+      } else {
+        setSaveError(
+          result.error ||
+            (lang === "hi"
+              ? "प्रोफ़ाइल क्लाउड पर सहेजी नहीं जा सकी।"
+              : "Could not save profile to cloud.")
+        );
       }
     } else {
       // Guest mode local preference (non-sensitive filter preferences only)
       hasExplicitSavedPrefsRef.current = true;
       saveGuestFarmPreferences({
         state: selectedState,
-        district: district.trim(),
+        district: cleanDistrict,
+        village: cleanVillage || undefined,
         preferred_crops: selectedCrops,
       });
       setSaveSuccess(true);
@@ -454,12 +547,56 @@ export function KisanProfileTab({
           </div>
 
           {/* Cloud Sync Status Box */}
-          <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-0.5">
+          <div
+            role={syncStatus === "error" ? "alert" : "status"}
+            aria-live="polite"
+            className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              syncStatus === "error"
+                ? "bg-rose-50/80 border-rose-200"
+                : syncStatus === "offline"
+                ? "bg-amber-50/80 border-amber-200"
+                : syncStatus === "synced" && syncIsEmpty
+                ? "bg-stone-50 border-stone-200"
+                : "bg-emerald-50/60 border-emerald-200/80"
+            }`}
+          >
+            <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Cloud className="h-4.5 w-4.5 text-emerald-600" />
-                <span className="text-sm font-semibold text-emerald-950">
-                  {syncStatus === "synced"
+                {syncStatus === "error" ? (
+                  <AlertCircle className="h-4.5 w-4.5 text-rose-600 shrink-0" />
+                ) : syncStatus === "offline" ? (
+                  <AlertCircle className="h-4.5 w-4.5 text-amber-600 shrink-0" />
+                ) : (
+                  <Cloud className={`h-4.5 w-4.5 shrink-0 ${syncStatus === "synced" && syncIsEmpty ? "text-stone-600" : "text-emerald-600"}`} />
+                )}
+                <span
+                  className={`text-sm font-semibold ${
+                    syncStatus === "error"
+                      ? "text-rose-950"
+                      : syncStatus === "offline"
+                      ? "text-amber-950"
+                      : syncStatus === "synced" && syncIsEmpty
+                      ? "text-stone-900"
+                      : "text-emerald-950"
+                  }`}
+                >
+                  {syncStatus === "error"
+                    ? syncErrorCode === "permission_denied"
+                      ? lang === "hi"
+                        ? "क्लाउड डेटाबेस अनुमति आवश्यक है"
+                        : "Cloud Database Permissions Needed"
+                      : lang === "hi"
+                      ? "क्लाउड सिंक त्रुटि"
+                      : "Cloud Sync Error"
+                    : syncStatus === "offline"
+                    ? lang === "hi"
+                      ? "ऑफ़लाइन मोड सक्रिय"
+                      : "Cloud Offline"
+                    : syncStatus === "synced" && syncIsEmpty
+                    ? lang === "hi"
+                      ? "अभी कोई स्कैन सहेजा नहीं गया है"
+                      : "No Scans Saved Yet"
+                    : syncStatus === "synced"
                     ? t.synced
                     : syncStatus === "syncing"
                     ? t.syncing
@@ -468,8 +605,29 @@ export function KisanProfileTab({
                     : "Cloud Sync Ready"}
                 </span>
               </div>
-              <p className="text-xs text-emerald-800">
-                {syncMessage || (lang === "hi" ? `${localScansCount} पर्चे सिंक हैं` : `${localScansCount} scans available`)}
+              <p
+                className={`text-xs ${
+                  syncStatus === "error"
+                    ? "text-rose-800"
+                    : syncStatus === "offline"
+                    ? "text-amber-800"
+                    : syncStatus === "synced" && syncIsEmpty
+                    ? "text-stone-600"
+                    : "text-emerald-800"
+                }`}
+              >
+                {syncStatus === "synced" && syncIsEmpty
+                  ? lang === "hi"
+                    ? "पत्ती की जांच करें और 'मोबाइल में सहेजें' पर टैप करें—तभी क्लाउड बैकअप शुरू होगा।"
+                    : "No diagnostic scans yet — diagnose a leaf and tap 'Save to Device' to back it up here."
+                  : syncMessage ||
+                    (localScansCount === 0
+                      ? lang === "hi"
+                        ? "स्थानीय डिवाइस पर अभी कोई स्कैन नहीं है (सिंक दबाने पर क्लाउड बैकअप की जांच होगी)।"
+                        : "No scans saved on this device yet (sync checks for cloud backups)."
+                      : lang === "hi"
+                      ? `${localScansCount} पर्चे सिंक के लिए उपलब्ध हैं`
+                      : `${localScansCount} scans available`)}
               </p>
             </div>
 
@@ -477,10 +635,14 @@ export function KisanProfileTab({
               type="button"
               onClick={triggerAutoSync}
               disabled={syncStatus === "syncing"}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-medium transition-colors shadow-xs cursor-pointer disabled:opacity-60"
+              className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-white text-xs font-medium transition-colors shadow-xs cursor-pointer disabled:opacity-60 shrink-0 ${
+                syncStatus === "error"
+                  ? "bg-rose-600 hover:bg-rose-700 active:bg-rose-800"
+                  : "bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800"
+              }`}
             >
               <RefreshCw className={`h-3.5 w-3.5 ${syncStatus === "syncing" ? "animate-spin" : ""}`} />
-              <span>{t.syncNow}</span>
+              <span>{syncStatus === "error" ? (lang === "hi" ? "पुनः प्रयास करें" : "Retry Sync") : t.syncNow}</span>
             </button>
           </div>
         </div>
@@ -537,19 +699,24 @@ export function KisanProfileTab({
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-stone-700">
+          <div>
+            <label
+              htmlFor={stateSelectId}
+              className="block text-xs font-bold text-stone-700 mb-1.5"
+            >
               {t.selectState}
             </label>
             <select
+              id={stateSelectId}
               value={selectedState}
               onChange={(e) => {
                 hasEditedLocationRef.current = true;
                 setGpsLocationLabel(null);
                 setGpsErrorCode(null);
                 setSelectedState(e.target.value);
+                setVillage("");
               }}
-              className="w-full text-sm rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+              className="w-full min-h-[44px] text-base sm:text-sm rounded-xl border border-stone-300 bg-white px-3 py-2 text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
             >
               {stateOptions.map((st) => (
                 <option key={st} value={st}>
@@ -560,53 +727,107 @@ export function KisanProfileTab({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-stone-700">
-              {t.selectDistrict}
-            </label>
-            <input
-              type="text"
-              value={district}
-              onChange={(e) => {
+            <LocationCombobox
+              lang={lang}
+              label={
+                lang === "hi"
+                  ? "ज़िला, कस्बा, गाँव या पिन कोड"
+                  : "District, Town, Village, or PIN"
+              }
+              value={village || district}
+              stateFilter={selectedState}
+              fallbackDistricts={districtsByState[selectedState] || []}
+              placeholder={
+                lang === "hi"
+                  ? "गाँव, शहर, ज़िला या पिन लिखें..."
+                  : "Type village, town, district, or PIN..."
+              }
+              onSelectLocation={handleSelectProfileLocation}
+              onFreeTextChange={(txt) => {
                 hasEditedLocationRef.current = true;
                 setGpsLocationLabel(null);
                 setGpsErrorCode(null);
-                setDistrict(e.target.value);
+                setDistrict(txt);
+                setVillage("");
               }}
-              placeholder={lang === "hi" ? "जैसे: पुणे, नासिक, पटना, करनाल" : "e.g. Pune, Nashik, Patna, Karnal"}
-              className="w-full text-sm rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
+            {district && (
+              <p className="text-[11px] text-stone-500 px-1">
+                {village
+                  ? lang === "hi"
+                    ? `चयनित स्थान: ${village} • ज़िला: ${district}, ${selectedState}`
+                    : `Locality: ${village} • District: ${district}, ${selectedState}`
+                  : lang === "hi"
+                    ? `चयनित ज़िला: ${district}, ${selectedState}`
+                    : `District: ${district}, ${selectedState}`}
+              </p>
+            )}
           </div>
         </div>
 
-        {/* Crops Selection */}
-        <div className="space-y-2">
-          <label className="text-xs font-semibold text-stone-700 flex items-center gap-1.5">
+        {/* Crops Selection + Custom Crop Adder */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-700">
             <Sprout className="h-4 w-4 text-emerald-600" />
-            <span>{lang === "hi" ? "मेरी मुख्य फसलें (टैप करके चुनें):" : "My Primary Crops (tap to select):"}</span>
-          </label>
+            <span>
+              {lang === "hi"
+                ? "मेरी मुख्य फसलें (टैप करें या कोई भी नई फसल जोड़ें):"
+                : "My Primary Crops (tap to toggle or add any custom crop):"}
+            </span>
+          </div>
+
+          <CropCombobox
+            lang={lang}
+            label={
+              lang === "hi"
+                ? "सूची में न होने वाली फसल खोजें या जोड़ें"
+                : "Search or add a crop not listed below"
+            }
+            mode="add"
+            catalog={cropCatalog}
+            customCrops={customCrops}
+            selectedCrops={selectedCrops}
+            placeholder={
+              lang === "hi"
+                ? "जैसे: भिंडी, केला, जीरा, हल्दी, ड्रैगन फ्रूट..."
+                : "e.g. Bhindi, Banana, Jeera, Turmeric, Dragon Fruit..."
+            }
+            onSelectCrop={handleAddCropFromCombobox}
+          />
+
           <div className="flex flex-wrap gap-2 pt-1">
-            {COMMON_CROPS.map((crop) => {
-              const isSelected = selectedCrops.includes(crop.en);
+            {allCropChips.map((crop) => {
+              const isSelected = selectedCrops.some(
+                (c) => c.toLowerCase() === crop.en.toLowerCase()
+              );
               return (
                 <button
                   type="button"
                   key={crop.en}
                   onClick={() => handleToggleCrop(crop.en)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer border ${
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer border focus-visible:outline-2 focus-visible:outline-emerald-600 ${
                     isSelected
                       ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
                       : "bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-300 hover:bg-stone-100"
                   }`}
                 >
                   {lang === "hi" ? crop.hi : crop.en}
+                  {crop.isCustom ? " ★" : ""}
                 </button>
               );
             })}
           </div>
         </div>
 
+        {saveError && (
+          <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
+            <span>{saveError}</span>
+          </div>
+        )}
+
         {saveSuccess && (
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+          <div role="status" aria-live="polite" className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
             <span>{t.preferencesSaved}</span>
           </div>
