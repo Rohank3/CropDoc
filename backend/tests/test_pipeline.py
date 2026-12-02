@@ -102,15 +102,38 @@ class CropDocBackendTests(unittest.TestCase):
         self.assertIn("not found", res_404.json()["detail"].lower())
 
     def test_mandi_fallback_and_filtering(self) -> None:
+        from app.services.mandi import MandiService
+
+        MandiService._live_cache.clear()
+        MandiService._cooldown_until = 0.0
+
+        # Missing API key must return zero hardcoded prices with api_key_not_configured reason
         with patch.object(settings, "DATA_GOV_IN_API_KEY", ""):
             res = self.client.get("/api/mandi/prices", params={"state": "Maharashtra", "crop": "Onion"})
         self.assertEqual(res.status_code, 200)
         body = res.json()
         self.assertEqual(body["status"], "success")
-        self.assertGreaterEqual(body["count"], 1)
+        self.assertEqual(body["count"], 0)
+        self.assertEqual(body["prices"], [])
         self.assertTrue(body["is_fallback"])
-        for rec in body["prices"]:
-            self.assertNotIn("Live", rec["last_updated"])
+        self.assertEqual(body["fallback_reason"], "api_key_not_configured")
+
+        # Network / upstream error must return zero hardcoded prices with upstream_unavailable reason
+        MandiService._live_cache.clear()
+        mock_err_client = MagicMock()
+        mock_err_client.__aenter__ = AsyncMock(return_value=mock_err_client)
+        mock_err_client.__aexit__ = AsyncMock(return_value=False)
+        mock_err_client.get = AsyncMock(side_effect=RuntimeError("offline"))
+        with patch.object(settings, "DATA_GOV_IN_API_KEY", "fake_key"), \
+             patch("app.services.mandi.httpx.AsyncClient", return_value=mock_err_client):
+            err_res = self.client.get("/api/mandi/prices", params={"state": "Punjab"})
+        self.assertEqual(err_res.status_code, 200)
+        err_body = err_res.json()
+        self.assertEqual(err_body["count"], 0)
+        self.assertEqual(err_body["prices"], [])
+        self.assertTrue(err_body["is_fallback"])
+        self.assertEqual(err_body["fallback_reason"], "upstream_unavailable")
+        MandiService._cooldown_until = 0.0
 
         # All-India metadata must cover all 28 States + 8 UTs = 36 regions
         meta = self.client.get("/api/mandi/meta")
@@ -133,6 +156,136 @@ class CropDocBackendTests(unittest.TestCase):
             self.assertEqual(nearest_br.status_code, 200)
             self.assertEqual(nearest_br.json()["state"], "Bihar")
             self.assertEqual(nearest_br.json()["district"], "Patna")
+
+    def test_mandi_location_and_crop_search_endpoints(self) -> None:
+        # Prefix location search for Pune must rank Pune District first without flooding Punjab
+        res_pun = self.client.get("/api/mandi/locations/search", params={"q": "pun", "include_villages": "false"})
+        self.assertEqual(res_pun.status_code, 200)
+        items = res_pun.json()["results"]
+        self.assertGreaterEqual(len(items), 1)
+        self.assertEqual(items[0]["name"], "Pune")
+        self.assertEqual(items[0]["state"], "Maharashtra")
+
+        # Typo-tolerant district search
+        res_typo = self.client.get("/api/mandi/locations/search", params={"q": "Ludiyana", "include_villages": "false"})
+        self.assertEqual(res_typo.status_code, 200)
+        self.assertTrue(any(r["district"] == "Ludhiana" and r["state"] == "Punjab" for r in res_typo.json()["results"]))
+
+        # Crop alias search ("bhindi" -> Bhindi(Ladies Finger), "gehu" -> Wheat)
+        res_crop = self.client.get("/api/mandi/crops/search", params={"q": "bhindi"})
+        self.assertEqual(res_crop.status_code, 200)
+        self.assertTrue(any("Bhindi" in c["name"] for c in res_crop.json()["results"]))
+
+        res_hi = self.client.get("/api/mandi/crops/search", params={"q": "gehu"})
+        self.assertEqual(res_hi.status_code, 200)
+        self.assertTrue(any(c["name"] == "Wheat" for c in res_hi.json()["results"]))
+
+    def test_mandi_three_tier_live_fallback_when_today_empty(self) -> None:
+        from app.services.mandi import MandiService
+
+        MandiService._live_cache.clear()
+        MandiService._latest_daily_date = None
+        MandiService._cooldown_until = 0.0
+
+        # Tier 1 returns 0 records, Tier 2 discovers 01/12/2026 and returns live records
+        async def fake_get(url, params=None, **kwargs):
+            resp = MagicMock(status_code=200)
+            if "9ef84268" in url:
+                resp.json.return_value = {"records": []}
+            elif params and params.get("limit") == 1:
+                resp.json.return_value = {"total": 16890, "records": [{"Arrival_Date": params.get("filters[Arrival_Date]")}]}
+            else:
+                resp.json.return_value = {
+                    "total": 1,
+                    "records": [
+                        {
+                            "State": "Punjab",
+                            "District": "Ludhiana",
+                            "Market": "Khanna APMC",
+                            "Commodity": "Wheat",
+                            "Variety": "HD 3086",
+                            "Arrival_Date": "01/12/2026",
+                            "Min_Price": "2300",
+                            "Max_Price": "2480",
+                            "Modal_Price": "2400",
+                        }
+                    ],
+                }
+            return resp
+
+        mock_client = MagicMock()
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=False)
+        mock_client.get = AsyncMock(side_effect=fake_get)
+
+        with patch.object(settings, "DATA_GOV_IN_API_KEY", "fake_key"), \
+             patch("app.services.mandi.httpx.AsyncClient", return_value=mock_client):
+            res = self.client.get("/api/mandi/prices", params={"state": "Punjab", "crop": "Wheat"})
+
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertFalse(body["is_fallback"])
+        self.assertEqual(body["count"], 1)
+        self.assertEqual(body["prices"][0]["market"], "Khanna APMC")
+        self.assertEqual(body["prices"][0]["modal_price"], 2400)
+
+        # Ensure multi-word state ("Uttar Pradesh") never returns leaked records from "Andhra Pradesh"
+        MandiService._live_cache.clear()
+        MandiService._latest_daily_date = None
+
+        async def fake_get_bleed(url, params=None, **kwargs):
+            resp = MagicMock(status_code=200)
+            if "9ef84268" in url:
+                resp.json.return_value = {
+                    "records": [
+                        {
+                            "state": "Andhra Pradesh",
+                            "district": "Prakasam",
+                            "market": "Maddipadu APMC",
+                            "commodity": "Wheat",
+                            "arrival_date": "02/12/2026",
+                            "min_price": 2100,
+                            "max_price": 2300,
+                            "modal_price": 2200,
+                        }
+                    ]
+                }
+            elif params and params.get("limit") == 1:
+                resp.json.return_value = {"total": 16890, "records": [{"Arrival_Date": params.get("filters[Arrival_Date]")}]}
+            else:
+                resp.json.return_value = {
+                    "total": 1,
+                    "records": [
+                        {
+                            "State": "Uttar Pradesh",
+                            "District": "Agra",
+                            "Market": "Achnera APMC",
+                            "Commodity": "Wheat",
+                            "Variety": "Dara",
+                            "Arrival_Date": "01/12/2026",
+                            "Min_Price": "2350",
+                            "Max_Price": "2450",
+                            "Modal_Price": "2410",
+                        }
+                    ],
+                }
+            return resp
+
+        mock_bleed_client = MagicMock()
+        mock_bleed_client.__aenter__ = AsyncMock(return_value=mock_bleed_client)
+        mock_bleed_client.__aexit__ = AsyncMock(return_value=False)
+        mock_bleed_client.get = AsyncMock(side_effect=fake_get_bleed)
+
+        with patch.object(settings, "DATA_GOV_IN_API_KEY", "fake_key"), \
+             patch("app.services.mandi.httpx.AsyncClient", return_value=mock_bleed_client):
+            up_res = self.client.get("/api/mandi/prices", params={"state": "Uttar Pradesh"})
+
+        self.assertEqual(up_res.status_code, 200)
+        up_body = up_res.json()
+        self.assertFalse(up_body["is_fallback"])
+        self.assertEqual(up_body["count"], 1)
+        self.assertEqual(up_body["prices"][0]["state"], "Uttar Pradesh")
+        self.assertEqual(up_body["prices"][0]["market"], "Achnera APMC")
 
     def test_tts_endpoint_synthesizes_hindi_and_validates_input(self) -> None:
         bad = self.client.post("/api/tts", json={"text": "   ", "lang": "hi"})

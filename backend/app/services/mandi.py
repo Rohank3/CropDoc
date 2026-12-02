@@ -1,14 +1,29 @@
-"""APMC Mandi commodity market price intelligence (optional Agmarknet data.gov.in live API + curated offline fallback)."""
+"""APMC Mandi commodity market price intelligence (live 3-tier Agmarknet data.gov.in)."""
+
+from __future__ import annotations
 
 import math
 import time
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
 import httpx
-from typing import List, Dict, Any, Optional, Tuple
+
 from app.core.config import settings
+from app.services.location_search import (
+    LocationSearchService,
+    normalize_state_name,
+    strip_diacritics,
+)
 
-AGMARKNET_RESOURCE_URL = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070"
+AGMARKNET_TODAY_URL = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070"
+AGMARKNET_DAILY_URL = "https://api.data.gov.in/resource/35985678-0d79-46b4-9ed6-6f13308a1d24"
+# Preserve legacy alias for external imports/tests
+AGMARKNET_RESOURCE_URL = AGMARKNET_TODAY_URL
 
-# Representative coordinates covering all 28 Indian States & 8 Union Territories (offline GPS fallback)
+IST_TZ = timezone(timedelta(hours=5, minutes=30))
+
+# Representative coordinates covering all 28 Indian States & 8 Union Territories (backup if SQLite DB missing)
 ALL_INDIA_REGIONS: List[Tuple[str, str, float, float]] = [
     ("Andaman and Nicobar Islands", "Port Blair", 11.6234, 92.7265),
     ("Andhra Pradesh", "Guntur", 16.3067, 80.4365),
@@ -62,442 +77,71 @@ ALL_INDIA_REGIONS: List[Tuple[str, str, float, float]] = [
     ("West Bengal", "Kolkata", 22.5726, 88.3639),
 ]
 
-STATE_NAME_ALIASES: Dict[str, str] = {
-    "nct of delhi": "Delhi",
-    "national capital territory of delhi": "Delhi",
-    "orissa": "Odisha",
-    "pondicherry": "Puducherry",
-    "jammu & kashmir": "Jammu and Kashmir",
-    "andaman & nicobar islands": "Andaman and Nicobar Islands",
-    "dadra & nagar haveli": "Dadra and Nagar Haveli and Daman and Diu",
-    "daman and diu": "Dadra and Nagar Haveli and Daman and Diu",
+# Agmarknet dataset spelling variants for Indian states/UTs
+STATE_TO_AGMARKNET_VARIANTS: Dict[str, List[str]] = {
+    "Kerala": ["Keralam", "Kerala"],
+    "Chhattisgarh": ["Chattisgarh", "Chhattisgarh"],
+    "Delhi": ["NCT of Delhi", "Delhi"],
+    "Puducherry": ["Pondicherry", "Puducherry"],
+    "Odisha": ["Odisha", "Orissa"],
+    "Uttarakhand": ["Uttarakhand", "Uttrakhand"],
+    "Andaman and Nicobar Islands": ["Andaman and Nicobar", "Andaman and Nicobar Islands"],
 }
 
-MANDI_DATABASE: List[Dict[str, Any]] = [
-    # Punjab
-    {
-        "id": "pb-ludhiana-wheat",
-        "state": "Punjab",
-        "state_hi": "पंजाब",
-        "district": "Ludhiana",
-        "district_hi": "लुधियाना",
-        "market": "Khanna APMC (Asia's Largest Grain Mandi)",
-        "crop": "Wheat",
-        "crop_hi": "गेहूँ",
-        "variety": "HD 3086 / PBW 725",
-        "arrival_tonnes": 1420.0,
-        "min_price": 2275,
-        "max_price": 2450,
-        "modal_price": 2360,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": 2275,
-        "trend": "up",
-        "trend_pct": 2.1,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Ludhiana City APMC", "modal_price": 2340, "distance_km": 28},
-            {"market": "Samrala APMC", "modal_price": 2355, "distance_km": 16}
-        ]
-    },
-    {
-        "id": "pb-ludhiana-paddy",
-        "state": "Punjab",
-        "state_hi": "पंजाब",
-        "district": "Ludhiana",
-        "district_hi": "लुधियाना",
-        "market": "Khanna APMC",
-        "crop": "Paddy",
-        "crop_hi": "धान",
-        "variety": "PR 126 / Basmati 1121",
-        "arrival_tonnes": 1850.0,
-        "min_price": 2320,
-        "max_price": 3800,
-        "modal_price": 3450,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": 2320,
-        "trend": "stable",
-        "trend_pct": 0.0,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Doraha APMC", "modal_price": 3400, "distance_km": 12}
-        ]
-    },
-    {
-        "id": "pb-bathinda-cotton",
-        "state": "Punjab",
-        "state_hi": "पंजाब",
-        "district": "Bathinda",
-        "district_hi": "बठिंडा",
-        "market": "Bathinda APMC",
-        "crop": "Cotton",
-        "crop_hi": "कपास",
-        "variety": "Medium Staple Narma",
-        "arrival_tonnes": 380.0,
-        "min_price": 6800,
-        "max_price": 7550,
-        "modal_price": 7250,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": 7122,
-        "trend": "up",
-        "trend_pct": 1.8,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Mansa APMC", "modal_price": 7200, "distance_km": 45},
-            {"market": "Rampura Phul APMC", "modal_price": 7180, "distance_km": 30}
-        ]
-    },
+CROP_SYNONYMS: Dict[str, List[str]] = {
+    "paddy / rice": ["paddy", "rice"],
+    "paddy": ["paddy", "rice"],
+    "rice": ["rice", "paddy"],
+    "maize (corn)": ["maize", "corn"],
+    "corn": ["maize", "corn"],
+    "soybean": ["soyabean", "soybean"],
+    "soyabean": ["soyabean", "soybean"],
+    "chilli": ["chilli", "chili"],
+    "okra": ["bhindi", "ladies finger", "okra"],
+    "bhindi": ["bhindi", "ladies finger"],
+    "jeera": ["jeera", "cummin", "cumin"],
+    "cumin": ["cummin", "jeera", "cumin"],
+    "arhar": ["arhar", "tur", "red gram", "pegeon pea"],
+    "tur": ["tur", "arhar", "red gram"],
+    "toor": ["tur", "arhar", "red gram"],
+    "chana": ["chana", "bengal gram", "gram"],
+    "chickpea": ["chana", "bengal gram", "kabuli"],
+    "moong": ["moong", "green gram"],
+    "urad": ["urad", "urd", "black gram"],
+    "haldi": ["turmeric"],
+    "aloo": ["potato"],
+    "pyaz": ["onion"],
+    "pyaaz": ["onion"],
+    "tamatar": ["tomato"],
+    "gehu": ["wheat"],
+    "sarson": ["mustard", "sarson", "colza"],
+    "peanut": ["groundnut", "ground nut"],
+    "moongfali": ["groundnut", "ground nut"],
+    "eggplant": ["brinjal"],
+    "baingan": ["brinjal"],
+    "adrak": ["ginger"],
+    "lahsun": ["garlic"],
+    "dhania": ["coriander", "corriander"],
+}
 
-    # Maharashtra
-    {
-        "id": "mh-nashik-onion",
-        "state": "Maharashtra",
-        "state_hi": "महाराष्ट्र",
-        "district": "Nashik",
-        "district_hi": "नासिक",
-        "market": "Lasalgaon APMC (Asia's Major Onion Market)",
-        "crop": "Onion",
-        "crop_hi": "प्याज़",
-        "variety": "Red Summer / Garva",
-        "arrival_tonnes": 890.0,
-        "min_price": 1400,
-        "max_price": 2150,
-        "modal_price": 1820,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": None,
-        "trend": "down",
-        "trend_pct": -3.5,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Pimpalgaon Baswant APMC", "modal_price": 1850, "distance_km": 22},
-            {"market": "Yeola APMC", "modal_price": 1780, "distance_km": 28}
-        ]
-    },
-    {
-        "id": "mh-nashik-tomato",
-        "state": "Maharashtra",
-        "state_hi": "महाराष्ट्र",
-        "district": "Nashik",
-        "district_hi": "नासिक",
-        "market": "Pimpalgaon APMC",
-        "crop": "Tomato",
-        "crop_hi": "टमाटर",
-        "variety": "Abhinav / Local Hybrid",
-        "arrival_tonnes": 450.0,
-        "min_price": 900,
-        "max_price": 1650,
-        "modal_price": 1350,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": None,
-        "trend": "up",
-        "trend_pct": 5.4,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Dindori APMC", "modal_price": 1320, "distance_km": 18}
-        ]
-    },
-    {
-        "id": "mh-pune-sugarcane",
-        "state": "Maharashtra",
-        "state_hi": "महाराष्ट्र",
-        "district": "Pune",
-        "district_hi": "पुणे",
-        "market": "Baramati APMC",
-        "crop": "Sugarcane",
-        "crop_hi": "गन्ना",
-        "variety": "Co 86032",
-        "arrival_tonnes": 3200.0,
-        "min_price": 3150,
-        "max_price": 3400,
-        "modal_price": 3250,
-        "price_unit": "₹/Tonne (FRP)",
-        "msp_benchmark": 3150,
-        "trend": "stable",
-        "trend_pct": 0.0,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Indapur APMC", "modal_price": 3200, "distance_km": 35}
-        ]
-    },
-
-    # Uttar Pradesh
-    {
-        "id": "up-agra-potato",
-        "state": "Uttar Pradesh",
-        "state_hi": "उत्तर प्रदेश",
-        "district": "Agra",
-        "district_hi": "आगरा",
-        "market": "Agra (Fatehabad Road) APMC",
-        "crop": "Potato",
-        "crop_hi": "आलू",
-        "variety": "Kufri Bahar / Chipsona",
-        "arrival_tonnes": 1150.0,
-        "min_price": 1100,
-        "max_price": 1650,
-        "modal_price": 1420,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": None,
-        "trend": "up",
-        "trend_pct": 4.1,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Shamsabad APMC", "modal_price": 1400, "distance_km": 20},
-            {"market": "Khandauli APMC", "modal_price": 1440, "distance_km": 15}
-        ]
-    },
-    {
-        "id": "up-aligarh-mustard",
-        "state": "Uttar Pradesh",
-        "state_hi": "उत्तर प्रदेश",
-        "district": "Aligarh",
-        "district_hi": "अलीगढ़",
-        "market": "Aligarh APMC",
-        "crop": "Mustard",
-        "crop_hi": "सरसों",
-        "variety": "Pusa Bold / Pioneer 45S46",
-        "arrival_tonnes": 520.0,
-        "min_price": 5450,
-        "max_price": 6100,
-        "modal_price": 5850,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": 5650,
-        "trend": "up",
-        "trend_pct": 1.5,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Hathras APMC", "modal_price": 5820, "distance_km": 32}
-        ]
-    },
-    {
-        "id": "up-meerut-sugarcane",
-        "state": "Uttar Pradesh",
-        "state_hi": "उत्तर प्रदेश",
-        "district": "Meerut",
-        "district_hi": "मेरठ",
-        "market": "Meerut Sugar Mill Gate",
-        "crop": "Sugarcane",
-        "crop_hi": "गन्ना",
-        "variety": "Co 0238 / Co 15023",
-        "arrival_tonnes": 4100.0,
-        "min_price": 3600,
-        "max_price": 3750,
-        "modal_price": 3700,
-        "price_unit": "₹/Tonne (SAP)",
-        "msp_benchmark": 3600,
-        "trend": "stable",
-        "trend_pct": 0.0,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Mawana APMC", "modal_price": 3700, "distance_km": 25}
-        ]
-    },
-
-    # Madhya Pradesh
-    {
-        "id": "mp-indore-wheat",
-        "state": "Madhya Pradesh",
-        "state_hi": "मध्य प्रदेश",
-        "district": "Indore",
-        "district_hi": "इंदौर",
-        "market": "Indore (Chhavani) APMC",
-        "crop": "Wheat",
-        "crop_hi": "गेहूँ",
-        "variety": "Malwa Lokwan / Sharbati",
-        "arrival_tonnes": 920.0,
-        "min_price": 2450,
-        "max_price": 3200,
-        "modal_price": 2780,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": 2275,
-        "trend": "up",
-        "trend_pct": 3.0,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Dewas APMC", "modal_price": 2720, "distance_km": 35},
-            {"market": "Ujjain APMC", "modal_price": 2750, "distance_km": 50}
-        ]
-    },
-    {
-        "id": "mp-indore-onion",
-        "state": "Madhya Pradesh",
-        "state_hi": "मध्य प्रदेश",
-        "district": "Indore",
-        "district_hi": "इंदौर",
-        "market": "Indore Choithram APMC",
-        "crop": "Onion",
-        "crop_hi": "प्याज़",
-        "variety": "Nasik Red / Desi Red",
-        "arrival_tonnes": 680.0,
-        "min_price": 1300,
-        "max_price": 1950,
-        "modal_price": 1720,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": None,
-        "trend": "stable",
-        "trend_pct": 0.5,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Khandwa APMC", "modal_price": 1680, "distance_km": 120}
-        ]
-    },
-
-    # Andhra Pradesh & Telangana
-    {
-        "id": "ap-guntur-chilli",
-        "state": "Andhra Pradesh",
-        "state_hi": "आंध्र प्रदेश",
-        "district": "Guntur",
-        "district_hi": "गुंटूर",
-        "market": "Guntur Mirchi Yard (Asia's Largest Chilli Market)",
-        "crop": "Chilli",
-        "crop_hi": "मिर्च",
-        "variety": "Teja / Guntur Sannam (S4)",
-        "arrival_tonnes": 720.0,
-        "min_price": 16500,
-        "max_price": 22400,
-        "modal_price": 19800,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": None,
-        "trend": "up",
-        "trend_pct": 4.5,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Khammam APMC", "modal_price": 19400, "distance_km": 95},
-            {"market": "Warangal APMC", "modal_price": 19200, "distance_km": 180}
-        ]
-    },
-    {
-        "id": "ap-guntur-cotton",
-        "state": "Andhra Pradesh",
-        "state_hi": "आंध्र प्रदेश",
-        "district": "Guntur",
-        "district_hi": "गुंटूर",
-        "market": "Guntur APMC",
-        "crop": "Cotton",
-        "crop_hi": "कपास",
-        "variety": "Long Staple Bunny",
-        "arrival_tonnes": 340.0,
-        "min_price": 6950,
-        "max_price": 7600,
-        "modal_price": 7380,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": 7122,
-        "trend": "up",
-        "trend_pct": 1.2,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Narasaraopet APMC", "modal_price": 7300, "distance_km": 48}
-        ]
-    },
-
-    # Gujarat
-    {
-        "id": "gj-rajkot-cotton",
-        "state": "Gujarat",
-        "state_hi": "गुजरात",
-        "district": "Rajkot",
-        "district_hi": "राजकोट",
-        "market": "Rajkot (Bedi Yard) APMC",
-        "crop": "Cotton",
-        "crop_hi": "कपास",
-        "variety": "Shankar-6 (S-6)",
-        "arrival_tonnes": 950.0,
-        "min_price": 7100,
-        "max_price": 7800,
-        "modal_price": 7450,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": 7122,
-        "trend": "up",
-        "trend_pct": 2.0,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Gondal APMC", "modal_price": 7480, "distance_km": 38},
-            {"market": "Morbi APMC", "modal_price": 7400, "distance_km": 65}
-        ]
-    },
-    {
-        "id": "gj-gondal-chilli",
-        "state": "Gujarat",
-        "state_hi": "गुजरात",
-        "district": "Rajkot",
-        "district_hi": "राजकोट",
-        "market": "Gondal APMC",
-        "crop": "Chilli",
-        "crop_hi": "मिर्च",
-        "variety": "Resham Patti / Kashmiri Dry",
-        "arrival_tonnes": 290.0,
-        "min_price": 17000,
-        "max_price": 24000,
-        "modal_price": 21500,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": None,
-        "trend": "up",
-        "trend_pct": 3.2,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Rajkot APMC", "modal_price": 21000, "distance_km": 38}
-        ]
-    },
-
-    # Rajasthan
-    {
-        "id": "rj-ganganagar-mustard",
-        "state": "Rajasthan",
-        "state_hi": "राजस्थान",
-        "district": "Sri Ganganagar",
-        "district_hi": "श्री गंगानगर",
-        "market": "Sri Ganganagar Grain APMC",
-        "crop": "Mustard",
-        "crop_hi": "सरसों",
-        "variety": "42% Oil Content Bold",
-        "arrival_tonnes": 840.0,
-        "min_price": 5500,
-        "max_price": 6250,
-        "modal_price": 5980,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": 5650,
-        "trend": "up",
-        "trend_pct": 2.5,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Hanumangarh APMC", "modal_price": 5920, "distance_km": 60},
-            {"market": "Padampur APMC", "modal_price": 5950, "distance_km": 35}
-        ]
-    },
-    {
-        "id": "rj-kota-wheat",
-        "state": "Rajasthan",
-        "state_hi": "राजस्थान",
-        "district": "Kota",
-        "district_hi": "कोटा",
-        "market": "Kota (Bhamashah Mandi) APMC",
-        "crop": "Wheat",
-        "crop_hi": "गेहूँ",
-        "variety": "Mill Quality / Lokwan",
-        "arrival_tonnes": 1100.0,
-        "min_price": 2350,
-        "max_price": 2600,
-        "modal_price": 2480,
-        "price_unit": "₹/Quintal",
-        "msp_benchmark": 2275,
-        "trend": "stable",
-        "trend_pct": 0.5,
-        "last_updated": "Curated APMC Reference",
-        "nearby_mandis": [
-            {"market": "Baran APMC", "modal_price": 2450, "distance_km": 70}
-        ]
-    }
-]
 
 class MandiService:
     _LIVE_CACHE_TTL_SEC = 300.0
-    _FAILURE_COOLDOWN_SEC = 60.0
-    _MAX_CACHE_ENTRIES = 64
+    _FAILURE_COOLDOWN_SEC = 45.0
+    _DAILY_DATE_CACHE_TTL_SEC = 600.0
+    _MAX_CACHE_ENTRIES = 96
+
     _live_cache: Dict[Tuple[str, str, str], Tuple[float, Dict[str, Any]]] = {}
     _cooldown_until: float = 0.0
+    _latest_daily_date: Optional[Tuple[float, str]] = None
 
     @classmethod
     def find_nearest_offline(cls, lat: float, lon: float) -> Dict[str, Any]:
-        """Resolves GPS coordinates to the nearest Indian state and city offline via Haversine distance."""
+        """Resolves GPS coordinates to the nearest Indian state and city/district via SQLite FTS5 DB or fallback list."""
+        db_hit = LocationSearchService.find_nearest_offline(lat=lat, lon=lon)
+        if db_hit:
+            return db_hit
+
         earth_r_km = 6371.0
         best: Optional[Tuple[str, str, float]] = None
 
@@ -539,7 +183,7 @@ class MandiService:
                             raw_state = str(loc.get("state") or "").strip()
                             city_name = str(loc.get("name") or "").strip()
                             if raw_state:
-                                normalized_state = STATE_NAME_ALIASES.get(raw_state.lower(), raw_state)
+                                normalized_state = normalize_state_name(raw_state)
                                 return {
                                     "state": normalized_state,
                                     "district": city_name or normalized_state,
@@ -553,50 +197,54 @@ class MandiService:
 
     @classmethod
     def get_metadata(cls) -> Dict[str, Any]:
-        """Returns all Indian states/UTs, district mappings, and tracked crops."""
-        all_states = {st for st, _, _, _ in ALL_INDIA_REGIONS}
-        districts_by_state: Dict[str, set] = {st: set() for st in all_states}
+        """Returns all 36 Indian states/UTs, all indexed districts, and tracked crops catalog."""
+        db_states = set(LocationSearchService.get_all_states())
+        db_districts = LocationSearchService.get_districts_by_state()
+
+        all_states = db_states | {st for st, _, _, _ in ALL_INDIA_REGIONS}
+        districts_by_state: Dict[str, set] = {st: set(db_districts.get(st, [])) for st in all_states}
 
         for st, dist, _, _ in ALL_INDIA_REGIONS:
             districts_by_state.setdefault(st, set()).add(dist)
-        for m in MANDI_DATABASE:
-            st = m["state"]
-            all_states.add(st)
-            districts_by_state.setdefault(st, set()).add(m["district"])
 
         formatted_districts = {st: sorted(list(dists)) for st, dists in districts_by_state.items()}
-        crops = sorted(list(
-            {m["crop"] for m in MANDI_DATABASE}
-            | {"Rice", "Maize", "Soyabean", "Groundnut", "Turmeric"}
-        ))
+
+        crop_catalog = LocationSearchService.get_crops_catalog()
+        crops = sorted({c["name"] for c in crop_catalog})
 
         return {
             "states": sorted(list(all_states)),
             "districts_by_state": formatted_districts,
             "crops": crops,
-            "total_markets_tracked": len(MANDI_DATABASE),
+            "crop_catalog": crop_catalog,
+            "total_markets_tracked": LocationSearchService.get_mandis_count(),
+            "total_locations_indexed": LocationSearchService.get_total_locations_count(),
         }
 
     @classmethod
-    def search_prices(
-        cls, 
-        state: Optional[str] = None, 
-        district: Optional[str] = None, 
-        crop: Optional[str] = None
-    ) -> List[Dict[str, Any]]:
-        """Filters APMC records by state, district, and/or crop with price trend calculations."""
-        results = MANDI_DATABASE
+    def _expand_crop_terms(cls, crop: Optional[str]) -> List[str]:
+        if not crop or not crop.strip() or crop.strip().lower() == "all":
+            return []
+        clean = strip_diacritics(crop).lower()
+        if clean in CROP_SYNONYMS:
+            return CROP_SYNONYMS[clean]
+        # Strip parenthetical suffixes like "Maize (Corn)" or "Bengal Gram(Gram)(Whole)"
+        base = clean.split("(")[0].split("/")[0].strip()
+        terms = [clean]
+        if base and base not in terms:
+            terms.append(base)
+        if base in CROP_SYNONYMS:
+            for syn in CROP_SYNONYMS[base]:
+                if syn not in terms:
+                    terms.append(syn)
+        return terms
 
-        if state and state.strip() and state != "All":
-            results = [r for r in results if r["state"].lower() == state.strip().lower()]
-
-        if district and district.strip() and district != "All":
-            results = [r for r in results if r["district"].lower() == district.strip().lower()]
-
-        if crop and crop.strip() and crop != "All":
-            results = [r for r in results if r["crop"].lower() == crop.strip().lower()]
-
-        return results
+    @classmethod
+    def _matches_crop_terms(cls, text_commodity: str, text_variety: str, terms: List[str]) -> bool:
+        if not terms:
+            return True
+        hay = f"{strip_diacritics(text_commodity).lower()} {strip_diacritics(text_variety).lower()}"
+        return any(term in hay for term in terms)
 
     @staticmethod
     def _parse_int(val: Any, default: int = 0) -> int:
@@ -606,18 +254,305 @@ class MandiService:
             return default
 
     @classmethod
+    def _normalize_records(
+        cls,
+        records: List[Dict[str, Any]],
+        fallback_state: Optional[str],
+        fallback_district: Optional[str],
+        fallback_crop: Optional[str],
+        is_daily_schema: bool,
+    ) -> List[Dict[str, Any]]:
+        normalized: List[Dict[str, Any]] = []
+        for idx, rec in enumerate(records):
+            if is_daily_schema:
+                crop_name = str(rec.get("Commodity") or fallback_crop or "Commodity").strip()
+                st_raw = str(rec.get("State") or fallback_state or "").strip()
+                dist_name = str(rec.get("District") or fallback_district or "").strip()
+                mkt_name = str(rec.get("Market") or "APMC Market").strip()
+                variety = str(rec.get("Variety") or "Standard").strip() or "Standard"
+                min_p = cls._parse_int(rec.get("Min_Price"))
+                max_p = cls._parse_int(rec.get("Max_Price"))
+                mod_p = cls._parse_int(rec.get("Modal_Price"))
+                arr_date = str(rec.get("Arrival_Date") or "Agmarknet Daily Feed").strip()
+            else:
+                crop_name = str(rec.get("commodity") or fallback_crop or "Commodity").strip()
+                st_raw = str(rec.get("state") or fallback_state or "").strip()
+                dist_name = str(rec.get("district") or fallback_district or "").strip()
+                mkt_name = str(rec.get("market") or "APMC Market").strip()
+                variety = str(rec.get("variety") or "Standard").strip() or "Standard"
+                min_p = cls._parse_int(rec.get("min_price"))
+                max_p = cls._parse_int(rec.get("max_price"))
+                mod_p = cls._parse_int(rec.get("modal_price"))
+                arr_date = str(rec.get("arrival_date") or "Agmarknet Live Feed").strip()
+
+            st_name = normalize_state_name(st_raw)
+            normalized.append({
+                "id": f"ogd-{idx}-{st_name}-{mkt_name}-{crop_name}".lower().replace(" ", "-"),
+                "state": st_name,
+                "state_hi": st_name,
+                "district": dist_name,
+                "district_hi": dist_name,
+                "market": mkt_name,
+                "crop": crop_name,
+                "crop_hi": crop_name,
+                "variety": variety,
+                "arrival_tonnes": None,
+                "min_price": min_p,
+                "max_price": max_p,
+                "modal_price": mod_p,
+                "price_unit": "₹/Quintal",
+                "msp_benchmark": None,
+                "trend": "stable",
+                "trend_pct": 0.0,
+                "last_updated": arr_date,
+                "nearby_mandis": [],
+            })
+        return normalized
+
+    @classmethod
+    def _state_variants(cls, state: Optional[str]) -> List[Optional[str]]:
+        if not state or not state.strip() or state.strip().lower() == "all":
+            return [None]
+        canonical = normalize_state_name(state)
+        return STATE_TO_AGMARKNET_VARIANTS.get(canonical, [canonical])
+
+    @classmethod
+    async def _query_today_feed(
+        cls,
+        client: httpx.AsyncClient,
+        api_key: str,
+        state: Optional[str],
+        district: Optional[str],
+        crop_terms: List[str],
+    ) -> Tuple[bool, List[Dict[str, Any]]]:
+        """Queries today's live Agmarknet resource (9ef84268). Returns (request_succeeded, normalized_rows)."""
+        any_http_ok = False
+        canonical_target_state = normalize_state_name(state) if state and state != "All" else None
+        clean_target_dist = strip_diacritics(district).lower() if district and district != "All" else None
+
+        for st_variant in cls._state_variants(state):
+            params: Dict[str, Any] = {
+                "api-key": api_key,
+                "format": "json",
+                "limit": 200 if (crop_terms or district) else 60,
+            }
+            if st_variant:
+                params["filters[state.keyword]"] = st_variant
+            if district and district.strip() and district != "All":
+                params["filters[district.keyword]"] = district.strip()
+
+            resp = await client.get(AGMARKNET_TODAY_URL, params=params)
+            if resp.status_code != 200:
+                continue
+            any_http_ok = True
+            records = resp.json().get("records", []) or []
+
+            # Post-filter strictly by normalized state and district so multi-word names never bleed across states
+            if canonical_target_state:
+                records = [
+                    r
+                    for r in records
+                    if normalize_state_name(str(r.get("state", ""))).lower()
+                    == canonical_target_state.lower()
+                ]
+            if clean_target_dist:
+                records = [
+                    r
+                    for r in records
+                    if clean_target_dist in strip_diacritics(str(r.get("district", ""))).lower()
+                    or clean_target_dist in strip_diacritics(str(r.get("market", ""))).lower()
+                ]
+
+            if crop_terms:
+                records = [
+                    r
+                    for r in records
+                    if cls._matches_crop_terms(
+                        str(r.get("commodity", "")),
+                        str(r.get("variety", "")),
+                        crop_terms,
+                    )
+                ]
+            if records:
+                return True, cls._normalize_records(
+                    records[:60], st_variant, district, crop_terms[0] if crop_terms else None, is_daily_schema=False
+                )
+        return any_http_ok, []
+
+    @classmethod
+    async def _discover_latest_daily_date(
+        cls,
+        client: httpx.AsyncClient,
+        api_key: str,
+    ) -> Optional[str]:
+        now = time.monotonic()
+        if cls._latest_daily_date and (now - cls._latest_daily_date[0]) < cls._DAILY_DATE_CACHE_TTL_SEC:
+            return cls._latest_daily_date[1]
+
+        today_ist = datetime.now(IST_TZ).date()
+        fallback_partial: Optional[str] = None
+        for days_back in range(0, 7):
+            candidate = (today_ist - timedelta(days=days_back)).strftime("%d/%m/%Y")
+            resp = await client.get(
+                AGMARKNET_DAILY_URL,
+                params={
+                    "api-key": api_key,
+                    "format": "json",
+                    "limit": 1,
+                    "filters[Arrival_Date]": candidate,
+                },
+            )
+            if resp.status_code == 200:
+                payload = resp.json()
+                total = int(payload.get("total") or 0)
+                if total >= 200:
+                    cls._latest_daily_date = (now, candidate)
+                    return candidate
+                if total > 0 and fallback_partial is None:
+                    fallback_partial = candidate
+        if fallback_partial:
+            cls._latest_daily_date = (now, fallback_partial)
+        return fallback_partial
+
+    @classmethod
+    async def _query_daily_feed(
+        cls,
+        client: httpx.AsyncClient,
+        api_key: str,
+        state: Optional[str],
+        district: Optional[str],
+        crop_terms: List[str],
+    ) -> Tuple[bool, Optional[str], List[Dict[str, Any]]]:
+        """Queries recent active trading days from Agmarknet full daily dataset (35985678)."""
+        latest_date = await cls._discover_latest_daily_date(client, api_key)
+        if not latest_date:
+            return False, None, []
+
+        base_date = datetime.strptime(latest_date, "%d/%m/%Y").date()
+        # Try the latest full nationwide trading day first, plus up to 2 prior days if that state/crop had a local holiday
+        candidate_dates = [(base_date - timedelta(days=d)).strftime("%d/%m/%Y") for d in range(0, 3)]
+
+        any_http_ok = False
+        canonical_target_state = normalize_state_name(state) if state and state != "All" else None
+        clean_target_dist = strip_diacritics(district).lower() if district and district != "All" else None
+
+        for arr_date in candidate_dates:
+            for st_variant in cls._state_variants(state):
+                params: Dict[str, Any] = {
+                    "api-key": api_key,
+                    "format": "json",
+                    "limit": 300 if crop_terms else 80,
+                    "filters[Arrival_Date]": arr_date,
+                }
+                if st_variant:
+                    params["filters[State]"] = st_variant
+                if district and district.strip() and district != "All":
+                    params["filters[District]"] = district.strip()
+
+                resp = await client.get(AGMARKNET_DAILY_URL, params=params)
+                if resp.status_code != 200:
+                    continue
+                any_http_ok = True
+                payload = resp.json()
+                records = payload.get("records", []) or []
+
+                # Strictly enforce state & district match so multi-word queries ("Uttar Pradesh") never leak other states
+                if canonical_target_state:
+                    records = [
+                        r
+                        for r in records
+                        if normalize_state_name(str(r.get("State", ""))).lower()
+                        == canonical_target_state.lower()
+                    ]
+                if clean_target_dist:
+                    records = [
+                        r
+                        for r in records
+                        if clean_target_dist in strip_diacritics(str(r.get("District", ""))).lower()
+                        or clean_target_dist in strip_diacritics(str(r.get("Market", ""))).lower()
+                    ]
+
+                # If filtered by crop within a state that has >300 daily rows (e.g. Maharashtra/UP/Gujarat), also try Commodity match or 2nd page
+                if crop_terms:
+                    filtered = [
+                        r
+                        for r in records
+                        if cls._matches_crop_terms(
+                            str(r.get("Commodity", "")),
+                            str(r.get("Variety", "")),
+                            crop_terms,
+                        )
+                    ]
+                    if not filtered and len(records) >= 250 and int(payload.get("total") or 0) > len(records):
+                        # Fetch another batch or query by Commodity directly
+                        for term in crop_terms[:2]:
+                            c_params: Dict[str, Any] = {
+                                "api-key": api_key,
+                                "format": "json",
+                                "limit": 80,
+                                "filters[Arrival_Date]": arr_date,
+                                "filters[Commodity]": term.title(),
+                            }
+                            if st_variant:
+                                c_params["filters[State]"] = st_variant
+                            if district and district.strip() and district != "All":
+                                c_params["filters[District]"] = district.strip()
+                            c_resp = await client.get(AGMARKNET_DAILY_URL, params=c_params)
+                            if c_resp.status_code == 200:
+                                c_recs = c_resp.json().get("records", []) or []
+                                if c_recs:
+                                    filtered = c_recs
+                                    break
+                    elif not filtered and not st_variant:
+                        for term in crop_terms[:2]:
+                            c_resp = await client.get(
+                                AGMARKNET_DAILY_URL,
+                                params={
+                                    "api-key": api_key,
+                                    "format": "json",
+                                    "limit": 80,
+                                    "filters[Arrival_Date]": arr_date,
+                                    "filters[Commodity]": term.title(),
+                                },
+                            )
+                            if c_resp.status_code == 200:
+                                c_recs = c_resp.json().get("records", []) or []
+                                if c_recs:
+                                    filtered = c_recs
+                                    break
+                    records = filtered
+
+                if records:
+                    return (
+                        True,
+                        arr_date,
+                        cls._normalize_records(
+                            records[:60],
+                            st_variant,
+                            district,
+                            crop_terms[0] if crop_terms else None,
+                            is_daily_schema=True,
+                        ),
+                    )
+        return any_http_ok, latest_date, []
+
+    @classmethod
     async def fetch_prices_with_fallback(
         cls,
         state: Optional[str] = None,
         district: Optional[str] = None,
-        crop: Optional[str] = None
+        crop: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """Queries Agmarknet via data.gov.in if DATA_GOV_IN_API_KEY is configured, else returns curated offline cache."""
+        """3-tier live Agmarknet lookup (today -> latest trading day -> state broaden) with offline fallback."""
         api_key = settings.DATA_GOV_IN_API_KEY.strip()
+        norm_state = normalize_state_name(state) if state and state != "All" else None
+        clean_dist = strip_diacritics(district) if district and district != "All" else None
+        crop_terms = cls._expand_crop_terms(crop)
+
         cache_key = (
-            (state or "All").strip().lower(),
-            (district or "All").strip().lower(),
-            (crop or "All").strip().lower(),
+            (norm_state or "all").lower(),
+            (clean_dist or "all").lower(),
+            (crop or "all").strip().lower(),
         )
         now = time.monotonic()
 
@@ -625,85 +560,120 @@ class MandiService:
         if cached and (now - cached[0]) < cls._LIVE_CACHE_TTL_SEC:
             return cached[1]
 
-        if api_key and now >= cls._cooldown_until:
-            params: Dict[str, Any] = {
-                "api-key": api_key,
-                "format": "json",
-                "limit": 40,
+        if not api_key:
+            return {
+                "is_fallback": True,
+                "fallback_reason": "api_key_not_configured",
+                "source": "Live Agmarknet API Key Not Configured",
+                "arrival_date": None,
+                "broadened_to_state": False,
+                "prices": [],
             }
-            if state and state.strip() and state != "All":
-                params["filters[state.keyword]"] = state.strip()
-            if district and district.strip() and district != "All":
-                params["filters[district.keyword]"] = district.strip()
-            substring_crop_filter: Optional[str] = None
-            if crop and crop.strip() and crop != "All":
-                clean_crop = crop.strip()
-                if clean_crop.lower() in ("paddy", "chilli"):
-                    # Agmarknet uses variants like 'Paddy(Basmati)', 'Paddy(Dhan)(Common)', 'Green Chilli'
-                    substring_crop_filter = clean_crop.lower()
-                    params["limit"] = 100
-                else:
-                    params["filters[commodity]"] = clean_crop
 
+        if now >= cls._cooldown_until:
             try:
-                # data.gov.in WAF drops default httpx client UAs; send standard browser UA
                 async with httpx.AsyncClient(
-                    timeout=8.0,
+                    timeout=9.0,
                     headers={"User-Agent": "Mozilla/5.0"},
                 ) as client:
-                    resp = await client.get(AGMARKNET_RESOURCE_URL, params=params)
-                    if resp.status_code == 200:
-                        payload = resp.json()
-                        records = payload.get("records", [])
-                        if substring_crop_filter:
-                            records = [
-                                r for r in records
-                                if substring_crop_filter in str(r.get("commodity", "")).lower()
-                            ]
-                        if records:
-                            live_prices: List[Dict[str, Any]] = []
-                            for idx, rec in enumerate(records):
-                                crop_name = str(rec.get("commodity", crop or "Commodity")).strip()
-                                st_name = str(rec.get("state", state or "")).strip()
-                                dist_name = str(rec.get("district", district or "")).strip()
-                                mkt_name = str(rec.get("market", "APMC Market")).strip()
-                                live_prices.append({
-                                    "id": f"ogd-{idx}-{st_name}-{mkt_name}".lower().replace(" ", "-"),
-                                    "state": st_name,
-                                    "state_hi": st_name,
-                                    "district": dist_name,
-                                    "district_hi": dist_name,
-                                    "market": mkt_name,
-                                    "crop": crop_name,
-                                    "crop_hi": crop_name,
-                                    "variety": str(rec.get("variety", "Standard")).strip() or "Standard",
-                                    "arrival_tonnes": None,
-                                    "min_price": cls._parse_int(rec.get("min_price")),
-                                    "max_price": cls._parse_int(rec.get("max_price")),
-                                    "modal_price": cls._parse_int(rec.get("modal_price")),
-                                    "price_unit": "₹/Quintal",
-                                    "msp_benchmark": None,
-                                    "trend": "stable",
-                                    "trend_pct": 0.0,
-                                    "last_updated": str(rec.get("arrival_date", "Agmarknet Daily Feed")).strip(),
-                                    "nearby_mandis": [],
-                                })
+                    # Tier 1: Today's live feed
+                    ok_today, today_rows = await cls._query_today_feed(
+                        client, api_key, norm_state, clean_dist, crop_terms
+                    )
+                    if today_rows:
+                        result = {
+                            "is_fallback": False,
+                            "fallback_reason": None,
+                            "source": "Agmarknet OGD Live Today (data.gov.in)",
+                            "arrival_date": today_rows[0]["last_updated"],
+                            "broadened_to_state": False,
+                            "prices": today_rows,
+                        }
+                        cls._store_live_cache(cache_key, now, result)
+                        return result
+
+                    # Tier 2: Most recent trading day in full Agmarknet daily dataset
+                    ok_daily, arr_date, daily_rows = await cls._query_daily_feed(
+                        client, api_key, norm_state, clean_dist, crop_terms
+                    )
+                    if daily_rows:
+                        result = {
+                            "is_fallback": False,
+                            "fallback_reason": None,
+                            "source": f"Agmarknet Latest Market Feed ({arr_date})",
+                            "arrival_date": arr_date,
+                            "broadened_to_state": False,
+                            "prices": daily_rows,
+                        }
+                        cls._store_live_cache(cache_key, now, result)
+                        return result
+
+                    # Tier 3: If a specific district/village had 0 arrivals, broaden to State-level live mandis
+                    if norm_state and clean_dist:
+                        _, state_today = await cls._query_today_feed(
+                            client, api_key, norm_state, None, crop_terms
+                        )
+                        if state_today:
                             result = {
                                 "is_fallback": False,
-                                "source": "Agmarknet OGD Live API (data.gov.in)",
-                                "prices": live_prices,
+                                "fallback_reason": None,
+                                "source": "Agmarknet OGD Live Today (State Mandis)",
+                                "arrival_date": state_today[0]["last_updated"],
+                                "broadened_to_state": True,
+                                "prices": state_today,
                             }
-                            if len(cls._live_cache) >= cls._MAX_CACHE_ENTRIES:
-                                cls._live_cache.pop(next(iter(cls._live_cache)))
-                            cls._live_cache[cache_key] = (now, result)
+                            cls._store_live_cache(cache_key, now, result)
                             return result
-                    else:
-                        cls._cooldown_until = now + cls._FAILURE_COOLDOWN_SEC
+
+                        ok_st_daily, st_date, state_daily = await cls._query_daily_feed(
+                            client, api_key, norm_state, None, crop_terms
+                        )
+                        if state_daily:
+                            result = {
+                                "is_fallback": False,
+                                "fallback_reason": None,
+                                "source": f"Agmarknet Latest State Feed ({st_date})",
+                                "arrival_date": st_date,
+                                "broadened_to_state": True,
+                                "prices": state_daily,
+                            }
+                            cls._store_live_cache(cache_key, now, result)
+                            return result
+                        ok_daily = ok_daily or ok_st_daily
+
+                    # If data.gov.in responded cleanly (HTTP 200) with genuinely 0 arrivals for that filter
+                    if ok_today or ok_daily:
+                        result = {
+                            "is_fallback": False,
+                            "fallback_reason": "no_live_arrivals",
+                            "source": f"Agmarknet Live ({arr_date or 'Today'}) — 0 Arrivals",
+                            "arrival_date": arr_date,
+                            "broadened_to_state": False,
+                            "prices": [],
+                        }
+                        cls._store_live_cache(cache_key, now, result)
+                        return result
+
+                    cls._cooldown_until = now + cls._FAILURE_COOLDOWN_SEC
             except Exception:
                 cls._cooldown_until = now + cls._FAILURE_COOLDOWN_SEC
 
         return {
             "is_fallback": True,
-            "source": "Curated APMC Reference Dataset (Offline Fallback)",
-            "prices": cls.search_prices(state=state, district=district, crop=crop),
+            "fallback_reason": "upstream_unavailable",
+            "source": "Agmarknet Live Feed Unavailable (Connect to Internet)",
+            "arrival_date": None,
+            "broadened_to_state": False,
+            "prices": [],
         }
+
+    @classmethod
+    def _store_live_cache(
+        cls,
+        cache_key: Tuple[str, str, str],
+        now: float,
+        result: Dict[str, Any],
+    ) -> None:
+        if len(cls._live_cache) >= cls._MAX_CACHE_ENTRIES:
+            cls._live_cache.pop(next(iter(cls._live_cache)))
+        cls._live_cache[cache_key] = (now, result)
