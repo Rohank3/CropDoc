@@ -86,7 +86,7 @@ class AdvisoryService:
                     )
                     return response.text.strip() if response and response.text else None
 
-                ai_text = await asyncio.to_thread(_call_gemini)
+                ai_text = await asyncio.wait_for(asyncio.to_thread(_call_gemini), timeout=10.0)
                 if ai_text:
                     base_advisory["ai_insights"] = ai_text
             except Exception as e:

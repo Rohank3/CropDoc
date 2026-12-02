@@ -135,9 +135,15 @@ async def diagnose_crop(
     )
 
     if needs_dynamic_gemini:
-        gemini_result = await asyncio.to_thread(
-            analyze_leaf_with_gemini, image_bytes, weather_context=weather_data
-        )
+        try:
+            gemini_result = await asyncio.wait_for(
+                asyncio.to_thread(
+                    analyze_leaf_with_gemini, image_bytes, weather_context=weather_data
+                ),
+                timeout=14.0,
+            )
+        except asyncio.TimeoutError:
+            gemini_result = None
         if gemini_result and gemini_result.get("is_plant_leaf") is False:
             val = dict(prediction_result["validation"])
             val.update({

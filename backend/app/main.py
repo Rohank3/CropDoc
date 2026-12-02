@@ -7,7 +7,6 @@ from app.api.mandi import router as mandi_router
 from app.api.tts import router as tts_router
 from app.ml.labels import ALL_CROP_CLASSES
 from app.ml.model import plant_disease_model
-import torch
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -46,8 +45,8 @@ def health_check():
     return {
         "status": "healthy",
         "version": "2.0.0",
-        "cuda_available": torch.cuda.is_available(),
-        "device_name": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
+        "cuda_available": plant_disease_model.cuda_available,
+        "device_name": plant_disease_model.device_name,
         "model_arch": plant_disease_model.arch,
         "model_classes_count": len(plant_disease_model.custom_classes or plant_disease_model.classes),
         "supported_classes_count": len(ALL_CROP_CLASSES),
