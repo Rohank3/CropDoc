@@ -112,11 +112,27 @@ class CropDocBackendTests(unittest.TestCase):
         for rec in body["prices"]:
             self.assertNotIn("Live", rec["last_updated"])
 
-        # Offline GPS nearest mandi hub resolution (e.g. near Nashik, Maharashtra)
-        nearest = self.client.get("/api/mandi/nearest", params={"lat": 19.99, "lon": 73.79})
-        self.assertEqual(nearest.status_code, 200)
-        self.assertEqual(nearest.json()["state"], "Maharashtra")
-        self.assertEqual(nearest.json()["district"], "Nashik")
+        # All-India metadata must cover all 28 States + 8 UTs = 36 regions
+        meta = self.client.get("/api/mandi/meta")
+        self.assertEqual(meta.status_code, 200)
+        states = meta.json()["states"]
+        self.assertEqual(len(states), 36)
+        self.assertIn("Bihar", states)
+        self.assertIn("Jammu and Kashmir", states)
+        self.assertIn("Kerala", states)
+
+        # Offline GPS nearest mandi hub resolution (patched so no external HTTP call runs in unit tests)
+        with patch.object(settings, "OPENWEATHER_API_KEY", ""):
+            nearest_mh = self.client.get("/api/mandi/nearest", params={"lat": 19.99, "lon": 73.79})
+            self.assertEqual(nearest_mh.status_code, 200)
+            self.assertEqual(nearest_mh.json()["state"], "Maharashtra")
+            self.assertEqual(nearest_mh.json()["district"], "Nashik")
+            self.assertEqual(nearest_mh.json()["source"], "offline_haversine")
+
+            nearest_br = self.client.get("/api/mandi/nearest", params={"lat": 25.60, "lon": 85.14})
+            self.assertEqual(nearest_br.status_code, 200)
+            self.assertEqual(nearest_br.json()["state"], "Bihar")
+            self.assertEqual(nearest_br.json()["district"], "Patna")
 
     def test_tts_endpoint_synthesizes_hindi_and_validates_input(self) -> None:
         bad = self.client.post("/api/tts", json={"text": "   ", "lang": "hi"})
