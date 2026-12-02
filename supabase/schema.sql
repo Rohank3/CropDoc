@@ -25,6 +25,7 @@ ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS village TEXT;
 
 -- Grant authenticated users access to profiles (enforced by RLS below)
 GRANT SELECT, INSERT, UPDATE ON TABLE public.profiles TO authenticated;
+GRANT ALL ON TABLE public.profiles TO service_role;
 
 -- Enable RLS for profiles
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
@@ -32,18 +33,21 @@ ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Users can view their own profile" ON public.profiles;
 CREATE POLICY "Users can view their own profile"
     ON public.profiles FOR SELECT
-    USING (auth.uid() = id);
+    TO authenticated
+    USING ((select auth.uid()) = id);
 
 DROP POLICY IF EXISTS "Users can insert their own profile" ON public.profiles;
 CREATE POLICY "Users can insert their own profile"
     ON public.profiles FOR INSERT
-    WITH CHECK (auth.uid() = id);
+    TO authenticated
+    WITH CHECK ((select auth.uid()) = id);
 
 DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
 CREATE POLICY "Users can update their own profile"
     ON public.profiles FOR UPDATE
-    USING (auth.uid() = id)
-    WITH CHECK (auth.uid() = id);
+    TO authenticated
+    USING ((select auth.uid()) = id)
+    WITH CHECK ((select auth.uid()) = id);
 
 -- 2. Create Scans Table
 CREATE TABLE IF NOT EXISTS public.scans (
@@ -66,6 +70,7 @@ CREATE INDEX IF NOT EXISTS idx_scans_user_timestamp ON public.scans(user_id, tim
 
 -- Grant authenticated users access to scans (enforced by RLS below)
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.scans TO authenticated;
+GRANT ALL ON TABLE public.scans TO service_role;
 
 -- Enable RLS for scans
 ALTER TABLE public.scans ENABLE ROW LEVEL SECURITY;
@@ -73,23 +78,27 @@ ALTER TABLE public.scans ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Users can view their own scans" ON public.scans;
 CREATE POLICY "Users can view their own scans"
     ON public.scans FOR SELECT
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can insert their own scans" ON public.scans;
 CREATE POLICY "Users can insert their own scans"
     ON public.scans FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can update their own scans" ON public.scans;
 CREATE POLICY "Users can update their own scans"
     ON public.scans FOR UPDATE
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id)
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS "Users can delete their own scans" ON public.scans;
 CREATE POLICY "Users can delete their own scans"
     ON public.scans FOR DELETE
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 -- 3. Trigger for Automatic Profile Creation on Google Sign-In
 CREATE OR REPLACE FUNCTION public.handle_new_user()
@@ -114,6 +123,9 @@ BEGIN
 END;
 $$;
 
+-- Trigger functions should not be directly callable over Data API RPC
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
@@ -134,26 +146,30 @@ CREATE POLICY "Public leaf scan image read access"
 DROP POLICY IF EXISTS "Authenticated user leaf scan upload" ON storage.objects;
 CREATE POLICY "Authenticated user leaf scan upload"
     ON storage.objects FOR INSERT
+    TO authenticated
     WITH CHECK (
         bucket_id = 'scans' AND
-        auth.role() = 'authenticated' AND
-        (storage.foldername(name))[1] = auth.uid()::text
+        (storage.foldername(name))[1] = (select auth.uid())::text
     );
 
 DROP POLICY IF EXISTS "Authenticated user leaf scan update" ON storage.objects;
 CREATE POLICY "Authenticated user leaf scan update"
     ON storage.objects FOR UPDATE
+    TO authenticated
     USING (
         bucket_id = 'scans' AND
-        auth.role() = 'authenticated' AND
-        (storage.foldername(name))[1] = auth.uid()::text
+        (storage.foldername(name))[1] = (select auth.uid())::text
+    )
+    WITH CHECK (
+        bucket_id = 'scans' AND
+        (storage.foldername(name))[1] = (select auth.uid())::text
     );
 
 DROP POLICY IF EXISTS "Authenticated user leaf scan delete" ON storage.objects;
 CREATE POLICY "Authenticated user leaf scan delete"
     ON storage.objects FOR DELETE
+    TO authenticated
     USING (
         bucket_id = 'scans' AND
-        auth.role() = 'authenticated' AND
-        (storage.foldername(name))[1] = auth.uid()::text
+        (storage.foldername(name))[1] = (select auth.uid())::text
     );
