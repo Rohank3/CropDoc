@@ -4,10 +4,12 @@ import { get, set, del } from "idb-keyval";
 const STORAGE_KEY = "cropdoc_saved_scans";
 const IDB_KEY = "cropdoc_scans_idb";
 const GUEST_PREFS_KEY = "cropdoc_guest_prefs";
+const CUSTOM_CROPS_KEY = "cropdoc_custom_crops";
 
 export interface GuestFarmPreferences {
   state: string;
   district: string;
+  village?: string;
   preferred_crops: string[];
 }
 
@@ -27,6 +29,31 @@ export function saveGuestFarmPreferences(prefs: GuestFarmPreferences): void {
   try {
     localStorage.setItem(GUEST_PREFS_KEY, JSON.stringify(prefs));
   } catch {}
+}
+
+export function getCustomCrops(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(CUSTOM_CROPS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((c): c is string => typeof c === "string" && c.trim().length > 0)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomCrop(cropName: string): string[] {
+  const clean = cropName.trim();
+  if (!clean || typeof window === "undefined") return getCustomCrops();
+  const existing = getCustomCrops();
+  const exists = existing.some((c) => c.toLowerCase() === clean.toLowerCase());
+  const next = exists ? existing : [...existing, clean];
+  try {
+    localStorage.setItem(CUSTOM_CROPS_KEY, JSON.stringify(next));
+  } catch {}
+  return next;
 }
 
 // Request persistent storage on mobile browsers (Safari ITP / Chrome storage cleaner defense)

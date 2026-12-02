@@ -140,11 +140,31 @@ export interface KisanProfile {
   avatar_url?: string;
   state: string;
   district: string;
+  village?: string;
   preferred_crops: string[];
   updated_at?: string;
 }
 
 export type SyncStatus = "idle" | "syncing" | "synced" | "error" | "offline";
+
+export interface LocationSearchResult {
+  id: string;
+  name: string;
+  state: string;
+  district: string;
+  kind: "district" | "city" | "mandi" | "village" | "pincode" | string;
+  pincode?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  source: string;
+}
+
+export interface CropOption {
+  name: string;
+  name_hi?: string;
+  aliases?: string[];
+  is_custom?: boolean;
+}
 
 export interface MandiNearbyMarket {
   market: string;
@@ -178,13 +198,18 @@ export interface MandiMetaResponse {
   states: string[];
   districts_by_state: Record<string, string[]>;
   crops: string[];
+  crop_catalog?: CropOption[];
   total_markets_tracked: number;
+  total_locations_indexed?: number;
 }
 
 export interface MandiPricesResponse {
   status: string;
   is_fallback?: boolean;
+  fallback_reason?: string | null;
   source?: string;
+  arrival_date?: string | null;
+  broadened_to_state?: boolean;
   count: number;
   query: {
     state?: string | null;

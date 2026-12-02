@@ -1,3 +1,5 @@
+import { CropOption } from "@/types";
+
 /**
  * Complete sorted list of all 28 Indian States and 8 Union Territories (36 regions total).
  * Matches the backend All-India APMC & GPS region registry in backend/app/services/mandi.py.
@@ -40,3 +42,31 @@ export const ALL_INDIAN_STATES: readonly string[] = [
   "Uttarakhand",
   "West Bengal",
 ] as const;
+
+export const DEFAULT_CROP_CATALOG: CropOption[] = [
+  { name: "Wheat", name_hi: "गेहूँ", aliases: ["gehu", "kanak"] },
+  { name: "Paddy / Rice", name_hi: "धान / चावल", aliases: ["paddy", "dhan", "rice", "chawal"] },
+  { name: "Cotton", name_hi: "कपास", aliases: ["kapas", "narma"] },
+  { name: "Sugarcane", name_hi: "गन्ना", aliases: ["ganna"] },
+  { name: "Mustard", name_hi: "सरसों", aliases: ["sarson", "rai"] },
+  { name: "Chilli", name_hi: "मिर्च", aliases: ["mirch", "green chilli", "red chilli"] },
+  { name: "Onion", name_hi: "प्याज़", aliases: ["pyaz", "kanda"] },
+  { name: "Tomato", name_hi: "टमाटर", aliases: ["tamatar"] },
+  { name: "Potato", name_hi: "आलू", aliases: ["aloo"] },
+  { name: "Maize (Corn)", name_hi: "मक्का", aliases: ["makka", "maize", "corn"] },
+  { name: "Soyabean", name_hi: "सोयाबीन", aliases: ["soybean", "soya"] },
+  { name: "Apple", name_hi: "सेब", aliases: ["seb"] },
+  { name: "Groundnut", name_hi: "मूंगफली", aliases: ["moongfali", "peanut"] },
+  { name: "Turmeric", name_hi: "हल्दी", aliases: ["haldi"] },
+  { name: "Garlic", name_hi: "लहसुन", aliases: ["lahsun"] },
+  { name: "Ginger(Green)", name_hi: "अदरक", aliases: ["adrak", "ginger"] },
+  { name: "Bhindi(Ladies Finger)", name_hi: "भिंडी", aliases: ["bhindi", "okra", "ladies finger"] },
+  { name: "Brinjal", name_hi: "बैंगन", aliases: ["baingan", "eggplant"] },
+  { name: "Banana", name_hi: "केला", aliases: ["kela"] },
+  { name: "Mango", name_hi: "आम", aliases: ["aam"] },
+  { name: "Bengal Gram(Gram)(Whole)", name_hi: "चना", aliases: ["chana", "chickpea"] },
+  { name: "Red gram/Arhar/Tur(whole)", name_hi: "अरहर / तूर", aliases: ["arhar", "tur", "toor"] },
+  { name: "Green Gram(Moong)(Whole)", name_hi: "मूंग", aliases: ["moong"] },
+  { name: "Black Gram(Urd Beans)(Whole)", name_hi: "उड़द", aliases: ["urad", "urd"] },
+  { name: "Cummin Seed(Jeera)", name_hi: "जीरा", aliases: ["jeera", "cumin"] },
+];

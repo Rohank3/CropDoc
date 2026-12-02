@@ -1,4 +1,12 @@
-import { DiagnosisResponse, WeatherData, MandiMetaResponse, MandiPricesResponse, Language } from "@/types";
+import {
+  DiagnosisResponse,
+  WeatherData,
+  MandiMetaResponse,
+  MandiPricesResponse,
+  LocationSearchResult,
+  CropOption,
+  Language,
+} from "@/types";
 
 // Resolves API Base URL:
 // 1. Server-side: uses Vercel's injected BACKEND_SERVICE_URL binding if present
@@ -161,18 +169,21 @@ export async function fetchMandiMetadata(): Promise<MandiMetaResponse> {
 /**
  * Retrieves APMC Mandi prices, arrivals, and price trends.
  */
-export async function fetchMandiPrices(filters?: {
-  state?: string;
-  district?: string;
-  crop?: string;
-}): Promise<MandiPricesResponse> {
+export async function fetchMandiPrices(
+  filters?: {
+    state?: string;
+    district?: string;
+    crop?: string;
+  },
+  signal?: AbortSignal
+): Promise<MandiPricesResponse> {
   const params = new URLSearchParams();
   if (filters?.state && filters.state !== "All") params.append("state", filters.state);
   if (filters?.district && filters.district !== "All") params.append("district", filters.district);
   if (filters?.crop && filters.crop !== "All") params.append("crop", filters.crop);
 
   const url = `${API_BASE_URL}/api/mandi/prices${params.toString() ? `?${params.toString()}` : ""}`;
-  const response = await fetch(url);
+  const response = await fetch(url, { signal });
   if (!response.ok) {
     throw new Error("Unable to retrieve APMC Mandi prices");
   }
@@ -203,6 +214,55 @@ export async function fetchNearestMandiRegion(
     throw new Error("Unable to detect nearest Mandi region");
   }
   return response.json();
+}
+
+/**
+ * Searches Indian districts, cities, towns, mandis, villages, and 6-digit PINs via SQLite FTS5 + live village lookup.
+ */
+export async function searchIndianLocations(
+  params: {
+    q: string;
+    state?: string;
+    includeVillages?: boolean;
+    limit?: number;
+  },
+  signal?: AbortSignal
+): Promise<LocationSearchResult[]> {
+  const sp = new URLSearchParams();
+  sp.append("q", params.q);
+  if (params.state && params.state !== "All") sp.append("state", params.state);
+  sp.append("include_villages", String(params.includeVillages ?? true));
+  sp.append("limit", String(params.limit ?? 15));
+
+  const response = await fetch(`${API_BASE_URL}/api/mandi/locations/search?${sp.toString()}`, {
+    signal,
+  });
+  if (!response.ok) {
+    throw new Error("Location search unavailable");
+  }
+  const data = (await response.json()) as { results?: LocationSearchResult[] };
+  return data.results || [];
+}
+
+/**
+ * Searches 220+ Agmarknet crops and Hindi/local aliases.
+ */
+export async function searchIndianCrops(
+  params: { q: string; limit?: number },
+  signal?: AbortSignal
+): Promise<CropOption[]> {
+  const sp = new URLSearchParams({
+    q: params.q,
+    limit: String(params.limit ?? 25),
+  });
+  const response = await fetch(`${API_BASE_URL}/api/mandi/crops/search?${sp.toString()}`, {
+    signal,
+  });
+  if (!response.ok) {
+    throw new Error("Crop search unavailable");
+  }
+  const data = (await response.json()) as { results?: CropOption[] };
+  return data.results || [];
 }
 
 /**

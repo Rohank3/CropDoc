@@ -5,8 +5,35 @@ import { getSavedScansFromIndexedDB, replaceLocalScans } from "./storage";
 export interface SyncResult {
   status: SyncStatus;
   message?: string;
+  errorCode?: "permission_denied" | "schema_missing" | "network" | "unknown";
+  isEmpty?: boolean;
   syncedCount?: number;
   scans?: SavedScan[];
+}
+
+function classifySupabaseError(err: { code?: string; message?: string } | null | undefined): {
+  errorCode: SyncResult["errorCode"];
+  message: string;
+} {
+  const code = err?.code || "";
+  const raw = err?.message || "Sync failed";
+  const lower = raw.toLowerCase();
+
+  if (code === "42501" || lower.includes("permission denied")) {
+    return {
+      errorCode: "permission_denied",
+      message:
+        "Cloud table permission denied for `scans`. Run the updated `supabase/schema.sql` GRANT statements in your Supabase SQL Editor to enable sync.",
+    };
+  }
+  if (code === "42P01" || code === "PGRST205" || lower.includes("does not exist")) {
+    return {
+      errorCode: "schema_missing",
+      message:
+        "Cloud `scans` table is not initialized yet. Run `supabase/schema.sql` in your Supabase SQL Editor.",
+    };
+  }
+  return { errorCode: "unknown", message: raw };
 }
 
 // Convert base64 data URL to Blob for Supabase Storage upload
@@ -152,6 +179,7 @@ export async function fetchKisanProfile(): Promise<KisanProfile | null> {
         avatar_url: profile.avatar_url || user.user_metadata?.avatar_url,
         state: profile.state || "Punjab",
         district: profile.district || "Ludhiana",
+        village: profile.village || undefined,
         preferred_crops: profile.preferred_crops || ["Wheat", "Paddy / Rice"],
         updated_at: profile.updated_at,
       };
@@ -165,6 +193,7 @@ export async function fetchKisanProfile(): Promise<KisanProfile | null> {
       avatar_url: user.user_metadata?.avatar_url,
       state: "Punjab",
       district: "Ludhiana",
+      village: undefined,
       preferred_crops: ["Wheat", "Paddy / Rice"],
     };
   } catch (err) {
@@ -174,15 +203,17 @@ export async function fetchKisanProfile(): Promise<KisanProfile | null> {
 }
 
 // Update Farmer Profile
-export async function saveKisanProfile(profile: Partial<KisanProfile>): Promise<boolean> {
+export async function saveKisanProfile(
+  profile: Partial<KisanProfile>
+): Promise<{ ok: boolean; error?: string }> {
   const supabase = getSupabaseClient();
-  if (!supabase) return false;
+  if (!supabase) return { ok: false, error: "Supabase not configured" };
 
   try {
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return false;
+    if (!user) return { ok: false, error: "Not signed in" };
 
-    const payload = {
+    const basePayload = {
       id: user.id,
       full_name: profile.full_name,
       email: user.email,
@@ -193,15 +224,28 @@ export async function saveKisanProfile(profile: Partial<KisanProfile>): Promise<
       updated_at: new Date().toISOString(),
     };
 
-    const { error } = await supabase.from("profiles").upsert(payload);
+    const payloadWithVillage = {
+      ...basePayload,
+      village: profile.village?.trim() || null,
+    };
+
+    let { error } = await supabase.from("profiles").upsert(payloadWithVillage);
+
+    // Graceful fallback if the cloud profiles table hasn't added the `village` column yet
+    if (error && (error.code === "PGRST204" || error.message?.toLowerCase().includes("village"))) {
+      const retry = await supabase.from("profiles").upsert(basePayload);
+      error = retry.error;
+    }
+
     if (error) {
       console.error("Failed to update profile:", error);
-      return false;
+      const classified = classifySupabaseError(error);
+      return { ok: false, error: classified.message };
     }
-    return true;
+    return { ok: true };
   } catch (err) {
     console.error("saveKisanProfile exception:", err);
-    return false;
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to save profile" };
   }
 }
 
@@ -237,10 +281,26 @@ export async function syncScansWithCloud(): Promise<SyncResult> {
 
     if (cloudFetchResult.error) {
       console.error("Failed to fetch cloud scans:", cloudFetchResult.error.message);
-      return { status: "error", message: cloudFetchResult.error.message };
+      const classified = classifySupabaseError(cloudFetchResult.error);
+      return {
+        status: "error",
+        errorCode: classified.errorCode,
+        message: classified.message,
+      };
     }
 
     const cloudRows = cloudFetchResult.data || [];
+
+    if (localScans.length === 0 && cloudRows.length === 0) {
+      return {
+        status: "synced",
+        syncedCount: 0,
+        scans: [],
+        isEmpty: true,
+        message: "No diagnostic scans yet — scan a crop leaf and tap 'Save to Device' to back it up here.",
+      };
+    }
+
     const cloudRowById = new Map(cloudRows.map((row) => [row.id, row]));
 
     // 2. Identify only local scans missing from cloud or missing uploaded storage image
@@ -298,7 +358,12 @@ export async function syncScansWithCloud(): Promise<SyncResult> {
         .upsert(rowsToUpsert, { onConflict: "id" });
       if (upsertErr) {
         console.error("Failed to batch upsert cloud scans:", upsertErr.message);
-        return { status: "error", message: upsertErr.message };
+        const classified = classifySupabaseError(upsertErr);
+        return {
+          status: "error",
+          errorCode: classified.errorCode,
+          message: classified.message,
+        };
       }
     }
 
