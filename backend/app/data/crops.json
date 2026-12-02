@@ -1,0 +1,1362 @@
+[
+  {
+    "name": "Absinthe",
+    "name_hi": "Absinthe",
+    "aliases": []
+  },
+  {
+    "name": "Ajwan",
+    "name_hi": "Ajwan",
+    "aliases": []
+  },
+  {
+    "name": "Alasande Gram",
+    "name_hi": "Alasande Gram",
+    "aliases": []
+  },
+  {
+    "name": "Almond(Badam)",
+    "name_hi": "बादाम",
+    "aliases": [
+      "badam",
+      "almond"
+    ]
+  },
+  {
+    "name": "Alsandikai",
+    "name_hi": "Alsandikai",
+    "aliases": []
+  },
+  {
+    "name": "Ambady/Mesta/Patson",
+    "name_hi": "Ambady/Mesta/Patson",
+    "aliases": []
+  },
+  {
+    "name": "Amla(Nelli Kai)",
+    "name_hi": "Amla(Nelli Kai)",
+    "aliases": []
+  },
+  {
+    "name": "Amranthas Red",
+    "name_hi": "Amranthas Red",
+    "aliases": []
+  },
+  {
+    "name": "Apple",
+    "name_hi": "सेब",
+    "aliases": [
+      "seb"
+    ]
+  },
+  {
+    "name": "Arecanut(Betelnut/Supari)",
+    "name_hi": "सुपारी",
+    "aliases": [
+      "supari",
+      "arecanut"
+    ]
+  },
+  {
+    "name": "Asalia",
+    "name_hi": "Asalia",
+    "aliases": []
+  },
+  {
+    "name": "Ashgourd",
+    "name_hi": "Ashgourd",
+    "aliases": []
+  },
+  {
+    "name": "Ashwagandha",
+    "name_hi": "Ashwagandha",
+    "aliases": []
+  },
+  {
+    "name": "Astera",
+    "name_hi": "Astera",
+    "aliases": []
+  },
+  {
+    "name": "Avare Dal",
+    "name_hi": "Avare Dal",
+    "aliases": []
+  },
+  {
+    "name": "Bael",
+    "name_hi": "Bael",
+    "aliases": []
+  },
+  {
+    "name": "Bajra(Pearl Millet/Cumbu)",
+    "name_hi": "बाजरा",
+    "aliases": [
+      "bajra",
+      "millet"
+    ]
+  },
+  {
+    "name": "Banana",
+    "name_hi": "केला",
+    "aliases": [
+      "kela"
+    ]
+  },
+  {
+    "name": "Banana - Green",
+    "name_hi": "Banana - Green",
+    "aliases": []
+  },
+  {
+    "name": "Barley(Jau)",
+    "name_hi": "जौ",
+    "aliases": [
+      "jau",
+      "barley"
+    ]
+  },
+  {
+    "name": "basil",
+    "name_hi": "basil",
+    "aliases": []
+  },
+  {
+    "name": "Beans",
+    "name_hi": "Beans",
+    "aliases": []
+  },
+  {
+    "name": "Beetroot",
+    "name_hi": "Beetroot",
+    "aliases": []
+  },
+  {
+    "name": "Bengal Gram Dal(Chana Dal)",
+    "name_hi": "Bengal Gram Dal(Chana Dal)",
+    "aliases": []
+  },
+  {
+    "name": "Bengal Gram(Gram)(Whole)",
+    "name_hi": "चना",
+    "aliases": [
+      "chana",
+      "chickpea",
+      "gram"
+    ]
+  },
+  {
+    "name": "Ber(Zizyphus/Borehannu)",
+    "name_hi": "Ber(Zizyphus/Borehannu)",
+    "aliases": []
+  },
+  {
+    "name": "Betal Leaves",
+    "name_hi": "Betal Leaves",
+    "aliases": []
+  },
+  {
+    "name": "Betelnuts",
+    "name_hi": "Betelnuts",
+    "aliases": []
+  },
+  {
+    "name": "Bhindi(Ladies Finger)",
+    "name_hi": "भिंडी",
+    "aliases": [
+      "bhindi",
+      "okra",
+      "ladies finger"
+    ]
+  },
+  {
+    "name": "Big Gram",
+    "name_hi": "Big Gram",
+    "aliases": []
+  },
+  {
+    "name": "Bitter gourd",
+    "name_hi": "करेला",
+    "aliases": [
+      "karela"
+    ]
+  },
+  {
+    "name": "Black Gram Dal(Urd Dal)",
+    "name_hi": "Black Gram Dal(Urd Dal)",
+    "aliases": []
+  },
+  {
+    "name": "Black Gram(Urd Beans)(Whole)",
+    "name_hi": "उड़द",
+    "aliases": [
+      "urad",
+      "urd"
+    ]
+  },
+  {
+    "name": "Black pepper",
+    "name_hi": "काली मिर्च",
+    "aliases": [
+      "kali mirch",
+      "pepper"
+    ]
+  },
+  {
+    "name": "Borehannu",
+    "name_hi": "Borehannu",
+    "aliases": []
+  },
+  {
+    "name": "Bottle gourd",
+    "name_hi": "लौकी",
+    "aliases": [
+      "lauki",
+      "ghiya",
+      "doodhi"
+    ]
+  },
+  {
+    "name": "Brinjal",
+    "name_hi": "बैंगन",
+    "aliases": [
+      "baingan",
+      "eggplant"
+    ]
+  },
+  {
+    "name": "Broomstick(Flower Broom)",
+    "name_hi": "Broomstick(Flower Broom)",
+    "aliases": []
+  },
+  {
+    "name": "Bunch Beans",
+    "name_hi": "Bunch Beans",
+    "aliases": []
+  },
+  {
+    "name": "Cabbage",
+    "name_hi": "पत्ता गोभी",
+    "aliases": [
+      "patta gobhi",
+      "bandh gobhi"
+    ]
+  },
+  {
+    "name": "Capsicum",
+    "name_hi": "शिमला मिर्च",
+    "aliases": [
+      "shimla mirch",
+      "bell pepper"
+    ]
+  },
+  {
+    "name": "Carnation",
+    "name_hi": "Carnation",
+    "aliases": []
+  },
+  {
+    "name": "Carrot",
+    "name_hi": "गाजर",
+    "aliases": [
+      "gajar"
+    ]
+  },
+  {
+    "name": "Cashewnuts",
+    "name_hi": "काजू",
+    "aliases": [
+      "kaju",
+      "cashew"
+    ]
+  },
+  {
+    "name": "Cauliflower",
+    "name_hi": "फूल गोभी",
+    "aliases": [
+      "phool gobhi",
+      "gobhi"
+    ]
+  },
+  {
+    "name": "Chakotha",
+    "name_hi": "Chakotha",
+    "aliases": []
+  },
+  {
+    "name": "Chapparad Avare",
+    "name_hi": "Chapparad Avare",
+    "aliases": []
+  },
+  {
+    "name": "Chennangi Dal",
+    "name_hi": "Chennangi Dal",
+    "aliases": []
+  },
+  {
+    "name": "Chikoos(Sapota)",
+    "name_hi": "Chikoos(Sapota)",
+    "aliases": []
+  },
+  {
+    "name": "Chili Red",
+    "name_hi": "लाल मिर्च",
+    "aliases": [
+      "chilli",
+      "lal mirch",
+      "dry chilli"
+    ]
+  },
+  {
+    "name": "Chilli",
+    "name_hi": "मिर्च",
+    "aliases": [
+      "mirch",
+      "green chilli",
+      "red chilli"
+    ]
+  },
+  {
+    "name": "Chilly Capsicum",
+    "name_hi": "Chilly Capsicum",
+    "aliases": []
+  },
+  {
+    "name": "Chow Chow",
+    "name_hi": "Chow Chow",
+    "aliases": []
+  },
+  {
+    "name": "Chrysanthemum(Loose)",
+    "name_hi": "Chrysanthemum(Loose)",
+    "aliases": []
+  },
+  {
+    "name": "Cinamon(Dalchini)",
+    "name_hi": "Cinamon(Dalchini)",
+    "aliases": []
+  },
+  {
+    "name": "Cluster beans",
+    "name_hi": "ग्वार फली",
+    "aliases": [
+      "guar",
+      "gawar"
+    ]
+  },
+  {
+    "name": "Cocoa",
+    "name_hi": "Cocoa",
+    "aliases": []
+  },
+  {
+    "name": "Coconut",
+    "name_hi": "नारियल",
+    "aliases": [
+      "nariyal"
+    ]
+  },
+  {
+    "name": "Coconut Seed",
+    "name_hi": "Coconut Seed",
+    "aliases": []
+  },
+  {
+    "name": "Coffee",
+    "name_hi": "Coffee",
+    "aliases": []
+  },
+  {
+    "name": "Colacasia",
+    "name_hi": "Colacasia",
+    "aliases": []
+  },
+  {
+    "name": "Copra",
+    "name_hi": "Copra",
+    "aliases": []
+  },
+  {
+    "name": "Coriander(Leaves)",
+    "name_hi": "हरा धनिया",
+    "aliases": [
+      "dhania",
+      "cilantro"
+    ]
+  },
+  {
+    "name": "Corriander seed",
+    "name_hi": "साबुत धनिया",
+    "aliases": [
+      "dhania",
+      "coriander"
+    ]
+  },
+  {
+    "name": "Cotton",
+    "name_hi": "कपास",
+    "aliases": [
+      "kapas",
+      "narma"
+    ]
+  },
+  {
+    "name": "Cotton Seed",
+    "name_hi": "Cotton Seed",
+    "aliases": []
+  },
+  {
+    "name": "Cowpea(Lobia/Karamani)",
+    "name_hi": "Cowpea(Lobia/Karamani)",
+    "aliases": []
+  },
+  {
+    "name": "Cowpea(Veg)",
+    "name_hi": "Cowpea(Veg)",
+    "aliases": []
+  },
+  {
+    "name": "Cucumbar(Kheera)",
+    "name_hi": "खीरा",
+    "aliases": [
+      "kheera",
+      "cucumber"
+    ]
+  },
+  {
+    "name": "Cummin Seed(Jeera)",
+    "name_hi": "जीरा",
+    "aliases": [
+      "jeera",
+      "cumin"
+    ]
+  },
+  {
+    "name": "Custard Apple(Sharifa)",
+    "name_hi": "Custard Apple(Sharifa)",
+    "aliases": []
+  },
+  {
+    "name": "Dhaincha",
+    "name_hi": "Dhaincha",
+    "aliases": []
+  },
+  {
+    "name": "Drumstick",
+    "name_hi": "सहजन",
+    "aliases": [
+      "sahjan",
+      "moringa"
+    ]
+  },
+  {
+    "name": "Dry Chillies",
+    "name_hi": "सूखी मिर्च",
+    "aliases": [
+      "chilli",
+      "lal mirch"
+    ]
+  },
+  {
+    "name": "Dry Grapes",
+    "name_hi": "Dry Grapes",
+    "aliases": []
+  },
+  {
+    "name": "Duster Beans",
+    "name_hi": "Duster Beans",
+    "aliases": []
+  },
+  {
+    "name": "Elephant Yam(Suran)/Amorphophallus",
+    "name_hi": "Elephant Yam(Suran)/Amorphophallus",
+    "aliases": []
+  },
+  {
+    "name": "Field Pea",
+    "name_hi": "Field Pea",
+    "aliases": []
+  },
+  {
+    "name": "Fig(Anjura/Anjeer)",
+    "name_hi": "Fig(Anjura/Anjeer)",
+    "aliases": []
+  },
+  {
+    "name": "Foxtail Millet(Navane)",
+    "name_hi": "Foxtail Millet(Navane)",
+    "aliases": []
+  },
+  {
+    "name": "French Beans(Frasbean)",
+    "name_hi": "फ्रेंच बीन्स",
+    "aliases": [
+      "beans",
+      "frasbean"
+    ]
+  },
+  {
+    "name": "Garlic",
+    "name_hi": "लहसुन",
+    "aliases": [
+      "lahsun"
+    ]
+  },
+  {
+    "name": "Ginger(Dry)",
+    "name_hi": "सोंठ (सूखी अदरक)",
+    "aliases": [
+      "sonth",
+      "dry ginger"
+    ]
+  },
+  {
+    "name": "Ginger(Green)",
+    "name_hi": "अदरक",
+    "aliases": [
+      "adrak",
+      "ginger"
+    ]
+  },
+  {
+    "name": "Gladiolus Cut Flower",
+    "name_hi": "Gladiolus Cut Flower",
+    "aliases": []
+  },
+  {
+    "name": "Gram Raw(Chholia)",
+    "name_hi": "Gram Raw(Chholia)",
+    "aliases": []
+  },
+  {
+    "name": "Grapes",
+    "name_hi": "अंगूर",
+    "aliases": [
+      "angoor"
+    ]
+  },
+  {
+    "name": "Green Avare(W)",
+    "name_hi": "Green Avare(W)",
+    "aliases": []
+  },
+  {
+    "name": "Green Chilli",
+    "name_hi": "हरी मिर्च",
+    "aliases": [
+      "chilli",
+      "mirch",
+      "hari mirch"
+    ]
+  },
+  {
+    "name": "Green Gram Dal(Moong Dal)",
+    "name_hi": "Green Gram Dal(Moong Dal)",
+    "aliases": []
+  },
+  {
+    "name": "Green Gram(Moong)(Whole)",
+    "name_hi": "मूंग",
+    "aliases": [
+      "moong",
+      "mung"
+    ]
+  },
+  {
+    "name": "Green Peas",
+    "name_hi": "हरी मटर",
+    "aliases": [
+      "matar",
+      "peas"
+    ]
+  },
+  {
+    "name": "Ground Nut Seed",
+    "name_hi": "Ground Nut Seed",
+    "aliases": []
+  },
+  {
+    "name": "Groundnut",
+    "name_hi": "मूंगफली",
+    "aliases": [
+      "moongfali",
+      "peanut"
+    ]
+  },
+  {
+    "name": "Groundnut pods(raw)",
+    "name_hi": "Groundnut pods(raw)",
+    "aliases": []
+  },
+  {
+    "name": "Groundnut(Split)",
+    "name_hi": "Groundnut(Split)",
+    "aliases": []
+  },
+  {
+    "name": "Guar",
+    "name_hi": "Guar",
+    "aliases": []
+  },
+  {
+    "name": "Guar Seed(Cluster Beans Seed)",
+    "name_hi": "Guar Seed(Cluster Beans Seed)",
+    "aliases": []
+  },
+  {
+    "name": "Guava",
+    "name_hi": "अमरूद",
+    "aliases": [
+      "amrood"
+    ]
+  },
+  {
+    "name": "gulli",
+    "name_hi": "gulli",
+    "aliases": []
+  },
+  {
+    "name": "Indian Beans(Seam)",
+    "name_hi": "Indian Beans(Seam)",
+    "aliases": []
+  },
+  {
+    "name": "Indian Colza(Sarson)",
+    "name_hi": "Indian Colza(Sarson)",
+    "aliases": []
+  },
+  {
+    "name": "Isabgul(Psyllium)",
+    "name_hi": "Isabgul(Psyllium)",
+    "aliases": []
+  },
+  {
+    "name": "Jack Fruit(Ripe)",
+    "name_hi": "कटहल",
+    "aliases": [
+      "kathal",
+      "jackfruit"
+    ]
+  },
+  {
+    "name": "Jarbara",
+    "name_hi": "Jarbara",
+    "aliases": []
+  },
+  {
+    "name": "Jasmine",
+    "name_hi": "Jasmine",
+    "aliases": []
+  },
+  {
+    "name": "Jowar(Sorghum)",
+    "name_hi": "ज्वार",
+    "aliases": [
+      "jowar",
+      "sorghum"
+    ]
+  },
+  {
+    "name": "Jute",
+    "name_hi": "जूट",
+    "aliases": [
+      "patua"
+    ]
+  },
+  {
+    "name": "Kabuli Chana(Chickpeas-White)",
+    "name_hi": "काबुली चना",
+    "aliases": [
+      "kabuli chana",
+      "white chickpea"
+    ]
+  },
+  {
+    "name": "Kakada",
+    "name_hi": "Kakada",
+    "aliases": []
+  },
+  {
+    "name": "Kankambra",
+    "name_hi": "Kankambra",
+    "aliases": []
+  },
+  {
+    "name": "Karbuja(Musk Melon)",
+    "name_hi": "Karbuja(Musk Melon)",
+    "aliases": []
+  },
+  {
+    "name": "Kinnow",
+    "name_hi": "किन्नू",
+    "aliases": [
+      "kinnow"
+    ]
+  },
+  {
+    "name": "Knool Khol",
+    "name_hi": "Knool Khol",
+    "aliases": []
+  },
+  {
+    "name": "Kodo Millet(Varagu)",
+    "name_hi": "Kodo Millet(Varagu)",
+    "aliases": []
+  },
+  {
+    "name": "Kulthi(Horse Gram)",
+    "name_hi": "Kulthi(Horse Gram)",
+    "aliases": []
+  },
+  {
+    "name": "Kutki",
+    "name_hi": "Kutki",
+    "aliases": []
+  },
+  {
+    "name": "Ladies Finger",
+    "name_hi": "Ladies Finger",
+    "aliases": []
+  },
+  {
+    "name": "Lak(Teora)",
+    "name_hi": "Lak(Teora)",
+    "aliases": []
+  },
+  {
+    "name": "Leafy Vegetable",
+    "name_hi": "Leafy Vegetable",
+    "aliases": []
+  },
+  {
+    "name": "Lemon",
+    "name_hi": "नींबू",
+    "aliases": [
+      "nimbu"
+    ]
+  },
+  {
+    "name": "Lentil(Masur)(Whole)",
+    "name_hi": "मसूर",
+    "aliases": [
+      "masur",
+      "masoor"
+    ]
+  },
+  {
+    "name": "Lilly",
+    "name_hi": "Lilly",
+    "aliases": []
+  },
+  {
+    "name": "Lime",
+    "name_hi": "Lime",
+    "aliases": []
+  },
+  {
+    "name": "Linseed",
+    "name_hi": "Linseed",
+    "aliases": []
+  },
+  {
+    "name": "Lint",
+    "name_hi": "Lint",
+    "aliases": []
+  },
+  {
+    "name": "Litchi",
+    "name_hi": "Litchi",
+    "aliases": []
+  },
+  {
+    "name": "Little gourd(Kundru)",
+    "name_hi": "Little gourd(Kundru)",
+    "aliases": []
+  },
+  {
+    "name": "Long Melon(Kakri)",
+    "name_hi": "Long Melon(Kakri)",
+    "aliases": []
+  },
+  {
+    "name": "Lotus Sticks",
+    "name_hi": "Lotus Sticks",
+    "aliases": []
+  },
+  {
+    "name": "Mahedi",
+    "name_hi": "Mahedi",
+    "aliases": []
+  },
+  {
+    "name": "Maize",
+    "name_hi": "मक्का",
+    "aliases": [
+      "makka",
+      "corn",
+      "maize (corn)"
+    ]
+  },
+  {
+    "name": "Mango",
+    "name_hi": "आम",
+    "aliases": [
+      "aam"
+    ]
+  },
+  {
+    "name": "Mango(Raw-Ripe)",
+    "name_hi": "Mango(Raw-Ripe)",
+    "aliases": []
+  },
+  {
+    "name": "Marget",
+    "name_hi": "Marget",
+    "aliases": []
+  },
+  {
+    "name": "Marigold(Calcutta)",
+    "name_hi": "Marigold(Calcutta)",
+    "aliases": []
+  },
+  {
+    "name": "Marigold(loose)",
+    "name_hi": "Marigold(loose)",
+    "aliases": []
+  },
+  {
+    "name": "Masur Dal",
+    "name_hi": "Masur Dal",
+    "aliases": []
+  },
+  {
+    "name": "Mataki",
+    "name_hi": "Mataki",
+    "aliases": []
+  },
+  {
+    "name": "Methi Seeds",
+    "name_hi": "मेथी दाना",
+    "aliases": [
+      "methi",
+      "fenugreek seeds"
+    ]
+  },
+  {
+    "name": "Methi(Leaves)",
+    "name_hi": "हरी मेथी",
+    "aliases": [
+      "methi",
+      "fenugreek"
+    ]
+  },
+  {
+    "name": "Millets",
+    "name_hi": "Millets",
+    "aliases": []
+  },
+  {
+    "name": "Mint(Pudina)",
+    "name_hi": "पुदीना",
+    "aliases": [
+      "pudina",
+      "mint"
+    ]
+  },
+  {
+    "name": "Mousambi(Sweet Lime)",
+    "name_hi": "मौसंबी",
+    "aliases": [
+      "mosambi",
+      "sweet lime"
+    ]
+  },
+  {
+    "name": "Mushroom",
+    "name_hi": "मशरूम",
+    "aliases": [
+      "mushroom",
+      "khumbi"
+    ]
+  },
+  {
+    "name": "Mustard",
+    "name_hi": "सरसों",
+    "aliases": [
+      "sarson"
+    ]
+  },
+  {
+    "name": "nigella",
+    "name_hi": "nigella",
+    "aliases": []
+  },
+  {
+    "name": "nigella seeds",
+    "name_hi": "nigella seeds",
+    "aliases": []
+  },
+  {
+    "name": "Niger Seed(Ramtil)",
+    "name_hi": "Niger Seed(Ramtil)",
+    "aliases": []
+  },
+  {
+    "name": "Onion",
+    "name_hi": "प्याज़",
+    "aliases": [
+      "pyaz",
+      "kanda"
+    ]
+  },
+  {
+    "name": "Onion Green",
+    "name_hi": "Onion Green",
+    "aliases": []
+  },
+  {
+    "name": "Orange",
+    "name_hi": "संतरा",
+    "aliases": [
+      "santra"
+    ]
+  },
+  {
+    "name": "Orchid",
+    "name_hi": "Orchid",
+    "aliases": []
+  },
+  {
+    "name": "Other green and fresh vegetables",
+    "name_hi": "Other green and fresh vegetables",
+    "aliases": []
+  },
+  {
+    "name": "Other Pulses",
+    "name_hi": "Other Pulses",
+    "aliases": []
+  },
+  {
+    "name": "Paddy",
+    "name_hi": "धान",
+    "aliases": [
+      "dhan",
+      "rice",
+      "paddy / rice"
+    ]
+  },
+  {
+    "name": "Paddy(Basmati)",
+    "name_hi": "बासमती धान",
+    "aliases": [
+      "paddy",
+      "basmati",
+      "dhan",
+      "rice"
+    ]
+  },
+  {
+    "name": "Paddy(Common)",
+    "name_hi": "धान (सामान्य)",
+    "aliases": [
+      "paddy",
+      "dhan",
+      "rice",
+      "chawal"
+    ]
+  },
+  {
+    "name": "Papaya",
+    "name_hi": "पपीता",
+    "aliases": [
+      "papita"
+    ]
+  },
+  {
+    "name": "Papaya(Raw)",
+    "name_hi": "Papaya(Raw)",
+    "aliases": []
+  },
+  {
+    "name": "Pea Pod/Pea Cod/हरी मटर",
+    "name_hi": "Pea Pod/Pea Cod/हरी मटर",
+    "aliases": []
+  },
+  {
+    "name": "Pear(Marasebu)",
+    "name_hi": "Pear(Marasebu)",
+    "aliases": []
+  },
+  {
+    "name": "Peas Wet",
+    "name_hi": "Peas Wet",
+    "aliases": []
+  },
+  {
+    "name": "Peas(Dry)",
+    "name_hi": "Peas(Dry)",
+    "aliases": []
+  },
+  {
+    "name": "Pegeon Pea(Arhar Fali)",
+    "name_hi": "Pegeon Pea(Arhar Fali)",
+    "aliases": []
+  },
+  {
+    "name": "Persimon(Japani Fal)",
+    "name_hi": "Persimon(Japani Fal)",
+    "aliases": []
+  },
+  {
+    "name": "Pineapple",
+    "name_hi": "अनानास",
+    "aliases": [
+      "ananas"
+    ]
+  },
+  {
+    "name": "Plum",
+    "name_hi": "Plum",
+    "aliases": []
+  },
+  {
+    "name": "Pointed gourd(Parval)",
+    "name_hi": "परवल",
+    "aliases": [
+      "parval",
+      "parwal"
+    ]
+  },
+  {
+    "name": "Pomegranate",
+    "name_hi": "अनार",
+    "aliases": [
+      "anaar"
+    ]
+  },
+  {
+    "name": "poppy seeds",
+    "name_hi": "poppy seeds",
+    "aliases": []
+  },
+  {
+    "name": "Potato",
+    "name_hi": "आलू",
+    "aliases": [
+      "aloo"
+    ]
+  },
+  {
+    "name": "Pumpkin",
+    "name_hi": "कद्दू",
+    "aliases": [
+      "kaddu"
+    ]
+  },
+  {
+    "name": "Raddish",
+    "name_hi": "मूली",
+    "aliases": [
+      "mooli",
+      "radish"
+    ]
+  },
+  {
+    "name": "Ragi(Finger Millet)",
+    "name_hi": "रागी",
+    "aliases": [
+      "ragi",
+      "nachni"
+    ]
+  },
+  {
+    "name": "Raibel",
+    "name_hi": "Raibel",
+    "aliases": []
+  },
+  {
+    "name": "Rajgir",
+    "name_hi": "Rajgir",
+    "aliases": []
+  },
+  {
+    "name": "Red gram split/Arhar dal/Tur dal",
+    "name_hi": "Red gram split/Arhar dal/Tur dal",
+    "aliases": []
+  },
+  {
+    "name": "Red gram/Arhar/Tur(whole)",
+    "name_hi": "अरहर / तूर दाल",
+    "aliases": [
+      "arhar",
+      "tur",
+      "toor",
+      "pigeon pea"
+    ]
+  },
+  {
+    "name": "Rice",
+    "name_hi": "चावल",
+    "aliases": [
+      "chawal",
+      "paddy"
+    ]
+  },
+  {
+    "name": "Ridgeguard(Tori)",
+    "name_hi": "तोरई",
+    "aliases": [
+      "tori",
+      "turai"
+    ]
+  },
+  {
+    "name": "Rose(Local)",
+    "name_hi": "Rose(Local)",
+    "aliases": []
+  },
+  {
+    "name": "Rose(Loose))",
+    "name_hi": "Rose(Loose))",
+    "aliases": []
+  },
+  {
+    "name": "Round gourd",
+    "name_hi": "Round gourd",
+    "aliases": []
+  },
+  {
+    "name": "Rubber",
+    "name_hi": "Rubber",
+    "aliases": []
+  },
+  {
+    "name": "Safflower",
+    "name_hi": "Safflower",
+    "aliases": []
+  },
+  {
+    "name": "Sajje",
+    "name_hi": "Sajje",
+    "aliases": []
+  },
+  {
+    "name": "Seemebadnekai",
+    "name_hi": "Seemebadnekai",
+    "aliases": []
+  },
+  {
+    "name": "Seetapal",
+    "name_hi": "Seetapal",
+    "aliases": []
+  },
+  {
+    "name": "Sesamum(Sesame,Gingelly,Til)",
+    "name_hi": "तिल",
+    "aliases": [
+      "til",
+      "sesame"
+    ]
+  },
+  {
+    "name": "Snakeguard",
+    "name_hi": "Snakeguard",
+    "aliases": []
+  },
+  {
+    "name": "Soanf",
+    "name_hi": "Soanf",
+    "aliases": []
+  },
+  {
+    "name": "Soyabean",
+    "name_hi": "सोयाबीन",
+    "aliases": [
+      "soybean",
+      "soya"
+    ]
+  },
+  {
+    "name": "Spinach",
+    "name_hi": "पालक",
+    "aliases": [
+      "palak"
+    ]
+  },
+  {
+    "name": "Sponge gourd",
+    "name_hi": "नेनुआ / गिलकी",
+    "aliases": [
+      "gilki",
+      "nenua"
+    ]
+  },
+  {
+    "name": "Squash(Chappal Kadoo)",
+    "name_hi": "Squash(Chappal Kadoo)",
+    "aliases": []
+  },
+  {
+    "name": "Sugarcane",
+    "name_hi": "गन्ना",
+    "aliases": [
+      "ganna"
+    ]
+  },
+  {
+    "name": "Sunflower/Sunflower Seed",
+    "name_hi": "सूरजमुखी",
+    "aliases": [
+      "surajmukhi",
+      "sunflower"
+    ]
+  },
+  {
+    "name": "Surat Beans(Papadi)",
+    "name_hi": "Surat Beans(Papadi)",
+    "aliases": []
+  },
+  {
+    "name": "Suva(Dill Seed)",
+    "name_hi": "Suva(Dill Seed)",
+    "aliases": []
+  },
+  {
+    "name": "Sweet Potato",
+    "name_hi": "शकरकंद",
+    "aliases": [
+      "shakarkand"
+    ]
+  },
+  {
+    "name": "Sweet Pumpkin",
+    "name_hi": "Sweet Pumpkin",
+    "aliases": []
+  },
+  {
+    "name": "Tamarind Fruit",
+    "name_hi": "इमली",
+    "aliases": [
+      "imli",
+      "tamarind"
+    ]
+  },
+  {
+    "name": "Tapioca",
+    "name_hi": "Tapioca",
+    "aliases": []
+  },
+  {
+    "name": "Tender Coconut",
+    "name_hi": "Tender Coconut",
+    "aliases": []
+  },
+  {
+    "name": "Thogrikai",
+    "name_hi": "Thogrikai",
+    "aliases": []
+  },
+  {
+    "name": "Thondekai",
+    "name_hi": "Thondekai",
+    "aliases": []
+  },
+  {
+    "name": "Tinda",
+    "name_hi": "Tinda",
+    "aliases": []
+  },
+  {
+    "name": "Tobacco",
+    "name_hi": "तंबाकू",
+    "aliases": [
+      "tambaku"
+    ]
+  },
+  {
+    "name": "Tomato",
+    "name_hi": "टमाटर",
+    "aliases": [
+      "tamatar"
+    ]
+  },
+  {
+    "name": "Tube Flower",
+    "name_hi": "Tube Flower",
+    "aliases": []
+  },
+  {
+    "name": "Tube Rose(Double)",
+    "name_hi": "Tube Rose(Double)",
+    "aliases": []
+  },
+  {
+    "name": "Tube Rose(Loose)",
+    "name_hi": "Tube Rose(Loose)",
+    "aliases": []
+  },
+  {
+    "name": "Tube Rose(Single)",
+    "name_hi": "Tube Rose(Single)",
+    "aliases": []
+  },
+  {
+    "name": "Tulip",
+    "name_hi": "Tulip",
+    "aliases": []
+  },
+  {
+    "name": "Turmeric",
+    "name_hi": "हल्दी",
+    "aliases": [
+      "haldi"
+    ]
+  },
+  {
+    "name": "Turmeric(raw)",
+    "name_hi": "Turmeric(raw)",
+    "aliases": []
+  },
+  {
+    "name": "Turnip",
+    "name_hi": "Turnip",
+    "aliases": []
+  },
+  {
+    "name": "Walnut",
+    "name_hi": "अखरोट",
+    "aliases": [
+      "akhrot"
+    ]
+  },
+  {
+    "name": "Water Melon",
+    "name_hi": "तरबूज",
+    "aliases": [
+      "tarbooz",
+      "watermelon"
+    ]
+  },
+  {
+    "name": "Wheat",
+    "name_hi": "गेहूँ",
+    "aliases": [
+      "gehu",
+      "kanak"
+    ]
+  },
+  {
+    "name": "White Pumpkin",
+    "name_hi": "White Pumpkin",
+    "aliases": []
+  },
+  {
+    "name": "Yam",
+    "name_hi": "Yam",
+    "aliases": []
+  },
+  {
+    "name": "Yam(Ratalu)",
+    "name_hi": "Yam(Ratalu)",
+    "aliases": []
+  }
+]
