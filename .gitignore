@@ -38,10 +38,13 @@ backend/models/*.onnx
 
 # Keep production fine-tuned model checkpoint available in production
 !backend/models/cropdoc_efficientnet_b0.pth
+!backend/models/cropdoc_efficientnet_b0.onnx
 !backend/models/cropdoc_mobilenetv2.pth
+!frontend/public/models/cropdoc_efficientnet_b0.onnx
 
 # Node / Frontend
 node_modules/
+frontend/public/ort/
 .pnp
 .pnp.js
 coverage/
@@ -69,7 +72,10 @@ Thumbs.db
 *.pptx
 DEMO_SCRIPT.md
 PPT_PRESENTATION_5_SLIDES.md
+SRS_REPORT.*
 SRSH_REPORT.*
+scratch/
 scratch/generate_pdf.py
 scratch/generate_ppt.py
+scratch/generate_srs_pdf.py
 scratch/geonames/
