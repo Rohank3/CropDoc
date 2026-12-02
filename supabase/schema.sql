@@ -1,6 +1,10 @@
 -- ==============================================================================
 -- CropDoc Supabase Schema: Kisan Profile, Scans & Cloud Persistence
+-- Idempotent script: safe to re-run in the Supabase SQL Editor.
 -- ==============================================================================
+
+-- Ensure schema & table privileges exist for Supabase API roles
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
 
 -- 1. Create Kisan Profiles Table
 CREATE TABLE IF NOT EXISTS public.profiles (
@@ -10,25 +14,36 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     avatar_url TEXT,
     state TEXT DEFAULT 'Punjab',
     district TEXT DEFAULT 'Ludhiana',
+    village TEXT,
     preferred_crops TEXT[] DEFAULT ARRAY['Wheat', 'Paddy / Rice'],
     created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
 );
 
+-- Add village column safely when upgrading an existing table
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS village TEXT;
+
+-- Grant authenticated users access to profiles (enforced by RLS below)
+GRANT SELECT, INSERT, UPDATE ON TABLE public.profiles TO authenticated;
+
 -- Enable RLS for profiles
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view their own profile" ON public.profiles;
 CREATE POLICY "Users can view their own profile"
     ON public.profiles FOR SELECT
     USING (auth.uid() = id);
 
+DROP POLICY IF EXISTS "Users can insert their own profile" ON public.profiles;
 CREATE POLICY "Users can insert their own profile"
     ON public.profiles FOR INSERT
     WITH CHECK (auth.uid() = id);
 
+DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
 CREATE POLICY "Users can update their own profile"
     ON public.profiles FOR UPDATE
-    USING (auth.uid() = id);
+    USING (auth.uid() = id)
+    WITH CHECK (auth.uid() = id);
 
 -- 2. Create Scans Table
 CREATE TABLE IF NOT EXISTS public.scans (
@@ -49,28 +64,40 @@ CREATE TABLE IF NOT EXISTS public.scans (
 -- Index for fast user query ordering
 CREATE INDEX IF NOT EXISTS idx_scans_user_timestamp ON public.scans(user_id, timestamp DESC);
 
+-- Grant authenticated users access to scans (enforced by RLS below)
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.scans TO authenticated;
+
 -- Enable RLS for scans
 ALTER TABLE public.scans ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view their own scans" ON public.scans;
 CREATE POLICY "Users can view their own scans"
     ON public.scans FOR SELECT
     USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert their own scans" ON public.scans;
 CREATE POLICY "Users can insert their own scans"
     ON public.scans FOR INSERT
     WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update their own scans" ON public.scans;
 CREATE POLICY "Users can update their own scans"
     ON public.scans FOR UPDATE
-    USING (auth.uid() = user_id);
+    USING (auth.uid() = user_id)
+    WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete their own scans" ON public.scans;
 CREATE POLICY "Users can delete their own scans"
     ON public.scans FOR DELETE
     USING (auth.uid() = user_id);
 
 -- 3. Trigger for Automatic Profile Creation on Google Sign-In
 CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
 BEGIN
     INSERT INTO public.profiles (id, full_name, email, avatar_url)
     VALUES (
@@ -85,7 +112,7 @@ BEGIN
         updated_at = NOW();
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
@@ -93,12 +120,12 @@ CREATE TRIGGER on_auth_user_created
     FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 -- 4. Storage Bucket Configuration for Leaf Photos
--- Run these in Supabase SQL editor to create the 'scans' bucket:
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('scans', 'scans', true)
 ON CONFLICT (id) DO NOTHING;
 
 -- Storage RLS: Anyone can view public scan images
+DROP POLICY IF EXISTS "Public leaf scan image read access" ON storage.objects;
 CREATE POLICY "Public leaf scan image read access"
     ON storage.objects FOR SELECT
     USING (bucket_id = 'scans');
