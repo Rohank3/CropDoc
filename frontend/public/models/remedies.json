@@ -1,0 +1,3208 @@
+{
+  "Apple___Apple_scab": {
+    "crop": "Apple",
+    "disease": "Apple Scab",
+    "pathogen": "Venturia inaequalis (Fungus)",
+    "severity": "High",
+    "symptoms": "Olive-green to velvety dark spots on leaves with indistinct margins; leaves yellow and drop prematurely; scabby rough lesions on fruit.",
+    "organic_remedies": [
+      "Spray wettable sulfur or copper hydroxide before bloom and immediately after rain periods.",
+      "Apply potassium bicarbonate (0.5% concentration) to raise leaf surface pH and inhibit spore germination.",
+      "Spray fermented horsetail (Equisetum arvense) extract rich in natural silica to strengthen leaf cuticles."
+    ],
+    "chemical_remedies": [
+      "Apply Mancozeb 75% WP at 2.5 g/L during primary bud break and pre-pink stage.",
+      "Rotate with Difenoconazole 25% EC at 0.5 mL/L or Kresoxim-methyl 44.3% SC at 0.6 mL/L during active shoot growth.",
+      "Observe a strict 28-day pre-harvest interval (PHI) for systemic fungicides."
+    ],
+    "preventive_practices": [
+      "Rake and destroy fallen leaves in autumn or apply 5% urea spray to speed leaf decomposition and destroy overwintering perithecia.",
+      "Prune the tree canopy in late winter to facilitate rapid leaf drying and sunlight penetration.",
+      "Plant scab-resistant cultivars such as Liberty, Prima, or Enterprise."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "15°C - 24°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "9+ continuous hours of leaf wetness"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Apple___Black_rot": {
+    "crop": "Apple",
+    "disease": "Black Rot (Frogeye Leaf Spot)",
+    "pathogen": "Botryosphaeria obtusa (Fungus)",
+    "severity": "High",
+    "symptoms": "Small purple spots on leaves expanding into 'frogeye' spots with brown centers and purple borders; cankers on twigs; firm black rot on fruit.",
+    "organic_remedies": [
+      "Apply Bordeaux mixture (4-4-50) or copper sulfate spray during the dormant stage.",
+      "Prune and burn infected twigs, mummified fruits, and dead wood where pycnidia overwinter.",
+      "Bio-fungicide drench with Bacillus subtilis (Serenade ASO) at 5 mL/L during bloom."
+    ],
+    "chemical_remedies": [
+      "Apply Captan 50% WP at 2.0 g/L or Thiophanate-methyl 70% WP at 1.0 g/L.",
+      "Apply Pyraclostrobin + Boscalid (Pristine WG) during petal fall at recommended label rates.",
+      "Re-spray every 10 to 14 days if wet weather persists."
+    ],
+    "preventive_practices": [
+      "Cut out cankers at least 15 cm below infected margins using sterilized shears (disinfected in 70% isopropyl alcohol).",
+      "Prevent mechanical wounds, frost cracking, and sunscald on tree bark.",
+      "Remove fire blight strikes and dead branches which serve as fungal reservoir sites."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 28°C",
+      "humidity_threshold": "> 80%",
+      "leaf_wetness_hours": "4-6 hours"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Apple___Cedar_apple_rust": {
+    "crop": "Apple",
+    "disease": "Cedar Apple Rust",
+    "pathogen": "Gymnosporangium juniperi-virginianae (Fungus)",
+    "severity": "Medium",
+    "symptoms": "Bright yellow-orange circular lesions on upper leaf surfaces; later developing raised tubular fungal cups (aecia) on the underside.",
+    "organic_remedies": [
+      "Apply liquid sulfur sprays every 7-10 days from pink bud through petal fall.",
+      "Use copper soap or copper octanoate as a protective bio-pesticide early in the season.",
+      "Inspect and manually prune cedar galls from nearby Eastern red cedar junipers in winter."
+    ],
+    "chemical_remedies": [
+      "Apply Myclobutanil 10% WP at 1.0 g/L or Triadimefon 25% WP at 0.5 g/L.",
+      "Apply Mancozeb 75% WP protectant at early vegetative emergence.",
+      "Do not apply systemic triazoles more than 3 times per season to prevent pathogen resistance."
+    ],
+    "preventive_practices": [
+      "Remove surrounding red cedar and juniper hosts within a 500-meter radius if possible.",
+      "Select rust-resistant apple varieties like Gala, Honeycrisp, or William's Pride.",
+      "Maintain adequate nitrogen balance to avoid overly succulent shoot susceptibility."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "10°C - 24°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "4-8 hours"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "yellow",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Apple___healthy": {
+    "crop": "Apple",
+    "disease": "Healthy Apple Foliage",
+    "pathogen": "None (Healthy)",
+    "severity": "None",
+    "symptoms": "Vibrant green leaves with clean margins, no necrotic lesions, fungal sporulation, or chlorotic mottling.",
+    "organic_remedies": [
+      "Maintain preventative compost mulch around root dripline (avoiding trunk contact).",
+      "Foliar spray with seaweed extract (2 mL/L) to boost natural systemic acquired resistance (SAR)."
+    ],
+    "chemical_remedies": [
+      "No chemical fungicides or bactericides required. Continue regular scouting."
+    ],
+    "preventive_practices": [
+      "Maintain regular drip irrigation and annual soil fertility testing.",
+      "Keep orchard floor mowed and clear of decomposing plant debris."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "15°C - 25°C",
+      "humidity_threshold": "40% - 70%",
+      "leaf_wetness_hours": "Low"
+    },
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Optional routine preventive bio-spray to keep foliage pest-free."
+      }
+    ],
+    "severity_gauge": "green",
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!"
+  },
+  "Blueberry___healthy": {
+    "crop": "Blueberry",
+    "disease": "Healthy Blueberry Foliage",
+    "pathogen": "None (Healthy)",
+    "severity": "None",
+    "symptoms": "Deep green glossy leaves, sturdy canes, and uniform vigor with zero stem blight or rust spots.",
+    "organic_remedies": [
+      "Maintain acidic soil pH (4.5 - 5.2) using elemental sulfur and organic pine bark mulch.",
+      "Apply kelp meal and fish hydrolysate during spring flush."
+    ],
+    "chemical_remedies": [
+      "No chemical interventions required."
+    ],
+    "preventive_practices": [
+      "Ensure drip irrigation to prevent crown rot (Phytophthora cinnamomi).",
+      "Annual winter pruning to remove weak and crossing canes."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "18°C - 26°C",
+      "humidity_threshold": "50% - 70%",
+      "leaf_wetness_hours": "Low"
+    },
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Optional routine preventive bio-spray to keep foliage pest-free."
+      }
+    ],
+    "severity_gauge": "green",
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!"
+  },
+  "Cherry_(including_sour)___Powdery_mildew": {
+    "crop": "Cherry",
+    "disease": "Powdery Mildew",
+    "pathogen": "Podosphaera clandestina (Fungus)",
+    "severity": "Medium",
+    "symptoms": "White powdery circular patches of mycelium on young leaves and succulent shoots; leaves curl upward and blister.",
+    "organic_remedies": [
+      "Spray horticultural mineral oil (1% emulsion) or neem oil (5 mL/L) at first sign of white mycelium.",
+      "Apply wettable sulfur at 3 g/L during vegetative growth (avoid if temperatures exceed 32°C).",
+      "Potassium silicate foliar spray to fortify epidermal cell walls."
+    ],
+    "chemical_remedies": [
+      "Apply Tebuconazole 25.9% EC at 0.75 mL/L or Trifloxystrobin 50% WG at 0.3 g/L.",
+      "Apply Azoxystrobin 23% SC at 1.0 mL/L in rotation with sterol inhibitors.",
+      "Spray every 10 to 14 days while new vegetative flushes emerge."
+    ],
+    "preventive_practices": [
+      "Avoid excessive nitrogen fertilization which produces excessively succulent growth.",
+      "Prune interior canopy shoots to improve cross-ventilation and sunlight penetration.",
+      "Avoid overhead sprinkler irrigation."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "18°C - 27°C",
+      "humidity_threshold": "60% - 85%",
+      "leaf_wetness_hours": "Dry leaves with high ambient humidity"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "yellow",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Cherry_(including_sour)___healthy": {
+    "crop": "Cherry",
+    "disease": "Healthy Cherry Foliage",
+    "pathogen": "None (Healthy)",
+    "severity": "None",
+    "symptoms": "Lush green, intact cherry leaves with smooth margins and no leaf curl or shot-hole perforations.",
+    "organic_remedies": [
+      "Apply well-decomposed organic manure and mycorrhizal inoculants around drip line."
+    ],
+    "chemical_remedies": [
+      "No chemical treatments needed."
+    ],
+    "preventive_practices": [
+      "Monitor bi-weekly for black cherry aphids and cherry fruit flies.",
+      "Maintain drip irrigation schedule and weed-free tree basins."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "15°C - 25°C",
+      "humidity_threshold": "50% - 70%",
+      "leaf_wetness_hours": "Low"
+    },
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Optional routine preventive bio-spray to keep foliage pest-free."
+      }
+    ],
+    "severity_gauge": "green",
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!"
+  },
+  "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+    "crop": "Corn (Maize)",
+    "disease": "Gray Leaf Spot",
+    "pathogen": "Cercospora zeae-maydis (Fungus)",
+    "severity": "High",
+    "symptoms": "Small, tan necrotic spots with chlorotic halos that expand into long, narrow rectangular lesions restricted by leaf veins.",
+    "organic_remedies": [
+      "Apply foliar sprays of Trichoderma harzianum bio-fungicide at 5 g/L during early vegetative stages (V6-V8).",
+      "Incorporate bio-char and diverse crop compost into the soil to accelerate residue decomposition."
+    ],
+    "chemical_remedies": [
+      "Spray Pyraclostrobin + Fluxapyroxad (Priaxor) at recommended label rate during VT to R1 (tasseling to silking).",
+      "Apply Azoxystrobin + Difenoconazole at 1.0 mL/L if disease reaches ear leaf prior to tasseling.",
+      "Ensure application timing protects the ear leaf and top three leaves."
+    ],
+    "preventive_practices": [
+      "Practice strict 2-year crop rotation with non-host crops like soybean, alfalfa, or oats.",
+      "Utilize conservation tillage or deep plowing to bury infested corn stubble.",
+      "Select corn hybrids with high GLS resistance ratings."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "24°C - 32°C",
+      "humidity_threshold": "> 90%",
+      "leaf_wetness_hours": "12+ continuous hours"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Corn_(maize)___Common_rust_": {
+    "crop": "Corn (Maize)",
+    "disease": "Common Rust",
+    "pathogen": "Puccinia sorghi (Fungus)",
+    "severity": "Medium",
+    "symptoms": "Golden brown to cinnamon-brown powdery pustules (uredinia) scattered across both upper and lower leaf surfaces.",
+    "organic_remedies": [
+      "Spray wettable sulfur at 3 g/L or potassium bicarbonate at early symptom appearance.",
+      "Foliar spray with Bacillus amyloliquefaciens strain D747."
+    ],
+    "chemical_remedies": [
+      "Apply Mancozeb 75% WP at 2.5 g/L or Propiconazole 25% EC at 1.0 mL/L.",
+      "Spray Azoxystrobin 18.2% + Difenoconazole 11.4% SC at 1.0 mL/L if pustules appear before silking on susceptible hybrids."
+    ],
+    "preventive_practices": [
+      "Plant rust-resistant hybrids carrying Rp genes.",
+      "Plant early in the season to allow crops to mature before high rust spore loads arrive on southerly winds.",
+      "Maintain balanced soil phosphorus and potassium."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "16°C - 25°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "6+ hours of dew/fog"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "yellow",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Corn_(maize)___Northern_Leaf_Blight": {
+    "crop": "Corn (Maize)",
+    "disease": "Northern Corn Leaf Blight (NCLB)",
+    "pathogen": "Exserohilum turcicum (Fungus)",
+    "severity": "High",
+    "symptoms": "Large, cigar-shaped, grayish-green to tan lesions (2.5 to 15 cm long) with smooth margins, often coalescing to scorch entire leaves.",
+    "organic_remedies": [
+      "Foliar bio-control spray with Bacillus subtilis or Pseudomonas fluorescens at 5 mL/L.",
+      "Apply copper octanoate (soap) at vegetative stage V6."
+    ],
+    "chemical_remedies": [
+      "Apply Propiconazole 13.9% + Difenoconazole 13.9% at 1.0 mL/L or Azoxystrobin 23% SC at 1.0 mL/L.",
+      "Apply Pyraclostrobin at 1.25 L/ha when lesion threshold reaches 1 lesion per leaf prior to silking.",
+      "Ensure thorough spray coverage of the upper canopy."
+    ],
+    "preventive_practices": [
+      "Plant NCLB-resistant hybrid corn containing Ht1, Ht2, or Ht3 resistance genes.",
+      "Tillage management to bury crop debris where conidia overwinter.",
+      "Rotate out of corn for at least 1-2 seasons."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "18°C - 27°C",
+      "humidity_threshold": "> 90%",
+      "leaf_wetness_hours": "6-18 hours"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Corn_(maize)___healthy": {
+    "crop": "Corn (Maize)",
+    "disease": "Healthy Corn Foliage",
+    "pathogen": "None (Healthy)",
+    "severity": "None",
+    "symptoms": "Broad, vibrant deep-green leaves free of rust pustules, rectangular lesions, or wilting margins.",
+    "organic_remedies": [
+      "Maintain side-dressing of vermicompost and bio-fertilizers (Azotobacter & PSB)."
+    ],
+    "chemical_remedies": [
+      "No chemical fungicides necessary."
+    ],
+    "preventive_practices": [
+      "Ensure timely weed management in first 35 days (critical weed-free period).",
+      "Regular scouting for armyworm and stem borer egg masses."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 30°C",
+      "humidity_threshold": "50% - 75%",
+      "leaf_wetness_hours": "Low"
+    },
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Optional routine preventive bio-spray to keep foliage pest-free."
+      }
+    ],
+    "severity_gauge": "green",
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!"
+  },
+  "Grape___Black_rot": {
+    "crop": "Grape",
+    "disease": "Black Rot",
+    "pathogen": "Guignardia bidwellii (Fungus)",
+    "severity": "Critical",
+    "symptoms": "Small reddish-brown circular spots on leaves with black margins and tiny black fruiting bodies (pycnidia); berries shrivel into hard black mummies.",
+    "organic_remedies": [
+      "Spray copper sulfate / hydrated lime (Bordeaux mixture 3-3-50) from bud break to veraison.",
+      "Apply potassium bicarbonate and sulfur alternately during vegetative flush.",
+      "Prune and destroy all mummified fruit clusters hanging on the vines or resting on the soil."
+    ],
+    "chemical_remedies": [
+      "Apply Mancozeb 75% WP at 2.5 g/L or Myclobutanil 10% WP at 1.0 g/L.",
+      "Apply Kresoxim-methyl 44.3% SC at 0.7 mL/L or Difenoconazole 25% EC at 0.5 mL/L.",
+      "Critical spray window is immediate pre-bloom through 4 weeks post-bloom."
+    ],
+    "preventive_practices": [
+      "Canopy shoot thinning and leaf pulling around fruit zone to maximize wind airflow and sunlight.",
+      "Maintain clean vineyard floor by disking or mulching over overwintered mummies.",
+      "Plant less susceptible cultivars (e.g., Norton or Chancellor)."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "21°C - 29°C",
+      "humidity_threshold": "> 80%",
+      "leaf_wetness_hours": "6-12 hours"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Grape___Esca_(Black_Measles)": {
+    "crop": "Grape",
+    "disease": "Esca (Black Measles / Trunk Disease)",
+    "pathogen": "Phaeomoniella chlamydospora & Fomitiporia mediterranea (Fungal Complex)",
+    "severity": "Critical",
+    "symptoms": "'Tiger-stripe' interveinal chlorosis and necrosis on leaves; purple or brown speckling on berries; vascular wood necrosis inside cane wood.",
+    "organic_remedies": [
+      "Apply Trichoderma atroviride pruning wound sealant immediately after winter pruning.",
+      "Spray copper oxychloride to protect freshly cut vines from airborne basidiospores.",
+      "No curative chemical exists; diseased vines require surgical trunk renewal."
+    ],
+    "chemical_remedies": [
+      "Paint large pruning cuts with Thiophanate-methyl or pyraclostrobin-based wound dressings within 24 hours of cutting.",
+      "Foliar application of phosphite-based systemic elicitors to slow decline."
+    ],
+    "preventive_practices": [
+      "Delay pruning until late in the dormant season (February/March) when wound healing is rapid.",
+      "Sterilize pruning shears between vines with 70% ethanol or 10% household bleach.",
+      "Uproot and burn severely decayed vines showing apoplexy (sudden vine collapse)."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "25°C - 35°C",
+      "humidity_threshold": "> 70%",
+      "leaf_wetness_hours": "Rainfall during pruning season"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+    "crop": "Grape",
+    "disease": "Isariopsis Leaf Blight (Phaeoisariopsis clavispora)",
+    "pathogen": "Pseudocercospora vitis / Phaeoisariopsis clavispora (Fungus)",
+    "severity": "Medium",
+    "symptoms": "Irregular dark brown to black necrotic spots with halos on older leaves; premature defoliation leading to exposed sunburnt fruit.",
+    "organic_remedies": [
+      "Spray copper hydroxide (Kocide) at 2.0 g/L or Bordeaux mixture (1%) after harvest.",
+      "Apply biological biocontrol agent Bacillus subtilis (Serenade) at 4 mL/L."
+    ],
+    "chemical_remedies": [
+      "Apply Carbendazim 50% WP at 1.0 g/L or Thiophanate Methyl 70% WP at 1.0 g/L.",
+      "Spray Azoxystrobin 23% SC at 1.0 mL/L or Mancozeb 75% WP at 2.5 g/L upon initial leaf spotting."
+    ],
+    "preventive_practices": [
+      "Remove and burn leaf litter following autumn senescence.",
+      "Ensure proper trellis shoot positioning to prevent dense, trapped moisture canopies.",
+      "Maintain adequate potassium nutrition to fortify leaf cell membranes."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "22°C - 30°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "8+ hours"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "yellow",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Grape___healthy": {
+    "crop": "Grape",
+    "disease": "Healthy Grape Foliage",
+    "pathogen": "None (Healthy)",
+    "severity": "None",
+    "symptoms": "Broad, vibrant dark-green grape leaves with healthy lobed margins and no spotting, powdery coating, or necrosis.",
+    "organic_remedies": [
+      "Apply balanced compost teas and organic mycorrhizal inoculants.",
+      "Maintain foliar calcium and boron sprays during pre-bloom to enhance fruit set."
+    ],
+    "chemical_remedies": [
+      "No chemical interventions required."
+    ],
+    "preventive_practices": [
+      "Routine canopy management (shoot tucking, suckering, and leaf pulling).",
+      "Soil moisture monitoring using tensiometers to avoid waterlogging."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 30°C",
+      "humidity_threshold": "40% - 65%",
+      "leaf_wetness_hours": "Low"
+    },
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Optional routine preventive bio-spray to keep foliage pest-free."
+      }
+    ],
+    "severity_gauge": "green",
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!"
+  },
+  "Orange___Haunglongbing_(Citrus_greening)": {
+    "crop": "Orange",
+    "disease": "Citrus Greening (Huanglongbing / HLB)",
+    "pathogen": "Candidatus Liberibacter asiaticus (Bacteria vectored by Asian Citrus Psyllid)",
+    "severity": "Critical",
+    "symptoms": "Asymmetrical blotchy mottle chlorosis on leaves; yellow shoots; small, misshapen, lopsided fruit that stays green at base and tastes bitter.",
+    "organic_remedies": [
+      "Release natural biological control predator wasps (Tamarixia radiata) to parasitize citrus psyllid nymphs.",
+      "Apply high-grade horticultural narrow-range petroleum oils (1-2%) to suffocate adult psyllids and prevent egg laying.",
+      "Intensive foliar nutritional therapy (Zinc, Manganese, Iron chelate, Boron, Potassium) to prolong tree productivity."
+    ],
+    "chemical_remedies": [
+      "Control psyllid vectors with Imidacloprid 17.8% SL (soil drench) or Thiamethoxam 25% WG at 0.3 g/L.",
+      "Rotate with Dimethoate 30% EC or Chlorpyrifos during seasonal vegetative flush cycles.",
+      "Strict quarantine compliance: antibiotics (oxytetracycline injections) only where federally authorized."
+    ],
+    "preventive_practices": [
+      "Plant only certified disease-free grafted saplings from screenhouse nurseries.",
+      "Eradicate infected trees promptly to eliminate bacterial inocula for surrounding orchards.",
+      "Install yellow sticky traps to continuously monitor psyllid flight."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "24°C - 32°C",
+      "humidity_threshold": "> 60%",
+      "leaf_wetness_hours": "Flushing cycles trigger vector feeding"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Peach___Bacterial_spot": {
+    "crop": "Peach",
+    "disease": "Bacterial Spot",
+    "pathogen": "Xanthomonas arboricola pv. pruni (Bacteria)",
+    "severity": "High",
+    "symptoms": "Angular, water-soaked purple-brown lesions on leaves that drop out creating a 'shot-hole' appearance; deep pitted cracks on fruit.",
+    "organic_remedies": [
+      "Spray copper sulfate or copper octanoate during dormant season and post-harvest defoliation.",
+      "Apply Bacillus subtilis or Bacillus amyloliquefaciens biocontrol formulations during early petal fall.",
+      "Use zinc sulfate foliar sprays in autumn to facilitate timely leaf drop."
+    ],
+    "chemical_remedies": [
+      "Apply Oxytetracycline (Mycoshield) at 1.5 g/L starting at petal fall through shuck split.",
+      "Low-rate fixed copper sprays (Copper hydroxide at 0.5 g/L) with hydrated lime to minimize phytotoxicity.",
+      "Do not apply copper during high heat or slow drying conditions to prevent severe leaf scorch."
+    ],
+    "preventive_practices": [
+      "Plant resistant peach varieties like Candor, Dixired, Sentinel, or Redhaven.",
+      "Avoid orchard sites exposed to severe sandy wind abrasion which creates bacterial entry wounds.",
+      "Avoid overhead sprinkler irrigation."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "21°C - 28°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "Rainy, windy periods"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Copper Oxychloride 50% WP (Blitox / Blue Copper)",
+        "dose_per_tank_15l": "35-40 g per 15L tank",
+        "dose_per_acre": "500-600 g in 200L water",
+        "est_cost_inr": "₹55 - ₹75 per tank (₹350/acre)",
+        "phi_days": 10,
+        "application_notes": "Mix thoroughly. Spray during morning hours on foliage."
+      },
+      {
+        "name": "Streptocycline 90% + Tetracycline 10% SP",
+        "dose_per_tank_15l": "1.5 - 2.0 g per 15L tank",
+        "dose_per_acre": "20-25 g in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 14,
+        "application_notes": "Mix with Copper Oxychloride for synergistic antibacterial control."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Pseudomonas fluorescens 1.5% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Foliar bio-agent spray that competes against pathogenic bacteria."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Blitox 35g + Streptocycline 2g per 15L Tank (ढोलकी)"
+  },
+  "Peach___healthy": {
+    "crop": "Peach",
+    "disease": "Healthy Peach Foliage",
+    "pathogen": "None (Healthy)",
+    "severity": "None",
+    "symptoms": "Long, lanceolate, glossy green leaves without shot-hole perforations, leaf curl, or gumming lesions.",
+    "organic_remedies": [
+      "Maintain organic tree basin mulching with wood chips and compost."
+    ],
+    "chemical_remedies": [
+      "No chemical sprays required."
+    ],
+    "preventive_practices": [
+      "Apply standard dormant copper spray in late winter to prevent Taphrina deformans (Peach Leaf Curl).",
+      "Scout for peach tree borers around lower crown."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "18°C - 28°C",
+      "humidity_threshold": "45% - 70%",
+      "leaf_wetness_hours": "Low"
+    },
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Optional routine preventive bio-spray to keep foliage pest-free."
+      }
+    ],
+    "severity_gauge": "green",
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!"
+  },
+  "Pepper,_bell___Bacterial_spot": {
+    "crop": "Pepper (Bell)",
+    "disease": "Bacterial Leaf Spot",
+    "pathogen": "Xanthomonas campestris pv. vesicatoria (Bacteria)",
+    "severity": "High",
+    "symptoms": "Water-soaked, circular-to-irregular dark brown spots with yellow halos on leaves; leaves turn yellow and drop; blistered scabs on pepper fruit.",
+    "organic_remedies": [
+      "Spray copper hydroxide + Bacillus subtilis (Serenade) at 4 mL/L every 7 days.",
+      "Hot-water seed treatment at 50°C for 25 minutes prior to nursery sowing.",
+      "Foliar spray with biological systemic acquired resistance (SAR) inducers like chitosan."
+    ],
+    "chemical_remedies": [
+      "Apply Streptomycin sulfate (9%) + Tetracycline hydrochloride (1%) at 0.5 g/L (where registered).",
+      "Tank mix Copper Oxychloride 50% WP (2.5 g/L) with Mancozeb 75% WP (2.0 g/L) to overcome copper-tolerant bacterial strains.",
+      "Reapply after every heavy rain."
+    ],
+    "preventive_practices": [
+      "Use certified disease-free, pepper-spot resistant seed hybrids.",
+      "Strict 2 to 3-year crop rotation away from solanaceous crops (tomato, potato, eggplant).",
+      "Avoid working in or harvesting pepper fields while foliage is wet."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "24°C - 30°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "Wind-driven rains"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Copper Oxychloride 50% WP (Blitox / Blue Copper)",
+        "dose_per_tank_15l": "35-40 g per 15L tank",
+        "dose_per_acre": "500-600 g in 200L water",
+        "est_cost_inr": "₹55 - ₹75 per tank (₹350/acre)",
+        "phi_days": 10,
+        "application_notes": "Mix thoroughly. Spray during morning hours on foliage."
+      },
+      {
+        "name": "Streptocycline 90% + Tetracycline 10% SP",
+        "dose_per_tank_15l": "1.5 - 2.0 g per 15L tank",
+        "dose_per_acre": "20-25 g in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 14,
+        "application_notes": "Mix with Copper Oxychloride for synergistic antibacterial control."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Pseudomonas fluorescens 1.5% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Foliar bio-agent spray that competes against pathogenic bacteria."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Blitox 35g + Streptocycline 2g per 15L Tank (ढोलकी)"
+  },
+  "Pepper,_bell___healthy": {
+    "crop": "Pepper (Bell)",
+    "disease": "Healthy Bell Pepper Foliage",
+    "pathogen": "None (Healthy)",
+    "severity": "None",
+    "symptoms": "Glossy, uniform emerald-green foliage with vigorous terminal growth and no chlorosis, wilting, or necrotic spots.",
+    "organic_remedies": [
+      "Top-dress with vermicompost and potassium-rich bio-extracts."
+    ],
+    "chemical_remedies": [
+      "No chemical sprays required."
+    ],
+    "preventive_practices": [
+      "Maintain consistent drip fertigation to avoid blossom end rot (calcium deficiency).",
+      "Install reflective silver mulches to repel thrips and aphids."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 30°C",
+      "humidity_threshold": "50% - 70%",
+      "leaf_wetness_hours": "Low"
+    },
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Optional routine preventive bio-spray to keep foliage pest-free."
+      }
+    ],
+    "severity_gauge": "green",
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!"
+  },
+  "Potato___Early_blight": {
+    "crop": "Potato",
+    "disease": "Early Blight",
+    "pathogen": "Alternaria solani (Fungus)",
+    "severity": "High",
+    "symptoms": "Characteristic dark brown, concentric ring lesions ('target-board' pattern) surrounded by chlorotic yellow halo on older lower leaves.",
+    "organic_remedies": [
+      "Apply copper sulfate or copper soap (0.5%) at first symptom detection.",
+      "Bio-fungicide foliar spray with Trichoderma harzianum or Bacillus amyloliquefaciens at 5 g/L.",
+      "Foliar spray with neem oil extract (10,000 ppm) at 3 mL/L."
+    ],
+    "chemical_remedies": [
+      "Apply Chlorothalonil 75% WP at 2.0 g/L or Mancozeb 75% WP at 2.5 g/L as protectants.",
+      "For curative systemic action, apply Azoxystrobin 23% SC at 1.0 mL/L or Difenoconazole 25% EC at 0.5 mL/L.",
+      "Alternate FRAC groups to prevent strobilurin resistance."
+    ],
+    "preventive_practices": [
+      "Ensure balanced nitrogen fertilization; avoid nutrient stress during tuber bulking.",
+      "Maintain drip irrigation; do not irrigate in late afternoon or evening.",
+      "Allow 3-year crop rotation between potato and other nightshade crops."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "24°C - 29°C",
+      "humidity_threshold": "> 80%",
+      "leaf_wetness_hours": "Alternating wet and dry periods"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Potato___Late_blight": {
+    "crop": "Potato",
+    "disease": "Late Blight",
+    "pathogen": "Phytophthora infestans (Oomycete)",
+    "severity": "Critical",
+    "symptoms": "Large, irregular water-soaked pale-green to dark brown lesions that rapidly turn black; delicate white fungal mold on leaf undersides in high humidity; tuber rot.",
+    "organic_remedies": [
+      "Spray copper hydroxide (Kocide 3000) at 2.0 g/L prior to rain events.",
+      "Bio-pesticide spray with Bacillus subtilis at 5 mL/L.",
+      "Destroy and bag all infected plants immediately to prevent airborne sporangia spread."
+    ],
+    "chemical_remedies": [
+      "Apply Cymoxanil 8% + Mancozeb 64% WP (Curzate) at 2.5 g/L or Dimethomorph 50% WP at 1.0 g/L.",
+      "Apply Metalaxyl-M 4% + Mancozeb 64% WP (Ridomil Gold) at 2.5 g/L at disease outbreak.",
+      "Mandatory spray interval: 5 to 7 days during cool, rainy, fog-heavy periods."
+    ],
+    "preventive_practices": [
+      "Plant only certified pathogen-free seed tubers.",
+      "Hilling/ridging soil adequately around stems to protect shallow tubers from rain-washed zoospores.",
+      "Kill potato vine foliage (desiccation) 2 weeks before harvest."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "15°C - 22°C",
+      "humidity_threshold": "> 90%",
+      "leaf_wetness_hours": "10+ hours continuous leaf wetness"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Potato___healthy": {
+    "crop": "Potato",
+    "disease": "Healthy Potato Foliage",
+    "pathogen": "None (Healthy)",
+    "severity": "None",
+    "symptoms": "Lush, dark-green canopy, sturdy stems, upright posture with zero water-soaked spots, target rings, or wilting.",
+    "organic_remedies": [
+      "Foliar spray with sea kelp extract (2 mL/L) to strengthen plant stress tolerance.",
+      "Ensure sufficient potassium sulfate soil application."
+    ],
+    "chemical_remedies": [
+      "No chemical sprays needed."
+    ],
+    "preventive_practices": [
+      "Monitor fields with potato late blight forecasting tools.",
+      "Regular scouting for Colorado potato beetle and potato leafhopper."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "16°C - 24°C",
+      "humidity_threshold": "50% - 75%",
+      "leaf_wetness_hours": "Low"
+    },
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Optional routine preventive bio-spray to keep foliage pest-free."
+      }
+    ],
+    "severity_gauge": "green",
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!"
+  },
+  "Raspberry___healthy": {
+    "crop": "Raspberry",
+    "disease": "Healthy Raspberry Foliage",
+    "pathogen": "None (Healthy)",
+    "severity": "None",
+    "symptoms": "Vigorous serrated compound leaves with vivid green coloration, sturdy primocanes, and zero rust pustules or powdery mildew.",
+    "organic_remedies": [
+      "Mulch root zone with organic sawdust or wood chips to preserve root moisture.",
+      "Apply balanced organic compost."
+    ],
+    "chemical_remedies": [
+      "No chemicals required."
+    ],
+    "preventive_practices": [
+      "Trellis canes to maintain upright air circulation.",
+      "Remove dead floricanes immediately after fruiting."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "16°C - 24°C",
+      "humidity_threshold": "50% - 70%",
+      "leaf_wetness_hours": "Low"
+    },
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Optional routine preventive bio-spray to keep foliage pest-free."
+      }
+    ],
+    "severity_gauge": "green",
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!"
+  },
+  "Soybean___healthy": {
+    "crop": "Soybean",
+    "disease": "Healthy Soybean Foliage",
+    "pathogen": "None (Healthy)",
+    "severity": "None",
+    "symptoms": "Trifoliate leaves exhibiting healthy, uniform green coloration, robust nodulation at root crown, and zero frogeye spots.",
+    "organic_remedies": [
+      "Inoculate seeds with Bradyrhizobium japonicum to maximize biological nitrogen fixation."
+    ],
+    "chemical_remedies": [
+      "No chemicals needed."
+    ],
+    "preventive_practices": [
+      "Regular scouting for soybean aphid and pod borer.",
+      "Maintain weed canopy control in early growth stages."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 30°C",
+      "humidity_threshold": "50% - 75%",
+      "leaf_wetness_hours": "Low"
+    },
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Optional routine preventive bio-spray to keep foliage pest-free."
+      }
+    ],
+    "severity_gauge": "green",
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!"
+  },
+  "Squash___Powdery_mildew": {
+    "crop": "Squash",
+    "disease": "Powdery Mildew",
+    "pathogen": "Podosphaera xanthii (Fungus)",
+    "severity": "High",
+    "symptoms": "Talcum powder-like white fungal growth covering upper and lower surfaces of leaves and stems; leaves turn yellow, brown, and become brittle.",
+    "organic_remedies": [
+      "Apply potassium bicarbonate (5 g/L) + horticultural oil (5 mL/L) to rapidly destroy fungal hyphae.",
+      "Spray 40% cow milk / 60% water solution in direct sunlight; lactoferrin generates antiseptic free radicals.",
+      "Neem oil (cold-pressed) at 5 mL/L with mild dish soap emulsifier."
+    ],
+    "chemical_remedies": [
+      "Apply Myclobutanil 10% WP at 1.0 g/L or Triflumizole at labeled rates.",
+      "Apply Azoxystrobin 23% SC at 1.0 mL/L or Cyflufenamid 5% EW at 0.5 mL/L.",
+      "Begin fungicide applications at first sighting of colonies on lower leaf undersides."
+    ],
+    "preventive_practices": [
+      "Plant resistant cucurbit varieties (labeled PMR).",
+      "Provide generous spacing (at least 90 cm between plants) to minimize humidity stagnation.",
+      "Drip irrigate only; avoid wetting sprawling leaves."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 28°C",
+      "humidity_threshold": "50% - 85%",
+      "leaf_wetness_hours": "Dry leaves with humid shaded microclimate"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Strawberry___Leaf_scorch": {
+    "crop": "Strawberry",
+    "disease": "Leaf Scorch",
+    "pathogen": "Diplocarpon earlianum (Fungus)",
+    "severity": "Medium",
+    "symptoms": "Numerous small, dark purple or reddish irregular blotches on leaves; centers do not turn white; severe lesions cause leaves to curl, brown, and scorch.",
+    "organic_remedies": [
+      "Apply copper sulfate or copper octanoate (soap) at early spring crown emergence.",
+      "Spray bio-fungicide Bacillus amyloliquefaciens at 4 mL/L.",
+      "Prune and destroy heavily blighted leaves after the harvest renovation period."
+    ],
+    "chemical_remedies": [
+      "Apply Captan 50% WP at 2.0 g/L or Thiophanate-methyl 70% WP at 1.0 g/L.",
+      "Apply Azoxystrobin 23% SC at 1.0 mL/L or Pyraclostrobin 20% WG at 0.8 g/L.",
+      "Re-treat every 10-14 days during wet spring flushes."
+    ],
+    "preventive_practices": [
+      "Plant on raised beds covered with straw mulch or black plastic to prevent soil splash.",
+      "Use certified disease-free strawberry runner plants.",
+      "Mow and renovate June-bearing fields immediately following last harvest."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "18°C - 26°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "8+ hours continuous wetness"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "yellow",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Strawberry___healthy": {
+    "crop": "Strawberry",
+    "disease": "Healthy Strawberry Foliage",
+    "pathogen": "None (Healthy)",
+    "severity": "None",
+    "symptoms": "Tri-foliate, bright emerald-green leaves with crisp serrations, robust crown vigor, and zero necrotic blotches.",
+    "organic_remedies": [
+      "Side-dress with well-rotted compost and bone meal for phosphorus."
+    ],
+    "chemical_remedies": [
+      "No chemical sprays needed."
+    ],
+    "preventive_practices": [
+      "Maintain clean straw mulch to keep berries and lower foliage off wet soil.",
+      "Monitor for two-spotted spider mites on leaf undersides."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "15°C - 25°C",
+      "humidity_threshold": "50% - 70%",
+      "leaf_wetness_hours": "Low"
+    },
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Optional routine preventive bio-spray to keep foliage pest-free."
+      }
+    ],
+    "severity_gauge": "green",
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!"
+  },
+  "Tomato___Bacterial_spot": {
+    "crop": "Tomato",
+    "disease": "Bacterial Spot",
+    "pathogen": "Xanthomonas perforans / Xanthomonas vesicatoria (Bacteria)",
+    "severity": "High",
+    "symptoms": "Small (less than 3 mm), dark brown water-soaked circular lesions with chlorotic halos; lesions coalesce causing general defoliation; scab-like spots on green tomatoes.",
+    "organic_remedies": [
+      "Apply Copper octanoate / Copper Hydroxide (2 g/L) + Bacillus amyloliquefaciens (3 g/L).",
+      "Pre-soak tomato seeds in hot water (50°C for 25 minutes) or 1.3% sodium hypochlorite solution.",
+      "Spray bacteriophage biological formulations (AgriPhage) specific to Xanthomonas."
+    ],
+    "chemical_remedies": [
+      "Tank mix Copper Oxychloride 50% WP (2.5 g/L) with Mancozeb 75% WP (2.0 g/L) to inactivate copper-tolerant bacterial populations.",
+      "Apply Kasugamycin 3% SL at 1.5 mL/L or Streptomycin formulations where legally registered.",
+      "Avoid spraying during high humidity to minimize leaf surface wetness duration."
+    ],
+    "preventive_practices": [
+      "Never use overhead sprinkler irrigation; always use drip tape underneath plastic mulch.",
+      "Do not enter, prune, or stake tomato plants while leaves are wet from dew or rain.",
+      "Perform minimum 2-year crop rotation away from solanaceous crops."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "24°C - 30°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "Heavy driving rain or prolonged overhead wetting"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Copper Oxychloride 50% WP (Blitox / Blue Copper)",
+        "dose_per_tank_15l": "35-40 g per 15L tank",
+        "dose_per_acre": "500-600 g in 200L water",
+        "est_cost_inr": "₹55 - ₹75 per tank (₹350/acre)",
+        "phi_days": 10,
+        "application_notes": "Mix thoroughly. Spray during morning hours on foliage."
+      },
+      {
+        "name": "Streptocycline 90% + Tetracycline 10% SP",
+        "dose_per_tank_15l": "1.5 - 2.0 g per 15L tank",
+        "dose_per_acre": "20-25 g in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 14,
+        "application_notes": "Mix with Copper Oxychloride for synergistic antibacterial control."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Pseudomonas fluorescens 1.5% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Foliar bio-agent spray that competes against pathogenic bacteria."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Blitox 35g + Streptocycline 2g per 15L Tank (ढोलकी)"
+  },
+  "Tomato___Early_blight": {
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "pathogen": "Alternaria solani / Alternaria tomatophila (Fungus)",
+    "severity": "High",
+    "symptoms": "Dark brown to black necrotic spots with distinct concentric rings ('bullseye' / target pattern) surrounded by yellow chlorosis, starting on lower older leaves.",
+    "organic_remedies": [
+      "Apply Copper Hydroxide (Kocide) at 2.0 g/L or Bordeaux mixture (1%) at first sign.",
+      "Foliar spray with Trichoderma viride or Bacillus subtilis at 5 mL/L.",
+      "Strip off the lowest 30 cm of tomato foliage once plants reach 1 meter to prevent soil splash inoculation."
+    ],
+    "chemical_remedies": [
+      "Apply Mancozeb 75% WP at 2.5 g/L or Chlorothalonil 75% WP at 2.0 g/L at early vegetative stage.",
+      "Apply Azoxystrobin 23% SC at 1.0 mL/L or Difenoconazole 25% EC at 0.5 mL/L when lesions appear.",
+      "Spray every 7 to 10 days during warm, humid weather."
+    ],
+    "preventive_practices": [
+      "Stake and cage tomato plants securely to keep foliage off ground level.",
+      "Apply 5-8 cm of clean organic straw mulch around plant base.",
+      "Rotate out of solanaceous crops for 3 consecutive years."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "24°C - 29°C",
+      "humidity_threshold": "> 80%",
+      "leaf_wetness_hours": "Alternating wet and dry humid cycles"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Tomato___Late_blight": {
+    "crop": "Tomato",
+    "disease": "Late Blight",
+    "pathogen": "Phytophthora infestans (Oomycete)",
+    "severity": "Critical",
+    "symptoms": "Large, irregular greasy water-soaked pale greenish-black lesions on leaves and petioles; white fuzzy sporulation on leaf undersides in high humidity; stems turn brown and collapse.",
+    "organic_remedies": [
+      "Spray copper sulfate or copper hydroxide protectant (2.5 g/L) before forecast rain periods.",
+      "Bio-fungicide spray with Bacillus subtilis (Serenade) at 5 mL/L.",
+      "Immediately cull and destroy infected plants; do not compost in home compost piles."
+    ],
+    "chemical_remedies": [
+      "Apply Cymoxanil 8% + Mancozeb 64% WP at 2.5 g/L or Dimethomorph 50% WP at 1.0 g/L.",
+      "Apply Metalaxyl-M 4% + Mancozeb 64% WP at 2.5 g/L at first disease report in the district.",
+      "Spray interval must be tightened to 5 days during persistent cool, rainy, overcast weather."
+    ],
+    "preventive_practices": [
+      "Plant late blight-resistant varieties (e.g., Mountain Magic, Defiant PHR, Plum Regal).",
+      "Ensure wide plant spacing (60-90 cm) for maximum canopy airflow.",
+      "Never compost late-blight infected foliage or fruit."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "15°C - 22°C",
+      "humidity_threshold": "> 90%",
+      "leaf_wetness_hours": "10+ hours continuous leaf moisture"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Tomato___Leaf_Mold": {
+    "crop": "Tomato",
+    "disease": "Leaf Mold",
+    "pathogen": "Passalora fulva / Cladosporium fulvum (Fungus)",
+    "severity": "Medium",
+    "symptoms": "Pale yellow or light-green spots with indistinct margins on upper leaf surface; olive-green to brownish velvety mold growth on the corresponding underside.",
+    "organic_remedies": [
+      "Apply copper octanoate (copper soap) or wettable sulfur (2 g/L) on leaf undersides.",
+      "Bio-control spray with Bacillus subtilis at 4 mL/L.",
+      "Prune lower older leaves to open up dense lower canopy in greenhouse environments."
+    ],
+    "chemical_remedies": [
+      "Apply Chlorothalonil 75% WP at 2.0 g/L or Mancozeb 75% WP at 2.5 g/L.",
+      "Apply Difenoconazole 25% EC at 0.5 mL/L or Boscalid + Pyraclostrobin.",
+      "Ensure spray nozzles target the undersides of the leaves where sporulation occurs."
+    ],
+    "preventive_practices": [
+      "Maintain greenhouse or tunnel relative humidity strictly below 85% with exhaust fans.",
+      "Heat and ventilate greenhouse at dusk to prevent condensation on foliage.",
+      "Plant resistant tomato cultivars with Cf resistance genes."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "21°C - 24°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "High relative humidity in still air"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "yellow",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Tomato___Septoria_leaf_spot": {
+    "crop": "Tomato",
+    "disease": "Septoria Leaf Spot",
+    "pathogen": "Septoria lycopersici (Fungus)",
+    "severity": "High",
+    "symptoms": "Numerous small, circular spots (2-3 mm) with dark brown borders and distinctly gray or tan centers containing tiny black specks (pycnidia); leaves turn yellow and drop.",
+    "organic_remedies": [
+      "Apply fixed copper fungicide (copper hydroxide) at 2.0 g/L every 7-10 days.",
+      "Foliar spray with Bacillus amyloliquefaciens bio-fungicide (4 g/L).",
+      "Prune off infected lower leaves immediately upon appearance."
+    ],
+    "chemical_remedies": [
+      "Apply Chlorothalonil 75% WP at 2.0 g/L or Mancozeb 75% WP at 2.5 g/L as protective sprays.",
+      "Apply Azoxystrobin 23% SC at 1.0 mL/L or Pyraclostrobin at label rate.",
+      "Begin fungicide applications early before disease spreads to the upper third of the plant."
+    ],
+    "preventive_practices": [
+      "Apply heavy straw or plastic mulch to create a barrier against soil-borne fungal spores.",
+      "Strict weed control to eliminate solanaceous weed hosts (horse nettle, black nightshade).",
+      "Clean garden debris thoroughly in autumn and practice 3-year crop rotation."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 26°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "48 hours of wet weather or frequent rain"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Tomato___Spider_mites Two-spotted_spider_mite": {
+    "crop": "Tomato",
+    "disease": "Two-Spotted Spider Mite Infestation",
+    "pathogen": "Tetranychus urticae (Arachnid Pest)",
+    "severity": "High",
+    "symptoms": "Fine yellow or white stippling on upper leaf surfaces; bronze or scorched appearance; fine delicate webbing on leaf undersides and terminal shoots.",
+    "organic_remedies": [
+      "Release predatory mites (Phytoseiulus persimilis or Neoseiulus californicus) at 5-10 per m².",
+      "Spray cold-pressed neem oil (5 mL/L) or potassium salts of fatty acids (insecticidal soap) at 10 mL/L.",
+      "Spray rosemary oil or thyme oil-based botanical miticides."
+    ],
+    "chemical_remedies": [
+      "Apply Spiromesifen 22.9% SC at 1.0 mL/L or Abamectin 1.9% EC at 0.5 mL/L.",
+      "Apply Fenpyroximate 5% EC at 1.0 mL/L or Bifenazate 24% SC at 0.75 mL/L.",
+      "Always rotate acaricide chemical modes of action; mites develop resistance rapidly."
+    ],
+    "preventive_practices": [
+      "Avoid broad-spectrum synthetic pyrethroid sprays which kill beneficial predator mites.",
+      "Maintain adequate irrigation; drought-stressed plants are preferred mite hosts.",
+      "Hose down dusty field perimeters to reduce dust-facilitated mite outbreaks."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "27°C - 38°C",
+      "humidity_threshold": "< 50%",
+      "leaf_wetness_hours": "Hot, dry, and dusty microclimates"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Spiromesifen 22.9% SC (Oberon)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹60 - ₹85 per tank (₹400/acre)",
+        "phi_days": 7,
+        "application_notes": "Target lower surface of leaves where red spider mites colony feeds."
+      },
+      {
+        "name": "Wettable Sulphur 80% WDG (Sulfex)",
+        "dose_per_tank_15l": "35-40 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 5,
+        "application_notes": "Contact miticide and fungicide. Avoid spraying in extreme midday heat."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM + Cow Urine Extract",
+        "dose_per_tank_15l": "45-50 ml per 15L tank",
+        "dose_per_acre": "600 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Natural suffocant and ovicide for mite eggs."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Oberon 15ml OR Sulfex 40g per 15L Tank (ढोलकी)"
+  },
+  "Tomato___Target_Spot": {
+    "crop": "Tomato",
+    "disease": "Target Spot",
+    "pathogen": "Corynespora cassiicola (Fungus)",
+    "severity": "High",
+    "symptoms": "Pinpoint brown lesions with yellow halos expanding into circular necrotic spots with light brown centers and faint concentric zones; fruit develops sunken lesions.",
+    "organic_remedies": [
+      "Apply copper hydroxide + Bacillus subtilis bio-fungicide at 4 g/L.",
+      "Prune dense lower foliage to facilitate rapid air exchange and light penetration.",
+      "Spray potassium bicarbonate at 5 g/L."
+    ],
+    "chemical_remedies": [
+      "Apply Azoxystrobin + Difenoconazole at 1.0 mL/L or Fluxapyroxad + Pyraclostrobin.",
+      "Apply Chlorothalonil 75% WP at 2.0 g/L or Mancozeb 75% WP at 2.5 g/L as preventive cover.",
+      "Maintain 7 to 10 day spray cycle during rainy tropical periods."
+    ],
+    "preventive_practices": [
+      "Ensure proper row orientation with prevailing wind for canopy ventilation.",
+      "Avoid excessive nitrogen fertilization.",
+      "Deep plow crop residues immediately after final harvest."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "25°C - 32°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "12+ hours"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf / Sixer)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 14,
+        "application_notes": "Systemic + contact protective and curative spray."
+      },
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 10,
+        "application_notes": "Advanced broad-spectrum curative fungicide for severe blight/rust."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide antagonizing fungal mycelium and spore germination."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Saaf 30g OR Amistar Top 15ml per 15L Tank (ढोलकी)"
+  },
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+    "crop": "Tomato",
+    "disease": "Tomato Yellow Leaf Curl Virus (TYLCV)",
+    "pathogen": "Begomovirus (Vectored by Whitefly Bemisia tabaci)",
+    "severity": "Critical",
+    "symptoms": "Severe upward cupping and curling of leaf margins; stunted chlorotic leaves with mottled yellowing; bushy upright plant dwarfism; complete fruit drop.",
+    "organic_remedies": [
+      "Install yellow sticky cards (1 trap per 100 m²) to trap adult whiteflies.",
+      "Spray cold-pressed neem oil (10,000 ppm) at 3 mL/L or Beauveria bassiana entomopathogenic fungus at 5 g/L.",
+      "Cover young nursery beds with 50-mesh insect-proof screening."
+    ],
+    "chemical_remedies": [
+      "No direct chemical antiviral cure exists for infected plants; control vector whitefly.",
+      "Apply Dinotefuran 20% SG at 0.5 g/L or Thiamethoxam 25% WG at 0.3 g/L.",
+      "Apply Pyriproxyfen 10% EC at 1.0 mL/L (insect growth regulator) to break whitefly reproduction."
+    ],
+    "preventive_practices": [
+      "Plant TYLCV-resistant hybrids with Ty-1, Ty-2, or Ty-3 resistance genes.",
+      "Use UV-reflective silver plastic mulches to deter landing whiteflies.",
+      "Rogue out and bury virus-infected plants immediately to prevent field-wide vector spread."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "26°C - 35°C",
+      "humidity_threshold": "< 60%",
+      "leaf_wetness_hours": "Dry, warm seasons favor whitefly population explosions"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Imidacloprid 17.8% SL (Confidor / Victor) for Vector Control",
+        "dose_per_tank_15l": "5 - 7 ml per 15L tank",
+        "dose_per_acre": "60-80 ml in 200L water",
+        "est_cost_inr": "₹40 - ₹60 per tank (₹300/acre)",
+        "phi_days": 14,
+        "application_notes": "Direct spray at sap-sucking whitefly vectors transmitting the virus."
+      },
+      {
+        "name": "Diafenthiuron 50% WP (Pegasus)",
+        "dose_per_tank_15l": "15-18 g per 15L tank",
+        "dose_per_acre": "250 g in 200L water",
+        "est_cost_inr": "₹65 - ₹85 per tank (₹450/acre)",
+        "phi_days": 21,
+        "application_notes": "Controls both nymph and adult whiteflies and thrips."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500-600 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Anti-feedant and repellent against viral vector insects."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Confidor 6ml OR Neem Oil 45ml per 15L Tank (ढोलकी)"
+  },
+  "Tomato___Tomato_mosaic_virus": {
+    "crop": "Tomato",
+    "disease": "Tomato Mosaic Virus (ToMV)",
+    "pathogen": "Tobamovirus (Mechanically Transmitted)",
+    "severity": "Critical",
+    "symptoms": "Mottled light and dark green mosaic patterns on leaves; blistered, distorted or strap-like 'shoestring' leaves; internal brown necrosis in fruit wall.",
+    "organic_remedies": [
+      "Soak seeds in 10% trisodium phosphate (TSP) solution for 30 minutes before sowing.",
+      "Disinfect hands and pruning tools in non-fat dry skim milk (20% solution) to neutralize virus particles.",
+      "Destroy and safely bury infected plants; do not leave residues on soil surface."
+    ],
+    "chemical_remedies": [
+      "No chemical viricides exist. Control relies entirely on sanitation and genetic resistance.",
+      "Spray chitosan or acibenzolar-S-methyl (Actigard) as systemic acquired resistance (SAR) elicitors on surrounding healthy crops."
+    ],
+    "preventive_practices": [
+      "Plant tobacco/tomato mosaic virus-resistant cultivars carrying Tm-2 or Tm-2^2 genes.",
+      "Strict worker hygiene: no tobacco smoking or chewing near tomato fields (tobacco carries mosaic virus).",
+      "Wash all stakes, cages, and nursery trays with 10% bleach before reuse."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 28°C",
+      "humidity_threshold": "Any",
+      "leaf_wetness_hours": "Mechanically spread by touch, pruning, and wind brushing"
+    },
+    "cibrc_chemical": [
+      {
+        "name": "Imidacloprid 17.8% SL (Confidor / Victor) for Vector Control",
+        "dose_per_tank_15l": "5 - 7 ml per 15L tank",
+        "dose_per_acre": "60-80 ml in 200L water",
+        "est_cost_inr": "₹40 - ₹60 per tank (₹300/acre)",
+        "phi_days": 14,
+        "application_notes": "Direct spray at sap-sucking whitefly vectors transmitting the virus."
+      },
+      {
+        "name": "Diafenthiuron 50% WP (Pegasus)",
+        "dose_per_tank_15l": "15-18 g per 15L tank",
+        "dose_per_acre": "250 g in 200L water",
+        "est_cost_inr": "₹65 - ₹85 per tank (₹450/acre)",
+        "phi_days": 21,
+        "application_notes": "Controls both nymph and adult whiteflies and thrips."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500-600 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Anti-feedant and repellent against viral vector insects."
+      }
+    ],
+    "severity_gauge": "red",
+    "tanki_quick_dose": "Confidor 6ml OR Neem Oil 45ml per 15L Tank (ढोलकी)"
+  },
+  "Tomato___healthy": {
+    "crop": "Tomato",
+    "disease": "Healthy Tomato Foliage",
+    "pathogen": "None (Healthy)",
+    "severity": "None",
+    "symptoms": "Vigorous, dark-green compound foliage with strong terminal growth, sturdy stems, and no chlorotic spotting or leaf curl.",
+    "organic_remedies": [
+      "Top-dress with well-cured compost and liquid vermiwash (50 mL/L).",
+      "Spray seaweed extract (2 mL/L) every 14 days during flowering to boost fruit set."
+    ],
+    "chemical_remedies": [
+      "No chemicals required."
+    ],
+    "preventive_practices": [
+      "Maintain consistent drip irrigation to avoid fruit cracking and blossom end rot.",
+      "Ensure proper staking and bottom pruning to maintain airflow."
+    ],
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 28°C",
+      "humidity_threshold": "50% - 70%",
+      "leaf_wetness_hours": "Low"
+    },
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Optional routine preventive bio-spray to keep foliage pest-free."
+      }
+    ],
+    "severity_gauge": "green",
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!"
+  },
+  "Rice___Leaf_Blast": {
+    "crop": "Rice",
+    "disease": "Leaf Blast",
+    "pathogen": "Magnaporthe oryzae (Pyricularia oryzae) - Fungus",
+    "severity": "Critical",
+    "severity_gauge": "red",
+    "symptoms": "Spindle-shaped or eye-shaped lesions with grayish center and brown/reddish margin on leaf blades.",
+    "symptoms_hi": "पत्तियों पर आंख या धुरी के आकार के धब्बे, जिनका केंद्र भूरा/धूसर और किनारे लाल-भूरे होते हैं।",
+    "cibrc_chemical": [
+      {
+        "name": "Tricyclazole 75% WP (Baan / Beam)",
+        "dose_per_tank_15l": "12-15 g per 15L tank",
+        "dose_per_acre": "120-150 g in 200L water",
+        "est_cost_inr": "₹60 - ₹85 per tank (₹450/acre)",
+        "phi_days": 21,
+        "application_notes": "Spray immediately at first appearance of spindle lesions. Repeat after 10-12 days if humid."
+      },
+      {
+        "name": "Isoprothiolane 40% EC (Fuji-One)",
+        "dose_per_tank_15l": "30 ml per 15L tank",
+        "dose_per_acre": "300 ml in 200L water",
+        "est_cost_inr": "₹70 - ₹95 per tank (₹500/acre)",
+        "phi_days": 15,
+        "application_notes": "Systemic blast cure; also prevents neck blast infection."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Pseudomonas fluorescens 1.5% WP",
+        "dose_per_tank_15l": "40-50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Foliar spray during early morning or evening hours."
+      },
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "40-45 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Organic protective coating preventing spore adherence."
+      }
+    ],
+    "organic_remedies": [
+      "Foliar spray with Pseudomonas fluorescens 1.5% WP (40-50g / 15L tank).",
+      "Spray 5% Neem Seed Kernel Extract (NSKE) or Neem Oil 10,000 PPM (45ml / 15L tank).",
+      "Avoid excess nitrogen fertilizer (Urea); apply Potash to strengthen leaf cuticle."
+    ],
+    "chemical_remedies": [
+      "Spray Tricyclazole 75% WP @ 12-15 g per 15L backpack tank (120 g/acre).",
+      "Spray Isoprothiolane 40% EC @ 30 ml per 15L backpack tank (300 ml/acre).",
+      "Spray Carbendazim 12% + Mancozeb 63% WP (Saaf) @ 30-35 g per 15L tank."
+    ],
+    "preventive_practices": [
+      "Treat seeds before sowing with Trichoderma viride @ 5g/kg or Carbendazim @ 2g/kg.",
+      "Do not apply excessive split doses of Urea under humid cloudy weather.",
+      "Maintain clean field bunds and destroy wild grass hosts around paddy nursery."
+    ],
+    "tanki_quick_dose": "Tricyclazole 15g OR Saaf 30g per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 26°C",
+      "humidity_threshold": "> 90%",
+      "leaf_wetness_hours": "Dew or leaf wetness > 10 hours with cloudy days"
+    }
+  },
+  "Rice___Bacterial_Blight": {
+    "crop": "Rice",
+    "disease": "Bacterial Blight",
+    "pathogen": "Xanthomonas oryzae pv. oryzae - Bacteria",
+    "severity": "Critical",
+    "severity_gauge": "red",
+    "symptoms": "Water-soaked stripes turning yellow-to-white wavy lesions along leaf margins from tip downward.",
+    "symptoms_hi": "पत्ती के किनारों पर नोक से नीचे की ओर पीले से सफेद रंग की लहरदार सूखी धारियां।",
+    "cibrc_chemical": [
+      {
+        "name": "Copper Hydroxide 53.8% DF (Kocide) + Streptocycline",
+        "dose_per_tank_15l": "30 g Kocide + 2 g Streptocycline per 15L tank",
+        "dose_per_acre": "400 g + 25 g in 200L water",
+        "est_cost_inr": "₹75 - ₹95 per tank (₹550/acre)",
+        "phi_days": 14,
+        "application_notes": "Spray upon noticing leaf tip yellowing. Do not drain field water into adjoining healthy plots."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Pseudomonas fluorescens 1.5% WP",
+        "dose_per_tank_15l": "50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-agent colonizes leaf surface and prevents bacteria multiplying."
+      }
+    ],
+    "organic_remedies": [
+      "Spray fresh Cow Dung water extract (20% filtrate) on foliage.",
+      "Foliar application of Pseudomonas fluorescens at 50g per 15L tank.",
+      "Withhold nitrogen fertilization during active bacterial lesion expansion."
+    ],
+    "chemical_remedies": [
+      "Spray Streptocycline @ 2g + Copper Oxychloride @ 35g per 15L tank.",
+      "Apply Copper Hydroxide 53.8% DF @ 30g per 15L tank."
+    ],
+    "preventive_practices": [
+      "Use certified BLB-resistant varieties (e.g. Improved Samba Mahsuri, PR 126).",
+      "Avoid deep standing water in nursery beds."
+    ],
+    "tanki_quick_dose": "Streptocycline 2g + Blitox 35g per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "25°C - 34°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "Heavy monsoon rains and strong winds causing leaf abrasion"
+    }
+  },
+  "Rice___Brown_Spot": {
+    "crop": "Rice",
+    "disease": "Brown Spot",
+    "pathogen": "Bipolaris oryzae (Cochliobolus miyabeanus) - Fungus",
+    "severity": "Medium",
+    "severity_gauge": "yellow",
+    "symptoms": "Oval or circular brown lesions with yellow halo evenly scattered across paddy leaf blade.",
+    "symptoms_hi": "धान की पत्तियों पर पीले छल्ले वाले छोटे अंडाकार भूरे धब्बे।",
+    "cibrc_chemical": [
+      {
+        "name": "Mancozeb 75% WP (Dithane M-45)",
+        "dose_per_tank_15l": "35-40 g per 15L tank",
+        "dose_per_acre": "500-600 g in 200L water",
+        "est_cost_inr": "₹40 - ₹60 per tank (₹300/acre)",
+        "phi_days": 15,
+        "application_notes": "Broad-spectrum contact protective spray across entire canopy."
+      },
+      {
+        "name": "Propiconazole 25% EC (Tilt)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹65 - ₹85 per tank (₹450/acre)",
+        "phi_days": 21,
+        "application_notes": "Systemic triazole fungicide arresting fungal hyphae."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma harzianum 1% WP",
+        "dose_per_tank_15l": "40-45 g per 15L tank",
+        "dose_per_acre": "800 g in 200L water",
+        "est_cost_inr": "₹25 - ₹35 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Suppresses seed-borne and air-borne fungal spores."
+      }
+    ],
+    "organic_remedies": [
+      "Foliar spray with Trichoderma harzianum (45g / 15L tank).",
+      "Apply well-rotted Farmyard Manure (FYM) and Potassium to correct nutrient-deficient soils."
+    ],
+    "chemical_remedies": [
+      "Spray Mancozeb 75% WP @ 35-40 g per 15L backpack tank.",
+      "Spray Propiconazole 25% EC @ 15 ml per 15L tank at panicle initiation."
+    ],
+    "preventive_practices": [
+      "Brown spot is an indicator of poor soil nutrition; apply balanced NPK + Zinc.",
+      "Treat seed with Carbendazim 50% WP @ 2g per kg seed."
+    ],
+    "tanki_quick_dose": "Tilt 15ml OR Mancozeb 40g per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "25°C - 30°C",
+      "humidity_threshold": "> 80%",
+      "leaf_wetness_hours": "Intermittent rain showers followed by dry spells"
+    }
+  },
+  "Rice___healthy": {
+    "crop": "Rice",
+    "disease": "Healthy Crop",
+    "pathogen": "None (Healthy)",
+    "severity": "Low",
+    "severity_gauge": "green",
+    "symptoms": "Vigorous, dark green upright tillers with clean leaf blades free of lesions or streaks.",
+    "symptoms_hi": "स्वस्थ, हरी-भरी पत्तियां बिना किसी धब्बे या फंगस के।",
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive maintenance)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Routine bio-spray to keep foliage pest-free."
+      }
+    ],
+    "organic_remedies": [
+      "Continue balanced organic nutrition (Vermicompost, Jeevamrut)."
+    ],
+    "chemical_remedies": [
+      "No chemical treatment required."
+    ],
+    "preventive_practices": [
+      "Maintain 2-3 cm water level; monitor for stem borer and plant hoppers."
+    ],
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!",
+    "weather_triggers": {}
+  },
+  "Wheat___Yellow_Rust": {
+    "crop": "Wheat",
+    "disease": "Yellow Rust (Stripe Rust)",
+    "pathogen": "Puccinia striiformis f. sp. tritici - Fungus",
+    "severity": "Critical",
+    "severity_gauge": "red",
+    "symptoms": "Yellowish-orange powdery pustules arranged in parallel linear stripes along leaf veins.",
+    "symptoms_hi": "पत्तियों की नसों के समानांतर पीली पाउडर जैसी धारियां (पीला रतुआ)।",
+    "cibrc_chemical": [
+      {
+        "name": "Propiconazole 25% EC (Tilt / Bumper)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹65 - ₹85 per tank (₹450/acre)",
+        "phi_days": 21,
+        "application_notes": "MANDATORY immediate spray upon spotting first stripe. Repeat after 15 days if yellow dust spreads."
+      },
+      {
+        "name": "Tebuconazole 25.9% EC (Folicur)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹75 - ₹95 per tank (₹500/acre)",
+        "phi_days": 21,
+        "application_notes": "High efficacy eradication of yellow rust spores."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹30 - ₹40 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide preventive for early season rust suppression."
+      }
+    ],
+    "organic_remedies": [
+      "Foliar spray with Trichoderma viride at early tillering stage.",
+      "Spray sour buttermilk (chaas) @ 500ml per 15L tank for mild fungal inhibition."
+    ],
+    "chemical_remedies": [
+      "Immediately spray Propiconazole 25% EC @ 15 ml per 15L tank (200 ml/acre).",
+      "Spray Tebuconazole 25.9% EC @ 15 ml per 15L tank."
+    ],
+    "preventive_practices": [
+      "Sow rust-resistant varieties approved for your zone (e.g. HD 3086, DBW 187, DBW 222).",
+      "Monitor North-Western Plain Zone fields actively during January-February cool spells."
+    ],
+    "tanki_quick_dose": "Tilt (Propiconazole) 15ml per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "10°C - 20°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "Cool humid nights with morning fog and dew"
+    }
+  },
+  "Wheat___Brown_Rust": {
+    "crop": "Wheat",
+    "disease": "Brown Rust (Leaf Rust)",
+    "pathogen": "Puccinia triticina - Fungus",
+    "severity": "High",
+    "severity_gauge": "red",
+    "symptoms": "Round to oval brown/cinnamon-orange powdery pustules randomly scattered on leaf blades.",
+    "symptoms_hi": "गेहूँ की पत्तियों पर बिखरे हुए गोल भूरे-नारंगी पाउडर वाले धब्बे (भूरा रतुआ)।",
+    "cibrc_chemical": [
+      {
+        "name": "Propiconazole 25% EC (Tilt)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹65 - ₹85 per tank (₹450/acre)",
+        "phi_days": 21,
+        "application_notes": "Curative and protective systemic triazole spray."
+      },
+      {
+        "name": "Mancozeb 75% WP (Indofil M-45)",
+        "dose_per_tank_15l": "35-40 g per 15L tank",
+        "dose_per_acre": "500-600 g in 200L water",
+        "est_cost_inr": "₹40 - ₹60 per tank (₹300/acre)",
+        "phi_days": 15,
+        "application_notes": "Protective contact fungicide to halt spore expansion."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma harzianum 1% WP",
+        "dose_per_tank_15l": "45 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Apply bio-agent at flag leaf emergence."
+      }
+    ],
+    "organic_remedies": [
+      "Spray Trichoderma harzianum at 45g/15L tank; ensure balanced potash fertilizer."
+    ],
+    "chemical_remedies": [
+      "Spray Propiconazole 25% EC @ 15 ml per 15L tank.",
+      "Spray Mancozeb 75% WP @ 35 g per 15L tank."
+    ],
+    "preventive_practices": [
+      "Plant resistant varieties; avoid delayed late sowing."
+    ],
+    "tanki_quick_dose": "Tilt 15ml OR Mancozeb 40g per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 25°C",
+      "humidity_threshold": "> 75%",
+      "leaf_wetness_hours": "Warm sunny days with humid evenings in February-March"
+    }
+  },
+  "Wheat___Powdery_Mildew": {
+    "crop": "Wheat",
+    "disease": "Powdery Mildew",
+    "pathogen": "Blumeria graminis f. sp. tritici - Fungus",
+    "severity": "Medium",
+    "severity_gauge": "yellow",
+    "symptoms": "White to grayish-white powdery cottony patches appearing on upper surface of leaves.",
+    "symptoms_hi": "गेहूँ की पत्तियों की ऊपरी सतह पर सफेद चूर्ण जैसे धब्बे (चूर्णिल आसिता)।",
+    "cibrc_chemical": [
+      {
+        "name": "Wettable Sulphur 80% WDG (Sulfex)",
+        "dose_per_tank_15l": "35-40 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 7,
+        "application_notes": "Excellent control of surface powdery mildew mycelium."
+      },
+      {
+        "name": "Hexaconazole 5% EC (Contaf)",
+        "dose_per_tank_15l": "15-20 ml per 15L tank",
+        "dose_per_acre": "250 ml in 200L water",
+        "est_cost_inr": "₹50 - ₹70 per tank (₹350/acre)",
+        "phi_days": 15,
+        "application_notes": "Systemic triazole with quick knock-down action."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Potassium Bicarbonate / Baking Soda formulation",
+        "dose_per_tank_15l": "40 g per 15L tank + 10 ml vegetable oil",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹20 - ₹35 per tank (₹150/acre)",
+        "phi_days": 0,
+        "application_notes": "Alkaline solution disrupts fungal cell membranes."
+      }
+    ],
+    "organic_remedies": [
+      "Spray Baking Soda + vegetable oil emulsifier; prune overly dense canopy."
+    ],
+    "chemical_remedies": [
+      "Spray Wettable Sulphur 80% @ 35-40 g per 15L tank.",
+      "Spray Hexaconazole 5% EC @ 15-20 ml per 15L tank."
+    ],
+    "preventive_practices": [
+      "Avoid over-dense seeding; allow sunlight penetration."
+    ],
+    "tanki_quick_dose": "Sulfex 40g OR Contaf 15ml per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "15°C - 22°C",
+      "humidity_threshold": "> 70%",
+      "leaf_wetness_hours": "Dry sunny days with cool humid nights"
+    }
+  },
+  "Wheat___healthy": {
+    "crop": "Wheat",
+    "disease": "Healthy Crop",
+    "pathogen": "None (Healthy)",
+    "severity": "Low",
+    "severity_gauge": "green",
+    "symptoms": "Clean green leaves with erect stature and no rust pustules or powdery patches.",
+    "symptoms_hi": "स्वस्थ हरी पत्तियां, बिना किसी रतुआ या सफेद धब्बे के।",
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive)",
+        "dose_per_tank_15l": "30-35 ml per 15L tank",
+        "dose_per_acre": "400-500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Routine bio-spray to keep foliage pest-free."
+      }
+    ],
+    "organic_remedies": [
+      "Maintain optimal irrigation at crown root initiation (CRI) and flowering."
+    ],
+    "chemical_remedies": [
+      "No chemical treatment required."
+    ],
+    "preventive_practices": [
+      "Monitor weekly for any rust pustules during cool foggy days."
+    ],
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!",
+    "weather_triggers": {}
+  },
+  "Cotton___Bacterial_Blight": {
+    "crop": "Cotton",
+    "disease": "Bacterial Blight (Angular Leaf Spot / Blackarm)",
+    "pathogen": "Xanthomonas citri pv. malvacearum - Bacteria",
+    "severity": "High",
+    "severity_gauge": "red",
+    "symptoms": "Angular, water-soaked lesions bounded by leaf veinlets turning dark reddish-brown to black.",
+    "symptoms_hi": "कपास की पत्तियों पर नसों के बीच कोणीय काले-भूरे धब्बे (कोणीय पत्ती धब्बा)।",
+    "cibrc_chemical": [
+      {
+        "name": "Copper Oxychloride 50% WP (Blitox) + Streptocycline",
+        "dose_per_tank_15l": "35 g Blitox + 2 g Streptocycline per 15L tank",
+        "dose_per_acre": "500 g + 25 g in 200L water",
+        "est_cost_inr": "₹65 - ₹85 per tank (₹450/acre)",
+        "phi_days": 14,
+        "application_notes": "Synergistic bactericide spray covering both upper and lower leaf surface."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Pseudomonas fluorescens 1.5% WP",
+        "dose_per_tank_15l": "50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Apply biocontrol agent before monsoon showers."
+      }
+    ],
+    "organic_remedies": [
+      "Spray Pseudomonas fluorescens; collect and burn fallen infected leaves and stems."
+    ],
+    "chemical_remedies": [
+      "Spray Copper Oxychloride 50% WP @ 35g + Streptocycline @ 2g per 15L tank."
+    ],
+    "preventive_practices": [
+      "Acid-delint seed before sowing; use resistant Bt hybrids."
+    ],
+    "tanki_quick_dose": "Blitox 35g + Streptocycline 2g per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "28°C - 34°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "Intermittent monsoon showers with heavy wind splashing"
+    }
+  },
+  "Cotton___Leaf_Curl_Virus": {
+    "crop": "Cotton",
+    "disease": "Cotton Leaf Curl Virus (CLCuV)",
+    "pathogen": "Cotton Leaf Curl Begomovirus (Transmitted by Whitefly Bemisia tabaci)",
+    "severity": "Critical",
+    "severity_gauge": "red",
+    "symptoms": "Upward or downward curling of leaves, vein thickening, and leaf enations (cup-shaped outgrowths) on underside.",
+    "symptoms_hi": "पत्तियों का ऊपर या नीचे की ओर मुड़ना, नसों का मोटा होना और नीचे प्याले जैसी संरचना (मरोड़िया)।",
+    "cibrc_chemical": [
+      {
+        "name": "Diafenthiuron 50% WP (Pegasus)",
+        "dose_per_tank_15l": "18-20 g per 15L tank",
+        "dose_per_acre": "250 g in 200L water",
+        "est_cost_inr": "₹70 - ₹95 per tank (₹480/acre)",
+        "phi_days": 21,
+        "application_notes": "Knockdown of whitefly vector colonies feeding on leaf underside."
+      },
+      {
+        "name": "Afidopyropen 50 g/L DC (Sefina)",
+        "dose_per_tank_15l": "30 ml per 15L tank",
+        "dose_per_acre": "400 ml in 200L water",
+        "est_cost_inr": "₹90 - ₹120 per tank (₹750/acre)",
+        "phi_days": 15,
+        "application_notes": "Immediate paralysis of whitefly feeding mechanisms."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "45-50 ml per 15L tank",
+        "dose_per_acre": "600 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Repels whiteflies and disrupts egg-laying cycles."
+      },
+      {
+        "name": "Install Yellow Sticky Traps",
+        "dose_per_tank_15l": "10-12 traps per acre",
+        "dose_per_acre": "10-12 traps per acre",
+        "est_cost_inr": "₹150 per acre total",
+        "phi_days": 0,
+        "application_notes": "Physical monitoring and mass trapping of adult whiteflies."
+      }
+    ],
+    "organic_remedies": [
+      "Install 10-12 yellow sticky traps per acre at canopy height.",
+      "Spray 5% Neem Seed Kernel Extract (NSKE) or Neem Oil 10,000 PPM.",
+      "Uproot and bury severely stunted viral plants immediately to halt field spread."
+    ],
+    "chemical_remedies": [
+      "Spray Diafenthiuron 50% WP @ 18-20 g per 15L tank.",
+      "Spray Sefina (Afidopyropen) @ 30 ml per 15L tank for heavy whitefly infestations."
+    ],
+    "preventive_practices": [
+      "Sow CLCuD-tolerant hybrids; eradicate weed hosts like Abutilon indicum from field margins."
+    ],
+    "tanki_quick_dose": "Pegasus 18g OR Neem Oil 50ml per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "30°C - 38°C",
+      "humidity_threshold": "60% - 75%",
+      "leaf_wetness_hours": "Dry hot spells promoting rapid whitefly multiplication"
+    }
+  },
+  "Cotton___Bollworm_Damage": {
+    "crop": "Cotton",
+    "disease": "Bollworm & Foliar Caterpillars Damage",
+    "pathogen": "Helicoverpa armigera / Spodoptera litura (Insect Pests)",
+    "severity": "Critical",
+    "severity_gauge": "red",
+    "symptoms": "Irregular chewed holes on leaves, flared bracts ('square drop'), and bore holes plugged with caterpillar excreta.",
+    "symptoms_hi": "पत्तियों में बड़े कटे-फटे छेद और गूलर/फूलों में छेद (इल्ली / सुंडी का प्रकोप)।",
+    "cibrc_chemical": [
+      {
+        "name": "Chlorantraniliprole 18.5% SC (Coragen)",
+        "dose_per_tank_15l": "6 ml per 15L tank",
+        "dose_per_acre": "60 ml in 200L water",
+        "est_cost_inr": "₹80 - ₹110 per tank (₹600/acre)",
+        "phi_days": 21,
+        "application_notes": "Long-lasting ingestion and contact control against all larval instars."
+      },
+      {
+        "name": "Emamectin Benzoate 5% SG (Proclaim)",
+        "dose_per_tank_15l": "8-10 g per 15L tank",
+        "dose_per_acre": "100 g in 200L water",
+        "est_cost_inr": "₹60 - ₹85 per tank (₹450/acre)",
+        "phi_days": 14,
+        "application_notes": "Stomach action paralyzing caterpillar feeding within 2 hours."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Bacillus thuringiensis kurstaki (Bt) 5% WP",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "400 g in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Spray late evening when young larvae feed actively."
+      },
+      {
+        "name": "Pheromone Traps for Helicoverpa / Spodoptera",
+        "dose_per_tank_15l": "5 traps per acre",
+        "dose_per_acre": "5 traps per acre",
+        "est_cost_inr": "₹120 per acre",
+        "phi_days": 0,
+        "application_notes": "Monitor moth catches to time spray applications."
+      }
+    ],
+    "organic_remedies": [
+      "Install 5 pheromone traps per acre for pest monitoring.",
+      "Spray Bacillus thuringiensis (Bt formulation) @ 30g/15L tank.",
+      "Release Trichogramma egg parasitoids @ 60,000/acre at flower bud stage."
+    ],
+    "chemical_remedies": [
+      "Spray Coragen (Chlorantraniliprole 18.5% SC) @ 6 ml per 15L tank.",
+      "Spray Emamectin Benzoate 5% SG @ 8-10 g per 15L tank."
+    ],
+    "preventive_practices": [
+      "Avoid excess nitrogen; plant marigold or castor as trap crops on borders."
+    ],
+    "tanki_quick_dose": "Coragen 6ml OR Proclaim 10g per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "26°C - 35°C",
+      "humidity_threshold": "> 65%",
+      "leaf_wetness_hours": "Cloudy post-monsoon weather accelerating moth oviposition"
+    }
+  },
+  "Cotton___healthy": {
+    "crop": "Cotton",
+    "disease": "Healthy Crop",
+    "pathogen": "None (Healthy)",
+    "severity": "Low",
+    "severity_gauge": "green",
+    "symptoms": "Broad green leaves without angular water spots, curling, or chewed holes.",
+    "symptoms_hi": "स्वस्थ और चौड़ी हरी पत्तियां, बिना किसी मरोड़िया या कीड़े के छेद के।",
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive)",
+        "dose_per_tank_15l": "35 ml per 15L tank",
+        "dose_per_acre": "450 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Routine bio-spray to keep foliage pest-free."
+      }
+    ],
+    "organic_remedies": [
+      "Apply foliar spray of 19:19:19 or Jeevamrut to support vegetative flush."
+    ],
+    "chemical_remedies": [
+      "No chemical treatment required."
+    ],
+    "preventive_practices": [
+      "Check undersides of leaves twice weekly for early whitefly or aphid signs."
+    ],
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!",
+    "weather_triggers": {}
+  },
+  "Sugarcane___Red_Rot": {
+    "crop": "Sugarcane",
+    "disease": "Red Rot",
+    "pathogen": "Colletotrichum falcatum - Fungus",
+    "severity": "Critical",
+    "severity_gauge": "red",
+    "symptoms": "Third or fourth leaf from top yellows and withers; split midrib shows blood-red discoloration with white transverse bands and alcoholic odor.",
+    "symptoms_hi": "गन्ने की बीच की नस में लाल रंग के धब्बे और तना चीरने पर सफेद पट्टियों के साथ लाल सड़ांध (लाल सड़न)।",
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 50% WP (Bavistin)",
+        "dose_per_tank_15l": "30 g per 15L tank (sett treatment / soil drench)",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 30,
+        "application_notes": "Soak planting setts for 15 minutes before planting to eliminate seed-borne inoculum."
+      },
+      {
+        "name": "Thiophanate Methyl 70% WP (Roko)",
+        "dose_per_tank_15l": "25 g per 15L tank",
+        "dose_per_acre": "400 g in 200L water",
+        "est_cost_inr": "₹60 - ₹80 per tank (₹450/acre)",
+        "phi_days": 28,
+        "application_notes": "Foliar and root zone drenching at early midrib infection."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "60 g per 15L tank",
+        "dose_per_acre": "2.5 kg mixed with 100 kg FYM per acre",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Soil application during planting; aggressively colonizes root rhizosphere."
+      }
+    ],
+    "organic_remedies": [
+      "Treat seed setts with Trichoderma viride culture (10g/L water) for 30 minutes.",
+      "Uproot entire affected stool along with roots and burn outside the field."
+    ],
+    "chemical_remedies": [
+      "Sett dip in Carbendazim 50% WP @ 2g/L or Thiophanate Methyl @ 1.5g/L.",
+      "Spray Thiophanate Methyl @ 25g per 15L tank on surrounding foliage."
+    ],
+    "preventive_practices": [
+      "Never take ratoon crops from an infected sugarcane plot.",
+      "Use certified red-rot resistant varieties (e.g. Co 0238 substitutes like Co 15023, Co 0118)."
+    ],
+    "tanki_quick_dose": "Bavistin 30g OR Roko 25g per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "28°C - 32°C",
+      "humidity_threshold": "> 90%",
+      "leaf_wetness_hours": "Waterlogged fields following heavy monsoon rains"
+    }
+  },
+  "Sugarcane___Rust": {
+    "crop": "Sugarcane",
+    "disease": "Sugarcane Rust",
+    "pathogen": "Puccinia melanocephala - Fungus",
+    "severity": "Medium",
+    "severity_gauge": "yellow",
+    "symptoms": "Small elongated yellowish spots turning reddish-brown to dark brown powdery pustules on both leaf surfaces.",
+    "symptoms_hi": "गन्ने की पत्तियों पर छोटे पीले-भूरे रतुआ जैसे धब्बे।",
+    "cibrc_chemical": [
+      {
+        "name": "Mancozeb 75% WP",
+        "dose_per_tank_15l": "35-40 g per 15L tank",
+        "dose_per_acre": "600 g in 200L water",
+        "est_cost_inr": "₹45 - ₹60 per tank (₹300/acre)",
+        "phi_days": 15,
+        "application_notes": "Foliar coverage at first symptom onset."
+      },
+      {
+        "name": "Propiconazole 25% EC",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹65 - ₹85 per tank (₹450/acre)",
+        "phi_days": 21,
+        "application_notes": "Systemic eradication of rust pustules."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Suppresses rust spore multiplication."
+      }
+    ],
+    "organic_remedies": [
+      "Spray Trichoderma viride; remove lower dried leaves to improve air circulation."
+    ],
+    "chemical_remedies": [
+      "Spray Mancozeb 75% WP @ 35g per 15L tank.",
+      "Spray Propiconazole 25% EC @ 15 ml per 15L tank."
+    ],
+    "preventive_practices": [
+      "Avoid over-dense row spacing; strip dry trash from cane stalks."
+    ],
+    "tanki_quick_dose": "Mancozeb 40g OR Propiconazole 15ml per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 26°C",
+      "humidity_threshold": "> 80%",
+      "leaf_wetness_hours": "High relative humidity with cool night breezes"
+    }
+  },
+  "Sugarcane___healthy": {
+    "crop": "Sugarcane",
+    "disease": "Healthy Crop",
+    "pathogen": "None (Healthy)",
+    "severity": "Low",
+    "severity_gauge": "green",
+    "symptoms": "Lush long green blades with strong white midribs and solid stout stalks.",
+    "symptoms_hi": "स्वस्थ हरी पत्तियां, बिना किसी लाल धब्बे या रतुआ के।",
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive)",
+        "dose_per_tank_15l": "35 ml per 15L tank",
+        "dose_per_acre": "500 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Routine bio-spray to keep foliage pest-free."
+      }
+    ],
+    "organic_remedies": [
+      "Apply earthing up and trash mulching for soil moisture conservation."
+    ],
+    "chemical_remedies": [
+      "No chemical treatment required."
+    ],
+    "preventive_practices": [
+      "Monitor cane tillers periodically for early shoot borer."
+    ],
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!",
+    "weather_triggers": {}
+  },
+  "Mustard___White_Rust": {
+    "crop": "Mustard",
+    "disease": "White Rust (Blister)",
+    "pathogen": "Albugo candida - Oomycete / Fungus",
+    "severity": "High",
+    "severity_gauge": "red",
+    "symptoms": "Prominent white or creamy-yellow raised blisters/pustules on underside of leaves; floral distortion ('staghead').",
+    "symptoms_hi": "सरसों की पत्तियों की निचली सतह पर सफेद फफोले जैसे धब्बे और फूलों का मुड़ना (सफेद रतुआ)।",
+    "cibrc_chemical": [
+      {
+        "name": "Metalaxyl 8% + Mancozeb 64% WP (Ridomil Gold)",
+        "dose_per_tank_15l": "35-40 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹75 - ₹95 per tank (₹550/acre)",
+        "phi_days": 21,
+        "application_notes": "Curative systemic oomycete inhibitor. Spray at first blister sight."
+      },
+      {
+        "name": "Mancozeb 75% WP (Dithane M-45)",
+        "dose_per_tank_15l": "35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹40 - ₹55 per tank (₹300/acre)",
+        "phi_days": 14,
+        "application_notes": "Protective contact spray against secondary spread."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "45 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Suppresses oomycete spore germination."
+      }
+    ],
+    "organic_remedies": [
+      "Spray Trichoderma viride; pick off and destroy deformed floral stagheads."
+    ],
+    "chemical_remedies": [
+      "Spray Ridomil Gold (Metalaxyl + Mancozeb) @ 35g per 15L tank.",
+      "Spray Mancozeb 75% WP @ 35g per 15L tank."
+    ],
+    "preventive_practices": [
+      "Complete sowing by October 15-25 to escape peak white rust incidence.",
+      "Use certified varieties like Giriraj, RH-749, or NRCHB 101."
+    ],
+    "tanki_quick_dose": "Ridomil Gold 35g OR Mancozeb 35g per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "12°C - 18°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "Cloudy, cool winter mornings with persistent fog in December-January"
+    }
+  },
+  "Mustard___Alternaria_Blight": {
+    "crop": "Mustard",
+    "disease": "Alternaria Leaf Blight",
+    "pathogen": "Alternaria brassicae / Alternaria brassicicola - Fungus",
+    "severity": "High",
+    "severity_gauge": "red",
+    "symptoms": "Concentric target-like circular brown-black spots on leaves, stems, and seed pods (siliquae).",
+    "symptoms_hi": "सरसों की पत्तियों और फलियों पर गोल काले-भूरे छल्लेदार धब्बे (अल्टरनेरिया झुलसा)।",
+    "cibrc_chemical": [
+      {
+        "name": "Iprodione 50% WP (Rovral)",
+        "dose_per_tank_15l": "30 g per 15L tank",
+        "dose_per_acre": "400 g in 200L water",
+        "est_cost_inr": "₹70 - ₹90 per tank (₹500/acre)",
+        "phi_days": 15,
+        "application_notes": "High efficacy against Alternaria leaf and pod spot."
+      },
+      {
+        "name": "Mancozeb 75% WP",
+        "dose_per_tank_15l": "35-40 g per 15L tank",
+        "dose_per_acre": "500-600 g in 200L water",
+        "est_cost_inr": "₹40 - ₹55 per tank (₹300/acre)",
+        "phi_days": 14,
+        "application_notes": "Spray at 45 and 60 days after sowing."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma harzianum 1% WP",
+        "dose_per_tank_15l": "45 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Apply bio-fungicide preventively before pod formation."
+      }
+    ],
+    "organic_remedies": [
+      "Spray Trichoderma harzianum; avoid overhead sprinkler irrigation during peak flowering."
+    ],
+    "chemical_remedies": [
+      "Spray Iprodione 50% WP @ 30g per 15L tank.",
+      "Spray Mancozeb 75% WP @ 35-40g per 15L tank."
+    ],
+    "preventive_practices": [
+      "Seed treatment with Apron 35 SD or Thiram @ 3g/kg seed."
+    ],
+    "tanki_quick_dose": "Mancozeb 40g OR Rovral 30g per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "18°C - 24°C",
+      "humidity_threshold": "> 80%",
+      "leaf_wetness_hours": "Intermittent winter rains followed by bright sunshine"
+    }
+  },
+  "Mustard___healthy": {
+    "crop": "Mustard",
+    "disease": "Healthy Crop",
+    "pathogen": "None (Healthy)",
+    "severity": "Low",
+    "severity_gauge": "green",
+    "symptoms": "Bright green broad leaves without white blisters or brown concentric rings.",
+    "symptoms_hi": "स्वस्थ हरी पत्तियां, बिना किसी सफेद छाले या काले धब्बे के।",
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive)",
+        "dose_per_tank_15l": "35 ml per 15L tank",
+        "dose_per_acre": "450 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Routine bio-spray to keep foliage pest-free."
+      }
+    ],
+    "organic_remedies": [
+      "Ensure balanced sulphur nutrition (Gypsum or Bentonite Sulphur)."
+    ],
+    "chemical_remedies": [
+      "No chemical treatment required."
+    ],
+    "preventive_practices": [
+      "Monitor mustard aphid (mohola) colonies on tender shoots in January."
+    ],
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!",
+    "weather_triggers": {}
+  },
+  "Chilli___Leaf_Curl": {
+    "crop": "Chilli",
+    "disease": "Chilli Leaf Curl Virus (ChLCV / Murda Rog)",
+    "pathogen": "Chilli Leaf Curl Begomovirus (Transmitted by Whitefly / Thrips / Mites)",
+    "severity": "Critical",
+    "severity_gauge": "red",
+    "symptoms": "Severe puckering and upward/downward curling of leaves ('boat-shaped'), stunted bushy shoots, and flower drop.",
+    "symptoms_hi": "पत्तियों का सिकुड़ना, नाव की तरह मुड़ना और पौधों का बौना होना (मरोड़िया या चुर्रा-मुर्रा रोग)।",
+    "cibrc_chemical": [
+      {
+        "name": "Diafenthiuron 50% WP (Pegasus)",
+        "dose_per_tank_15l": "18-20 g per 15L tank",
+        "dose_per_acre": "250 g in 200L water",
+        "est_cost_inr": "₹70 - ₹95 per tank (₹480/acre)",
+        "phi_days": 15,
+        "application_notes": "Effective against both thrips and whitefly vectors."
+      },
+      {
+        "name": "Spinetoram 11.7% SC (Delegate)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "180 ml in 200L water",
+        "est_cost_inr": "₹95 - ₹125 per tank (₹750/acre)",
+        "phi_days": 7,
+        "application_notes": "Top-tier control for thrips causing upward leaf curl."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Azadirachtin)",
+        "dose_per_tank_15l": "45-50 ml per 15L tank",
+        "dose_per_acre": "600 ml in 200L water",
+        "est_cost_inr": "₹35 - ₹50 per tank (₹250/acre)",
+        "phi_days": 0,
+        "application_notes": "Spray weekly on underside of chilli canopy."
+      },
+      {
+        "name": "Blue & Yellow Sticky Traps",
+        "dose_per_tank_15l": "15 traps per acre (Blue for thrips, Yellow for whitefly)",
+        "dose_per_acre": "15 traps per acre",
+        "est_cost_inr": "₹180 per acre",
+        "phi_days": 0,
+        "application_notes": "Mass-trap flying vectors before virus transmission."
+      }
+    ],
+    "organic_remedies": [
+      "Install Blue and Yellow sticky traps (15/acre) at crop height.",
+      "Spray Neem Oil 10,000 PPM @ 50ml/15L tank every 7 days.",
+      "Spray fermented sour buttermilk (chaas) @ 500ml per 15L tank."
+    ],
+    "chemical_remedies": [
+      "Spray Pegasus (Diafenthiuron 50% WP) @ 18-20 g per 15L tank.",
+      "Spray Delegate (Spinetoram 11.7% SC) @ 15 ml per 15L tank for thrips."
+    ],
+    "preventive_practices": [
+      "Plant 2-3 border rows of maize or jowar as a physical barrier against insect vectors."
+    ],
+    "tanki_quick_dose": "Pegasus 18g OR Delegate 15ml per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "28°C - 36°C",
+      "humidity_threshold": "40% - 65%",
+      "leaf_wetness_hours": "Dry warm conditions accelerating thrips and mite reproduction"
+    }
+  },
+  "Chilli___Anthracnose_Dieback": {
+    "crop": "Chilli",
+    "disease": "Anthracnose & Fruit Rot (Dieback)",
+    "pathogen": "Colletotrichum capsici - Fungus",
+    "severity": "High",
+    "severity_gauge": "red",
+    "symptoms": "Circular sunken spots on ripe fruits with black concentric acervuli rings; tips of branches wither from top down (dieback).",
+    "symptoms_hi": "शाखाओं का ऊपर से नीचे की ओर सूखना और फलों पर काले धंसे हुए गोल धब्बे (डाइबैक / फल सड़न)।",
+    "cibrc_chemical": [
+      {
+        "name": "Azoxystrobin 18.2% + Difenoconazole 11.4% SC (Amistar Top)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹85 - ₹110 per tank (₹650/acre)",
+        "phi_days": 7,
+        "application_notes": "Superior systemic eradication of fruit rot and twig dieback."
+      },
+      {
+        "name": "Copper Oxychloride 50% WP",
+        "dose_per_tank_15l": "35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹60 per tank (₹300/acre)",
+        "phi_days": 10,
+        "application_notes": "Protective copper barrier on fruits and foliage."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma viride 1% WP",
+        "dose_per_tank_15l": "50 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-protective spray at flowering and fruit set."
+      }
+    ],
+    "organic_remedies": [
+      "Spray Trichoderma viride; clip off and burn dried twigs (dieback shoots)."
+    ],
+    "chemical_remedies": [
+      "Spray Amistar Top (Azoxystrobin + Difenoconazole) @ 15 ml per 15L tank.",
+      "Spray Copper Oxychloride 50% WP @ 35 g per 15L tank."
+    ],
+    "preventive_practices": [
+      "Treat seeds with Thiram @ 3g/kg; avoid overhead irrigation during fruiting."
+    ],
+    "tanki_quick_dose": "Amistar Top 15ml OR Blitox 35g per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "26°C - 32°C",
+      "humidity_threshold": "> 80%",
+      "leaf_wetness_hours": "Heavy monsoon rains followed by warm sunny afternoons"
+    }
+  },
+  "Chilli___healthy": {
+    "crop": "Chilli",
+    "disease": "Healthy Crop",
+    "pathogen": "None (Healthy)",
+    "severity": "Low",
+    "severity_gauge": "green",
+    "symptoms": "Dark glossy green flat leaves with healthy flowers and firm fruit set.",
+    "symptoms_hi": "चमकदार स्वस्थ हरी पत्तियां, बिना किसी मरोड़िया या फल सड़न के।",
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive)",
+        "dose_per_tank_15l": "35 ml per 15L tank",
+        "dose_per_acre": "450 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Routine bio-spray to keep foliage pest-free."
+      }
+    ],
+    "organic_remedies": [
+      "Foliar spray with Seaweed extract or Jeevamrut every 15 days."
+    ],
+    "chemical_remedies": [
+      "No chemical treatment required."
+    ],
+    "preventive_practices": [
+      "Maintain clean weeding around chilli ridges."
+    ],
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!",
+    "weather_triggers": {}
+  },
+  "Onion___Purple_Blotch": {
+    "crop": "Onion",
+    "disease": "Purple Blotch",
+    "pathogen": "Alternaria porri - Fungus",
+    "severity": "High",
+    "severity_gauge": "red",
+    "symptoms": "Small sunken water-soaked spots with distinct purple center and yellow halo expanding down the onion leaves.",
+    "symptoms_hi": "प्याज़ की पत्तियों पर बीच में बैंगनी और किनारे पीले रंग के अंडाकार धब्बे (बैंगनी धब्बा रोग)।",
+    "cibrc_chemical": [
+      {
+        "name": "Difenoconazole 25% EC (Score)",
+        "dose_per_tank_15l": "15 ml per 15L tank",
+        "dose_per_acre": "200 ml in 200L water",
+        "est_cost_inr": "₹75 - ₹95 per tank (₹500/acre)",
+        "phi_days": 14,
+        "application_notes": "MANDATORY: Add a non-ionic sticker/spreader (Sandovit / Apsa-80 @ 10ml/tank) due to waxy onion leaves."
+      },
+      {
+        "name": "Mancozeb 75% WP",
+        "dose_per_tank_15l": "35-40 g per 15L tank",
+        "dose_per_acre": "500-600 g in 200L water",
+        "est_cost_inr": "₹40 - ₹55 per tank (₹300/acre)",
+        "phi_days": 15,
+        "application_notes": "Protective contact spray across foliar canopy."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Trichoderma harzianum 1% WP",
+        "dose_per_tank_15l": "45 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Bio-fungicide preventive for leaf blight protection."
+      }
+    ],
+    "organic_remedies": [
+      "Foliar spray with Trichoderma harzianum at 45g/15L tank.",
+      "Always mix with soap/detergent (sticker) so spray clings to waxy onion foliage."
+    ],
+    "chemical_remedies": [
+      "Spray Score (Difenoconazole 25% EC) @ 15 ml per 15L tank + 10ml sticker.",
+      "Spray Mancozeb 75% WP @ 35-40 g per 15L tank + sticker."
+    ],
+    "preventive_practices": [
+      "Maintain raised bed drainage to avoid standing water around onion bulbs."
+    ],
+    "tanki_quick_dose": "Score 15ml + Sticker 10ml per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "25°C - 30°C",
+      "humidity_threshold": "> 85%",
+      "leaf_wetness_hours": "Warm humid weather with dew and morning fog"
+    }
+  },
+  "Onion___Stemphylium_Blight": {
+    "crop": "Onion",
+    "disease": "Stemphylium Leaf Blight",
+    "pathogen": "Stemphylium vesicarium - Fungus",
+    "severity": "Medium",
+    "severity_gauge": "yellow",
+    "symptoms": "Small light yellow to pale brown spots that coalesce into extended dark brown foliar blight from leaf tips.",
+    "symptoms_hi": "पत्तियों की नोक से शुरू होकर नीचे की ओर बढ़ता हुआ पीला-भूरा झुलसा रोग।",
+    "cibrc_chemical": [
+      {
+        "name": "Carbendazim 12% + Mancozeb 63% WP (Saaf)",
+        "dose_per_tank_15l": "30-35 g per 15L tank",
+        "dose_per_acre": "500 g in 200L water",
+        "est_cost_inr": "₹45 - ₹65 per tank (₹350/acre)",
+        "phi_days": 15,
+        "application_notes": "Apply with sticking agent (10ml sticker/tank) for maximum retention."
+      }
+    ],
+    "cibrc_organic": [
+      {
+        "name": "Pseudomonas fluorescens 1.5% WP",
+        "dose_per_tank_15l": "45 g per 15L tank",
+        "dose_per_acre": "1.0 kg in 200L water",
+        "est_cost_inr": "₹25 - ₹40 per tank (₹180/acre)",
+        "phi_days": 0,
+        "application_notes": "Foliar bio-agent spray."
+      }
+    ],
+    "organic_remedies": [
+      "Spray Pseudomonas fluorescens with organic wetting agent."
+    ],
+    "chemical_remedies": [
+      "Spray Saaf (Carbendazim + Mancozeb) @ 30-35g per 15L tank + sticker."
+    ],
+    "preventive_practices": [
+      "Avoid excessive sprinkler irrigation late in the evening."
+    ],
+    "tanki_quick_dose": "Saaf 30g + Sticker 10ml per 15L Tank (ढोलकी)",
+    "weather_triggers": {
+      "ideal_temp_range": "20°C - 28°C",
+      "humidity_threshold": "> 80%",
+      "leaf_wetness_hours": "Prolonged leaf wetness with cloudy periods"
+    }
+  },
+  "Onion___healthy": {
+    "crop": "Onion",
+    "disease": "Healthy Crop",
+    "pathogen": "None (Healthy)",
+    "severity": "Low",
+    "severity_gauge": "green",
+    "symptoms": "Upright, tubular waxy bluish-green leaves with healthy growing tips.",
+    "symptoms_hi": "स्वस्थ और खड़ी पत्तियां बिना किसी बैंगनी या पीले धब्बे के।",
+    "cibrc_chemical": [],
+    "cibrc_organic": [
+      {
+        "name": "Neem Oil 10,000 PPM (Preventive)",
+        "dose_per_tank_15l": "35 ml per 15L tank",
+        "dose_per_acre": "450 ml in 200L water",
+        "est_cost_inr": "₹30 - ₹45 per tank (₹200/acre)",
+        "phi_days": 0,
+        "application_notes": "Routine bio-spray to keep foliage pest-free."
+      }
+    ],
+    "organic_remedies": [
+      "Apply balanced potash and sulphur to support bulb swelling."
+    ],
+    "chemical_remedies": [
+      "No chemical treatment required."
+    ],
+    "preventive_practices": [
+      "Monitor for onion thrips (piliya) in leaf axils."
+    ],
+    "tanki_quick_dose": "No chemical needed. Crop leaf is healthy!",
+    "weather_triggers": {}
+  }
+}
