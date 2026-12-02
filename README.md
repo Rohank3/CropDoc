@@ -6,7 +6,7 @@
 
 ## 🌟 Key Real-World Features
 
-* **Expanded 62-Class Agricultural Pathology Taxonomy**:
+* **Indian & Benchmark Agricultural Pathology Taxonomy**:
   * **Indian Staples & Cash Crops**:
     * **Paddy / Rice**: Leaf Blast (*Magnaporthe oryzae*), Bacterial Leaf Blight (*Xanthomonas oryzae*), Brown Spot (*Bipolaris oryzae*), Healthy
     * **Wheat**: Yellow / Stripe Rust (*Puccinia striiformis*), Brown Leaf Rust (*Puccinia triticina*), Powdery Mildew, Healthy
@@ -33,7 +33,7 @@
   * **Pre-Harvest Interval (PHI)**: Clear safety waiting days before harvesting.
 
 * **APMC Mandi Commodity Market Tracker**:
-  * Supports optional live daily prices from India's Open Government Data (**Agmarknet / `data.gov.in`**) when `DATA_GOV_IN_API_KEY` is configured, with automatic fallback to a curated offline APMC reference dataset across key agricultural states (Punjab, Maharashtra, UP, MP, Gujarat, Rajasthan, AP).
+  * Queries live daily prices from India's Open Government Data (**Agmarknet / `data.gov.in`**) across agricultural states and districts with searchable Indian location and crop catalogs, clearly prompting for internet connectivity if Agmarknet cannot be reached rather than showing synthetic mock rates.
   * Displays Min, Max, and Modal Price in ₹/Quintal, daily arrival volumes (tonnes), price trend badges (▲/▼/▬), MSP benchmarks, and nearby mandi rate comparisons.
 
 * **Hybrid Agro-Weather & Spraying Advisory**:
@@ -62,9 +62,9 @@ CropDoc/
 │   │   │   ├── config.py          # Pydantic Settings (.env configuration)
 │   │   │   └── advisory.py        # CIBRC remedies & optional Gemini AI enrichment
 │   │   ├── data/
-│   │   │   └── remedies.json      # 62-class CIBRC remedies & 15L tanki dosages
+│   │   │   └── remedies.json      # CIBRC remedies & 15L tanki dosages
 │   │   ├── ml/
-│   │   │   ├── labels.py          # 62 pathology classes & Hindi names dictionary
+│   │   │   ├── labels.py          # Crop pathology classes & Hindi names dictionary
 │   │   │   ├── validator.py       # Stage 1 Fast CV leaf & blur filter (<50ms)
 │   │   │   ├── model.py           # Hierarchical model runner & Multimodal Gemini
 │   │   │   ├── train.py           # PyTorch local training pipeline

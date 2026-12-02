@@ -12,8 +12,21 @@ import { KisanProfileTab } from "@/components/KisanProfileTab";
 import { InstallBanner } from "@/components/InstallBanner";
 import { Language, DiagnosisResponse, SavedScan, LeafValidationResult } from "@/types";
 import { diagnoseCrop } from "@/lib/api";
-import { getSavedScansFromIndexedDB, requestPersistentStorage } from "@/lib/storage";
+import { diagnoseCropOffline, warmOfflineAiAssets } from "@/lib/offlineDiagnosis";
+import {
+  getCachedWeather,
+  getSavedScansFromIndexedDB,
+  requestPersistentStorage,
+  saveCachedWeather,
+} from "@/lib/storage";
 import { Sprout, AlertTriangle } from "lucide-react";
+
+function isNetworkOrServerOutage(err: unknown): boolean {
+  if (typeof navigator !== "undefined" && !navigator.onLine) return true;
+  if (err instanceof TypeError) return true;
+  const msg = err instanceof Error ? err.message : "";
+  return /(Failed to fetch|NetworkError|Load failed|HTTP 50[0234]|timeout|aborted|Backend API route not found)/i.test(msg);
+}
 
 export default function Home() {
   const [lang, setLang] = useState<Language>("en");
@@ -31,10 +44,27 @@ export default function Home() {
     });
   }, []);
 
-  // Request storage persistence and hydrate saved scan count after mount (avoids SSR hydration mismatch)
+  // Request storage persistence, hydrate saved scan count, and idle-warm offline ONNX assets
   React.useEffect(() => {
     void requestPersistentStorage();
     refreshSavedCount();
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === "function") {
+      const idleId = win.requestIdleCallback(() => {
+        void warmOfflineAiAssets();
+      }, { timeout: 3000 });
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+
+    const timerId = window.setTimeout(() => {
+      void warmOfflineAiAssets();
+    }, 1500);
+    return () => window.clearTimeout(timerId);
   }, [refreshSavedCount]);
 
   const handleAnalyze = async (
@@ -46,8 +76,10 @@ export default function Home() {
     setErrorMessage(null);
     setValidationError(null);
 
-    try {
-      const response = await diagnoseCrop(imageBlob, location);
+    const applyResponse = (response: DiagnosisResponse) => {
+      if (response.weather_context) {
+        saveCachedWeather(response.weather_context);
+      }
       if (response.status === "rejected") {
         setValidationError(response.validation);
         setDiagnosisResult(null);
@@ -56,8 +88,32 @@ export default function Home() {
         setActiveThumbnail(previewUrl);
         setValidationError(null);
       }
+    };
+
+    try {
+      const isOnline = typeof navigator === "undefined" || navigator.onLine;
+      if (!isOnline) {
+        const offlineResponse = await diagnoseCropOffline(imageBlob, getCachedWeather());
+        applyResponse(offlineResponse);
+        return;
+      }
+
+      try {
+        const response = await diagnoseCrop(imageBlob, location);
+        applyResponse(response);
+      } catch (onlineErr: unknown) {
+        if (!isNetworkOrServerOutage(onlineErr)) {
+          throw onlineErr;
+        }
+        // Seamless on-device fallback when live diagnostic server is unreachable or waking up
+        const offlineResponse = await diagnoseCropOffline(imageBlob, getCachedWeather());
+        applyResponse(offlineResponse);
+      }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to analyze leaf image. Ensure the backend server is running.";
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Unable to complete leaf diagnosis. Check your image or reconnect briefly to download offline AI assets.";
       setErrorMessage(msg);
     } finally {
       setIsAnalyzing(false);
@@ -128,7 +184,7 @@ export default function Home() {
               <p className="font-bold text-rose-950">Diagnostic Service Notice</p>
               <p>{errorMessage}</p>
               <p className="text-[11px] text-rose-700">
-                Tip: Run <code className="bg-rose-100 px-1 py-0.5 rounded font-mono">python -m uvicorn app.main:app --reload</code> inside <code className="bg-rose-100 px-1 py-0.5 rounded font-mono">backend/</code> to start the local model service.
+                Tip: If you are offline for the first time, open CropDoc briefly while connected so the on-device AI model finishes caching for field use.
               </p>
             </div>
           </div>

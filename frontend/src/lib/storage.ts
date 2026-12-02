@@ -1,10 +1,17 @@
-import { SavedScan, CropDiagnosis, AdvisoryData, WeatherTelemetry } from "@/types";
+import {
+  SavedScan,
+  CropDiagnosis,
+  AdvisoryData,
+  WeatherTelemetry,
+  WeatherData,
+} from "@/types";
 import { get, set, del } from "idb-keyval";
 
 const STORAGE_KEY = "cropdoc_saved_scans";
 const IDB_KEY = "cropdoc_scans_idb";
 const GUEST_PREFS_KEY = "cropdoc_guest_prefs";
 const CUSTOM_CROPS_KEY = "cropdoc_custom_crops";
+const WEATHER_CACHE_KEY = "cropdoc_weather_cache_v1";
 
 export interface GuestFarmPreferences {
   state: string;
@@ -256,5 +263,55 @@ export async function replaceLocalScans(scans: SavedScan[]): Promise<void> {
     await set(IDB_KEY, scans);
   } catch (err) {
     console.error("Failed to save scans into IndexedDB:", err);
+  }
+}
+
+export function saveCachedWeather(data: WeatherData): void {
+  if (typeof window === "undefined" || !data?.weather || data.field_offline_mode || data.is_fallback) {
+    return;
+  }
+  try {
+    localStorage.setItem(
+      WEATHER_CACHE_KEY,
+      JSON.stringify({
+        savedAt: Date.now(),
+        data,
+      })
+    );
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+export function getCachedWeather(): WeatherData | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(WEATHER_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { savedAt?: number; data?: WeatherData };
+    if (!parsed?.data?.weather || parsed.data.field_offline_mode || parsed.data.is_fallback) {
+      return null;
+    }
+    const formattedStamp = parsed.savedAt
+      ? new Date(parsed.savedAt).toLocaleString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : null;
+
+    return {
+      ...parsed.data,
+      field_offline_mode: true,
+      is_fallback: true,
+      cached_at: parsed.savedAt,
+      source: formattedStamp
+        ? `Last Synced Weather (${formattedStamp})`
+        : "Last Synced Weather",
+    };
+  } catch {
+    return null;
   }
 }

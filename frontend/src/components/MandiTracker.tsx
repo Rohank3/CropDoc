@@ -54,6 +54,7 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
   const [prices, setPrices] = useState<MandiPriceRecord[]>([]);
   const [isFallback, setIsFallback] = useState<boolean>(false);
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
+  const [upstreamDetail, setUpstreamDetail] = useState<string | null>(null);
   const [arrivalDate, setArrivalDate] = useState<string | null>(null);
   const [broadenedToState, setBroadenedToState] = useState<boolean>(false);
   const [dataSource, setDataSource] = useState<string>("");
@@ -158,6 +159,7 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
         setPrices([]);
         setIsFallback(true);
         setFallbackReason("browser_offline");
+        setUpstreamDetail(null);
         setErrorMsg(null);
         setIsLoading(false);
         return;
@@ -165,6 +167,7 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
 
       setIsLoading(true);
       setErrorMsg(null);
+      setUpstreamDetail(null);
       setIsBrowserOffline(false);
       try {
         const data = await fetchMandiPrices(
@@ -179,6 +182,7 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
         setPrices(data.prices || []);
         setIsFallback(data.is_fallback ?? false);
         setFallbackReason(data.fallback_reason || null);
+        setUpstreamDetail(data.upstream_detail || null);
         setArrivalDate(data.arrival_date || null);
         setBroadenedToState(Boolean(data.broadened_to_state));
         setDataSource(data.source || "");
@@ -304,7 +308,7 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
                   ? lang === "hi"
                     ? "लाइव डेटा जांचा जा रहा है..."
                     : "Checking Live Feed..."
-                  : isBrowserOffline || errorMsg || (isFallback && fallbackReason !== "api_key_not_configured")
+                  : isBrowserOffline || errorMsg || fallbackReason === "browser_offline" || fallbackReason === "network_error"
                     ? lang === "hi"
                       ? "इंटरनेट आवश्यक है"
                       : "Internet Required"
@@ -312,13 +316,17 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
                       ? lang === "hi"
                         ? "सर्वर API कुंजी आवश्यक"
                         : "Server Setup Needed"
-                      : arrivalDate
+                      : isFallback
                         ? lang === "hi"
-                          ? `लाइव Agmarknet (${arrivalDate})`
-                          : `Live Agmarknet (${arrivalDate})`
-                        : lang === "hi"
-                          ? "लाइव Agmarknet OGD"
-                          : "Live Agmarknet OGD"}
+                          ? "Agmarknet सर्वर व्यस्त"
+                          : "Agmarknet Unavailable"
+                        : arrivalDate
+                          ? lang === "hi"
+                            ? `लाइव Agmarknet (${arrivalDate})`
+                            : `Live Agmarknet (${arrivalDate})`
+                          : lang === "hi"
+                            ? "लाइव Agmarknet OGD"
+                            : "Live Agmarknet OGD"}
               </span>
             </div>
           </div>
@@ -430,7 +438,7 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
           className="p-8 sm:p-10 text-center rounded-3xl bg-white border border-amber-200 shadow-xs space-y-3"
         >
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 border border-amber-200 text-amber-700">
-            {fallbackReason === "api_key_not_configured" ? (
+            {fallbackReason === "api_key_not_configured" || fallbackReason === "upstream_unavailable" ? (
               <ShieldAlert className="w-6 h-6" />
             ) : (
               <WifiOff className="w-6 h-6" />
@@ -441,21 +449,31 @@ export function MandiTracker({ lang }: MandiTrackerProps) {
               ? lang === "hi"
                 ? "लाइव Agmarknet मंडी सेवा कॉन्फ़िगर नहीं है"
                 : "Live Agmarknet Feed Not Configured on Server"
-              : lang === "hi"
-                ? "लाइव मंडी भाव देखने के लिए इंटरनेट से जुड़ें"
-                : "Connect to the Internet to Access Live APMC Mandi Prices"}
+              : fallbackReason === "upstream_unavailable"
+                ? lang === "hi"
+                  ? "सरकारी Agmarknet (data.gov.in) सर्वर से अभी उत्तर नहीं मिला"
+                  : "Agmarknet (data.gov.in) Server Temporarily Slow or Unavailable"
+                : lang === "hi"
+                  ? "लाइव मंडी भाव देखने के लिए इंटरनेट से जुड़ें"
+                  : "Connect to the Internet to Access Live APMC Mandi Prices"}
           </h3>
           <p className="mx-auto max-w-md text-xs sm:text-sm text-stone-600 leading-relaxed">
             {fallbackReason === "api_key_not_configured"
               ? lang === "hi"
                 ? "गलत या पुराने भाव न दिखें इसलिए नकली डेटा हटा दिया गया है। बैकएंड सर्वर पर DATA_GOV_IN_API_KEY सेट करें।"
                 : "Hardcoded prices are disabled to avoid showing inaccurate rates. Configure DATA_GOV_IN_API_KEY on the backend service to enable live Agmarknet rates."
-              : lang === "hi"
-                ? "गलत या पुराने भाव से बचने के लिए हम केवल वास्तविक Agmarknet डेटा दिखाते हैं। कृपया इंटरनेट चालू करें और पुनः प्रयास करें।"
-                : "To avoid showing inaccurate or outdated rates, CropDoc only displays real Agmarknet market data. Please check your internet connection and retry."}
+              : fallbackReason === "upstream_unavailable"
+                ? lang === "hi"
+                  ? "आपका इंटरनेट जुड़ा है, लेकिन सरकारी Agmarknet API ने समय पर उत्तर नहीं दिया। नकली भाव नहीं दिखाए जा रहे—कृपया कुछ सेकंड बाद पुनः प्रयास करें।"
+                  : "Your device is online, but the government Agmarknet API did not respond in time. To avoid showing wrong rates, no fallback prices are shown—please retry in a moment."
+                : lang === "hi"
+                  ? "गलत या पुराने भाव से बचने के लिए हम केवल वास्तविक Agmarknet डेटा दिखाते हैं। कृपया इंटरनेट चालू करें और पुनः प्रयास करें।"
+                  : "To avoid showing inaccurate or outdated rates, CropDoc only displays real Agmarknet market data. Please check your internet connection and retry."}
           </p>
-          {errorMsg && fallbackReason === "network_error" && (
-            <p className="text-[11px] text-stone-500">{errorMsg}</p>
+          {(upstreamDetail || (errorMsg && fallbackReason === "network_error")) && (
+            <p className="text-[11px] text-stone-500 font-mono">
+              {upstreamDetail || errorMsg}
+            </p>
           )}
           <button
             type="button"

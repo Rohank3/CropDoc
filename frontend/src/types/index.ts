@@ -93,6 +93,7 @@ export interface WeatherData {
   status?: string;
   is_fallback?: boolean;
   field_offline_mode?: boolean;
+  cached_at?: number;
   source?: string;
   location: {
     city?: string;
@@ -207,6 +208,7 @@ export interface MandiPricesResponse {
   status: string;
   is_fallback?: boolean;
   fallback_reason?: string | null;
+  upstream_detail?: string | null;
   source?: string;
   arrival_date?: string | null;
   broadened_to_state?: boolean;

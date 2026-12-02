@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   CloudSun,
   Droplets,
@@ -14,10 +14,12 @@ import {
   Loader2,
   WifiOff,
   Clock,
+  RefreshCw,
 } from "lucide-react";
 import { WeatherData, Language, LocationSearchResult } from "@/types";
 import { translations } from "@/lib/i18n";
 import { fetchAgroWeather } from "@/lib/api";
+import { getCachedWeather, saveCachedWeather } from "@/lib/storage";
 import { LocationCombobox } from "./LocationCombobox";
 
 interface WeatherCardProps {
@@ -30,7 +32,10 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(initialData || null);
   const [loading, setLoading] = useState<boolean>(!initialData);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [offlineUnavailableReason, setOfflineUnavailableReason] = useState<"offline" | "upstream_error" | null>(null);
+  const [upstreamDetailMsg, setUpstreamDetailMsg] = useState<string | null>(null);
   const [cityInput, setCityInput] = useState<string>("");
+  const lastQueryRef = useRef<{ lat?: number; lon?: number; city?: string; label?: string } | null>(null);
   const [activeLocationName, setActiveLocationName] = useState<string>(
     initialData?.location.city
       ? `${initialData.location.city}, ${initialData.location.country}`
@@ -39,12 +44,53 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
 
   const agroAdvisory = weatherData?.agro_risk_assessment || weatherData?.agro_advisory;
 
+  const isTransportFailure = (err: unknown): boolean => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) return true;
+    if (err instanceof TypeError) return true;
+    const msg = err instanceof Error ? err.message : "";
+    return /(Failed to fetch|Weather service unavailable|Unable to reach OpenWeatherMap|Live weather service|Live weather upstream|HTTP 50[0234]|NetworkError|Load failed|not found \(404\))/i.test(msg);
+  };
+
+  const applyOfflineWeatherFallback = (upstreamDetail?: string) => {
+    const cached = getCachedWeather();
+    if (cached) {
+      setWeatherData(cached);
+      setOfflineUnavailableReason(null);
+      setUpstreamDetailMsg(null);
+      setActiveLocationName(
+        cached.location.city
+          ? `${cached.location.city}, ${cached.location.country || "IN"}`
+          : "Last Synced Farm Location"
+      );
+      return;
+    }
+
+    setWeatherData(null);
+    const offline = typeof navigator !== "undefined" && !navigator.onLine;
+    setOfflineUnavailableReason(offline ? "offline" : "upstream_error");
+    setUpstreamDetailMsg(!offline && upstreamDetail ? upstreamDetail : null);
+  };
+
   const loadWeatherByCoords = (lat: number, lon: number, customLabel?: string) => {
+    lastQueryRef.current = { lat, lon, label: customLabel };
     setLoading(true);
     setErrorMsg(null);
+    setOfflineUnavailableReason(null);
+    setUpstreamDetailMsg(null);
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      applyOfflineWeatherFallback();
+      setLoading(false);
+      return;
+    }
     fetchAgroWeather({ lat, lon })
       .then((data) => {
+        if (data.field_offline_mode || data.is_fallback) {
+          applyOfflineWeatherFallback();
+          return;
+        }
         setWeatherData(data);
+        setOfflineUnavailableReason(null);
+        saveCachedWeather(data);
         if (customLabel) {
           setActiveLocationName(customLabel);
         } else {
@@ -56,26 +102,59 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
         }
       })
       .catch((err) => {
-        setErrorMsg(err.message);
+        if (isTransportFailure(err)) {
+          applyOfflineWeatherFallback(err instanceof Error ? err.message : undefined);
+        } else {
+          setErrorMsg(err instanceof Error ? err.message : "Weather unavailable");
+        }
       })
       .finally(() => setLoading(false));
   };
 
   const loadWeatherByCity = (city: string, customLabel?: string) => {
     if (!city.trim()) return;
+    lastQueryRef.current = { city: city.trim(), label: customLabel };
     setLoading(true);
     setErrorMsg(null);
+    setOfflineUnavailableReason(null);
+    setUpstreamDetailMsg(null);
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      applyOfflineWeatherFallback();
+      setLoading(false);
+      return;
+    }
     fetchAgroWeather({ city: city.trim() })
       .then((data) => {
+        if (data.field_offline_mode || data.is_fallback) {
+          applyOfflineWeatherFallback();
+          return;
+        }
         setWeatherData(data);
+        setOfflineUnavailableReason(null);
+        saveCachedWeather(data);
         setActiveLocationName(
           customLabel || `${data.location.city}, ${data.location.country}`
         );
       })
       .catch((err) => {
-        setErrorMsg(err.message);
+        if (isTransportFailure(err)) {
+          applyOfflineWeatherFallback(err instanceof Error ? err.message : undefined);
+        } else {
+          setErrorMsg(err instanceof Error ? err.message : "Weather unavailable");
+        }
       })
       .finally(() => setLoading(false));
+  };
+
+  const handleRetryFetch = () => {
+    const last = lastQueryRef.current;
+    if (last?.lat !== undefined && last?.lon !== undefined) {
+      loadWeatherByCoords(last.lat, last.lon, last.label);
+    } else if (last?.city) {
+      loadWeatherByCity(last.city, last.label);
+    } else {
+      handleUseGps();
+    }
   };
 
   const handleSelectLocation = (loc: LocationSearchResult) => {
@@ -193,18 +272,72 @@ export function WeatherCard({ lang, initialData }: WeatherCardProps) {
         </button>
       </div>
 
-      {/* Field Offline Mode Banner if active */}
+      {/* Saved / Historical Live Weather Banner when showing cached telemetry */}
       {weatherData?.field_offline_mode && (
-        <div className="flex items-center gap-2.5 rounded-2xl border border-stone-300 bg-stone-100 px-4 py-3 text-xs text-stone-800">
-          <WifiOff className="h-4 w-4 text-stone-600 shrink-0" />
-          <div className="flex-1">
-            <strong className="font-bold block text-stone-900">{t.fieldOfflineMode}</strong>
-            <span className="text-stone-600">
-              {lang === "hi"
-                ? "लाइव इंटरनेट अनुपलब्ध होने के कारण क्षेत्रीय कृषि मौसमी औसत प्रदर्शित किया जा रहा है।"
-                : "Using regional agro-climatic seasonal baselines for field resilience."}
-            </span>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+          <div className="flex items-start gap-2.5">
+            <Clock className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+            <div>
+              <strong className="font-bold block text-amber-950">{t.fieldOfflineMode}</strong>
+              <span className="text-amber-800">
+                {weatherData.cached_at
+                  ? lang === "hi"
+                    ? `${activeLocationName} के लिए ${new Date(weatherData.cached_at).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })} पर रिकॉर्ड किया गया पुराना लाइव डेटा दिखाया जा रहा है। ताज़ा मौसम के लिए इंटरनेट से जुड़ें।`
+                    : `Showing previously recorded live weather for ${activeLocationName} from ${new Date(weatherData.cached_at).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}. Reconnect to refresh live conditions.`
+                  : weatherData.source || (lang === "hi" ? "अंतिम सहेजा गया लाइव मौसम डेटा।" : "Showing last recorded live telemetry.")}
+              </span>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={handleRetryFetch}
+            disabled={loading}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-800 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-900 transition active:scale-95 disabled:opacity-50 shrink-0 cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>{lang === "hi" ? "ताज़ा मौसम जांचें" : "Refresh Live"}</span>
+          </button>
+        </div>
+      )}
+
+      {/* Honest Empty State when Offline/Unavailable and no prior real telemetry is cached */}
+      {!loading && !weatherData && offlineUnavailableReason && (
+        <div className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-amber-200 bg-amber-50/70 p-8 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+            <WifiOff className="h-6 w-6" />
+          </div>
+          <h3 className="text-base font-bold text-stone-900">
+            {offlineUnavailableReason === "offline"
+              ? lang === "hi"
+                ? "ताज़ा मौसम देखने के लिए इंटरनेट से जुड़ें"
+                : "Connect to the Internet for Live Field Weather"
+              : lang === "hi"
+              ? "मौसम सर्वर से अभी संपर्क नहीं हो पा रहा है"
+              : "Live Weather Server Temporarily Unavailable"}
+          </h3>
+          <p className="max-w-md text-xs leading-relaxed text-stone-600">
+            {offlineUnavailableReason === "offline"
+              ? lang === "hi"
+                ? "गलत या अनुमानित मौसम दिखाने से बचने के लिए CropDoc कोई नकली डेटा नहीं दिखाता। एक बार इंटरनेट पर लाइव मौसम लोड होने के बाद वह पुराने समय के साथ यहाँ ऑफ़लाइन भी सुरक्षित रहेगा।"
+                : "To avoid showing inaccurate or hardcoded numbers, CropDoc only displays real recorded OpenWeather telemetry. Load live weather once while connected to save it with its timestamp for offline review."
+              : lang === "hi"
+              ? "ओपनवेदर सर्वर से अभी ताज़ा डेटा प्राप्त नहीं हुआ और इस डिवाइस में कोई पुराना रिकॉर्ड सहेजा नहीं गया है। कृपया थोड़ी देर बाद पुनः प्रयास करें।"
+              : "Could not reach live weather servers right now, and no prior recorded telemetry is saved on this device. Please retry shortly."}
+          </p>
+          {upstreamDetailMsg && (
+            <p className="max-w-md rounded-lg bg-amber-100/80 px-2.5 py-1 text-[11px] font-mono text-amber-900">
+              {upstreamDetailMsg}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={handleRetryFetch}
+            disabled={loading}
+            className="mt-1 inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-900 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>{lang === "hi" ? "पुनः प्रयास करें" : "Retry Live Weather"}</span>
+          </button>
         </div>
       )}
 

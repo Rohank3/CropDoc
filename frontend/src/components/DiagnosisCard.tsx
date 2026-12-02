@@ -246,6 +246,12 @@ export function DiagnosisCard({
                   Live Gemini Multimodal AI
                 </span>
               )}
+              {stage_applied === "stage2_offline_onnx" && (
+                <span className="text-[11px] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200 flex items-center gap-1 mt-1">
+                  <ShieldCheck className="w-3 h-3 text-teal-600" />
+                  {lang === "hi" ? "ऑफ़लाइन डिवाइस AI" : "On-Device Offline AI"}
+                </span>
+              )}
             </div>
           </div>
 
